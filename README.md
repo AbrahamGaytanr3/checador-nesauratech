@@ -1,5 +1,4 @@
-[README.md](https://github.com/user-attachments/files/35538898/README.md)
-# checador-nesauratech# Checador de Entrada Digital — Paquete de desarrollo
+# Checador de Entrada Digital — Paquete de desarrollo
 
 **NesAura Tech** · Plataforma SaaS de control de asistencia para PYMES · Versión del paquete 1.0 (27-nov-2026)
 

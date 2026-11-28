@@ -1,0 +1,69 @@
+# Base de datos — modelo, seguridad y contrato RPC
+
+Migración: `supabase/migrations/20261127000001_init_schema.sql` · Pruebas: `supabase/tests/01_attendance_and_rls_tests.sql`
+
+## Tablas
+
+| Tabla | Propósito | Escritura desde la app |
+|---|---|---|
+| `companies` | Empresa cliente; método de registro, tolerancias GPS, vigencia QR, zona horaria | Admin (columnas de configuración) |
+| `branches` | Sucursales; zona horaria y método propios opcionales | Admin (sin borrado) |
+| `profiles` | Perfil 1:1 con `auth.users`; empresa y estado | Usuario: solo `full_name`. Empresa: backend (service role) |
+| `user_roles` | Roles `admin` / `supervisor` / `collaborator`, alcance opcional por sucursal | Admin |
+| `employees` | Colaboradores, vínculo opcional a cuenta, baja lógica | Admin (sin borrado) |
+| `schedules`, `employee_schedules` | Horarios, tolerancias, días, turnos nocturnos (`crosses_midnight`) | Admin |
+| `geofences` | Círculos autorizados por sucursal (centro + radio) | Admin |
+| `qr_tokens` | Hash SHA-256 de QR dinámicos, expiración y revocación | Solo `fn_issue_qr` / `fn_revoke_qr` |
+| `attendance_events` | Eventos de asistencia aceptados o anulados (histórico) | Solo funciones |
+| `attendance_attempts` | Intentos rechazados (sin coordenadas) | Solo funciones |
+| `incidents` | Retardos, correcciones, faltantes | Funciones; supervisor/admin actualizan estado y nota |
+| `audit_logs` | Quién, cuándo, antes/después | Solo triggers y funciones |
+| `subscriptions` | Plan y límite de colaboradores | Backend |
+
+## Garantías de seguridad
+
+- **RLS** activo en todas las tablas. `anon` no tiene acceso a nada.
+- **Llaves foráneas compuestas** `(x_id, company_id)`: es imposible (a nivel BD) asignar un empleado a una sucursal de otra empresa, un rol a un usuario de otra empresa, etc.
+- **Columnas protegidas** por privilegios: un usuario no puede cambiar su `company_id` ni su `status`.
+- **Funciones `SECURITY DEFINER`** con `search_path` fijo para todo lo crítico.
+- **Bloqueo por colaborador** (`SELECT … FOR UPDATE`) al registrar: dos toques simultáneos no generan dos entradas.
+- **Idempotencia**: `unique (employee_id, idempotency_key)`; un reintento devuelve `code = 'replayed'` con el evento original.
+
+## Contrato: `fn_register_attendance`
+
+```ts
+supabase.rpc('fn_register_attendance', {
+  p_event_type: 'check_in' | 'break_start' | 'break_end' | 'check_out',
+  p_idempotency_key: string,          // UUID v4 generado al pulsar el botón
+  p_latitude?: number, p_longitude?: number, p_accuracy_m?: number,  // requeridos si método incluye GPS
+  p_qr_token?: string,                // contenido del QR (64 hex) si método incluye QR
+})
+// => { ok: true,  code: 'accepted' | 'replayed', event_id, event_type, server_timestamp, timezone, local_time, method, message }
+// => { ok: false, code: <ver CLAUDE.md>, message, method? }
+```
+
+Reglas de validación en orden: autenticación → colaborador activo → idempotencia → empresa/sucursal activas → GPS (precisión ≤ `gps_max_accuracy_m`, distancia ≤ radio + `gps_tolerance_m`) → QR (existe, misma sucursal, no revocado, vigente) → secuencia de jornada → inserción → incidencia de retardo si aplica.
+
+Con `gps_qr` ambas validaciones deben pasar; si una falla **no** se crea evento (probado).
+
+Máquina de estados:
+
+| Estado | Acciones válidas |
+|---|---|
+| `off` (sin jornada o tras salida) | `check_in` |
+| `working` | `break_start`, `check_out` |
+| `on_break` | `break_end` |
+
+## Otras funciones
+
+- `fn_my_attendance_state()` → `{ ok, employee_name, branch_name, timezone, method, state, allowed_actions[], last_event, server_now }`
+- `fn_create_company(p_name, p_branch_name?, p_timezone?, p_legal_name?)` → `uuid` de la empresa. Error `user_already_has_company` si ya tiene una.
+- `fn_issue_qr(p_branch_id)` → `{ qr_id, token, expires_at }`. El token solo se devuelve una vez; se guarda su hash.
+- `fn_revoke_qr(p_qr_id)`.
+- `fn_correct_attendance('void', p_reason, p_event_id)` / `fn_correct_attendance('add', p_reason, p_employee_id => …, p_event_type => …, p_timestamp => …)`. Motivo ≥ 10 caracteres; genera incidencia `manual_correction` y auditoría.
+
+## Pendiente de definir antes de producción
+
+- Política de retención de coordenadas y de `attendance_attempts`.
+- Detección de jornadas abiertas demasiado tiempo (`missing_check_out`) mediante tarea programada (pg_cron o Edge Function).
+- Límite de colaboradores por plan aplicado en el flujo de invitación.
