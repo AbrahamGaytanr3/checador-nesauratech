@@ -10,3 +10,4 @@ supabase/tests
 public/sw.js
 src/lib/supabase/database.types.ts
 supabase/config.jsonc
+supabase/templates/
