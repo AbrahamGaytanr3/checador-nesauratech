@@ -20,6 +20,7 @@ $$;
 grant usage on schema auth, public to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 
--- Supabase concede por defecto privilegios de tabla en public; se replica aquí.
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+-- Supabase (proyectos nuevos, 2026) concede por defecto en public solo REFERENCES, TRIGGER
+-- y TRUNCATE a anon/authenticated/service_role; NO concede SELECT/INSERT/UPDATE/DELETE.
+-- Se replica aquí para que las pruebas locales fallen igual que la nube si falta un GRANT.
+alter default privileges in schema public grant references, trigger, truncate on tables to anon, authenticated, service_role;

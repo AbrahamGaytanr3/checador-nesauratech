@@ -26,6 +26,7 @@ Migración: `supabase/migrations/20261127000001_init_schema.sql` · Pruebas: `su
 - **Llaves foráneas compuestas** `(x_id, company_id)`: es imposible (a nivel BD) asignar un empleado a una sucursal de otra empresa, un rol a un usuario de otra empresa, etc.
 - **Columnas protegidas** por privilegios: un usuario no puede cambiar su `company_id` ni su `status`.
 - **Funciones `SECURITY DEFINER`** con `search_path` fijo para todo lo crítico.
+- **Permisos de tabla explícitos** (migración `20261128000002_explicit_table_grants`): los proyectos nuevos de Supabase ya no conceden `SELECT/INSERT/UPDATE/DELETE` por defecto. `authenticated` tiene `SELECT` en todo (RLS filtra filas) y escritura solo en tablas de administración; nadie de cliente tiene `TRUNCATE`. La prueba `supabase/tests/03_table_grants_tests.sql` (caso 18) valida la matriz completa; toda tabla nueva debe agregarse ahí.
 - **Bloqueo por colaborador** (`SELECT … FOR UPDATE`) al registrar: dos toques simultáneos no generan dos entradas.
 - **Idempotencia**: `unique (employee_id, idempotency_key)`; un reintento devuelve `code = 'replayed'` con el evento original.
 
