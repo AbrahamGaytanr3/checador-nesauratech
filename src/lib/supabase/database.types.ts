@@ -1,0 +1,952 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  public: {
+    Tables: {
+      attendance_attempts: {
+        Row: {
+          accuracy_m: number | null
+          branch_id: string | null
+          company_id: string | null
+          created_at: string
+          distance_m: number | null
+          employee_id: string | null
+          event_type:
+            | Database["public"]["Enums"]["attendance_event_type"]
+            | null
+          id: string
+          method: Database["public"]["Enums"]["registration_method"] | null
+          reason_code: string
+          user_id: string | null
+        }
+        Insert: {
+          accuracy_m?: number | null
+          branch_id?: string | null
+          company_id?: string | null
+          created_at?: string
+          distance_m?: number | null
+          employee_id?: string | null
+          event_type?:
+            | Database["public"]["Enums"]["attendance_event_type"]
+            | null
+          id?: string
+          method?: Database["public"]["Enums"]["registration_method"] | null
+          reason_code: string
+          user_id?: string | null
+        }
+        Update: {
+          accuracy_m?: number | null
+          branch_id?: string | null
+          company_id?: string | null
+          created_at?: string
+          distance_m?: number | null
+          employee_id?: string | null
+          event_type?:
+            | Database["public"]["Enums"]["attendance_event_type"]
+            | null
+          id?: string
+          method?: Database["public"]["Enums"]["registration_method"] | null
+          reason_code?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      attendance_events: {
+        Row: {
+          accuracy_m: number | null
+          branch_id: string
+          company_id: string
+          created_at: string
+          created_by: string | null
+          distance_m: number | null
+          employee_id: string
+          event_type: Database["public"]["Enums"]["attendance_event_type"]
+          id: string
+          idempotency_key: string | null
+          latitude: number | null
+          longitude: number | null
+          method: Database["public"]["Enums"]["attendance_method"]
+          qr_token_id: string | null
+          reason: string | null
+          seq: number
+          server_timestamp: string
+          status: Database["public"]["Enums"]["attendance_event_status"]
+          timezone: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        Insert: {
+          accuracy_m?: number | null
+          branch_id: string
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          distance_m?: number | null
+          employee_id: string
+          event_type: Database["public"]["Enums"]["attendance_event_type"]
+          id?: string
+          idempotency_key?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          method: Database["public"]["Enums"]["attendance_method"]
+          qr_token_id?: string | null
+          reason?: string | null
+          seq?: never
+          server_timestamp?: string
+          status?: Database["public"]["Enums"]["attendance_event_status"]
+          timezone: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          accuracy_m?: number | null
+          branch_id?: string
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          distance_m?: number | null
+          employee_id?: string
+          event_type?: Database["public"]["Enums"]["attendance_event_type"]
+          id?: string
+          idempotency_key?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          method?: Database["public"]["Enums"]["attendance_method"]
+          qr_token_id?: string | null
+          reason?: string | null
+          seq?: never
+          server_timestamp?: string
+          status?: Database["public"]["Enums"]["attendance_event_status"]
+          timezone?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendance_events_branch_id_company_id_fkey"
+            columns: ["branch_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "company_id"]
+          },
+          {
+            foreignKeyName: "attendance_events_employee_id_company_id_fkey"
+            columns: ["employee_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id", "company_id"]
+          },
+          {
+            foreignKeyName: "attendance_events_qr_token_id_fkey"
+            columns: ["qr_token_id"]
+            isOneToOne: false
+            referencedRelation: "qr_tokens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          after_data: Json | null
+          before_data: Json | null
+          company_id: string | null
+          created_at: string
+          entity: string
+          entity_id: string | null
+          id: number
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          after_data?: Json | null
+          before_data?: Json | null
+          company_id?: string | null
+          created_at?: string
+          entity: string
+          entity_id?: string | null
+          id?: never
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          after_data?: Json | null
+          before_data?: Json | null
+          company_id?: string | null
+          created_at?: string
+          entity?: string
+          entity_id?: string | null
+          id?: never
+        }
+        Relationships: []
+      }
+      branches: {
+        Row: {
+          address: string | null
+          company_id: string
+          created_at: string
+          id: string
+          name: string
+          registration_method:
+            | Database["public"]["Enums"]["registration_method"]
+            | null
+          status: Database["public"]["Enums"]["record_status"]
+          timezone: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          company_id: string
+          created_at?: string
+          id?: string
+          name: string
+          registration_method?:
+            | Database["public"]["Enums"]["registration_method"]
+            | null
+          status?: Database["public"]["Enums"]["record_status"]
+          timezone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          registration_method?:
+            | Database["public"]["Enums"]["registration_method"]
+            | null
+          status?: Database["public"]["Enums"]["record_status"]
+          timezone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "branches_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      companies: {
+        Row: {
+          created_at: string
+          gps_max_accuracy_m: number
+          gps_tolerance_m: number
+          id: string
+          legal_name: string | null
+          name: string
+          qr_ttl_seconds: number
+          registration_method: Database["public"]["Enums"]["registration_method"]
+          status: Database["public"]["Enums"]["record_status"]
+          tax_id: string | null
+          timezone_default: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          gps_max_accuracy_m?: number
+          gps_tolerance_m?: number
+          id?: string
+          legal_name?: string | null
+          name: string
+          qr_ttl_seconds?: number
+          registration_method?: Database["public"]["Enums"]["registration_method"]
+          status?: Database["public"]["Enums"]["record_status"]
+          tax_id?: string | null
+          timezone_default?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          gps_max_accuracy_m?: number
+          gps_tolerance_m?: number
+          id?: string
+          legal_name?: string | null
+          name?: string
+          qr_ttl_seconds?: number
+          registration_method?: Database["public"]["Enums"]["registration_method"]
+          status?: Database["public"]["Enums"]["record_status"]
+          tax_id?: string | null
+          timezone_default?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      employee_schedules: {
+        Row: {
+          company_id: string
+          created_at: string
+          effective_from: string
+          effective_to: string | null
+          employee_id: string
+          id: string
+          schedule_id: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          effective_from?: string
+          effective_to?: string | null
+          employee_id: string
+          id?: string
+          schedule_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          effective_from?: string
+          effective_to?: string | null
+          employee_id?: string
+          id?: string
+          schedule_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_schedules_employee_id_company_id_fkey"
+            columns: ["employee_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id", "company_id"]
+          },
+          {
+            foreignKeyName: "employee_schedules_schedule_id_company_id_fkey"
+            columns: ["schedule_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "schedules"
+            referencedColumns: ["id", "company_id"]
+          },
+        ]
+      }
+      employees: {
+        Row: {
+          branch_id: string
+          company_id: string
+          created_at: string
+          deactivated_at: string | null
+          email: string | null
+          employee_code: string
+          full_name: string
+          id: string
+          status: Database["public"]["Enums"]["record_status"]
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          branch_id: string
+          company_id: string
+          created_at?: string
+          deactivated_at?: string | null
+          email?: string | null
+          employee_code: string
+          full_name: string
+          id?: string
+          status?: Database["public"]["Enums"]["record_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          branch_id?: string
+          company_id?: string
+          created_at?: string
+          deactivated_at?: string | null
+          email?: string | null
+          employee_code?: string
+          full_name?: string
+          id?: string
+          status?: Database["public"]["Enums"]["record_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employees_branch_id_company_id_fkey"
+            columns: ["branch_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "company_id"]
+          },
+          {
+            foreignKeyName: "employees_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employees_user_id_company_id_fkey"
+            columns: ["user_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id", "company_id"]
+          },
+        ]
+      }
+      geofences: {
+        Row: {
+          active: boolean
+          branch_id: string
+          center_lat: number
+          center_lng: number
+          company_id: string
+          created_at: string
+          id: string
+          name: string
+          radius_m: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          branch_id: string
+          center_lat: number
+          center_lng: number
+          company_id: string
+          created_at?: string
+          id?: string
+          name?: string
+          radius_m: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          branch_id?: string
+          center_lat?: number
+          center_lng?: number
+          company_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          radius_m?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "geofences_branch_id_company_id_fkey"
+            columns: ["branch_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "company_id"]
+          },
+        ]
+      }
+      incidents: {
+        Row: {
+          company_id: string
+          created_at: string
+          detail: string | null
+          employee_id: string
+          event_id: string | null
+          id: string
+          incident_date: string
+          resolution_note: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          status: Database["public"]["Enums"]["incident_status"]
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          detail?: string | null
+          employee_id: string
+          event_id?: string | null
+          id?: string
+          incident_date?: string
+          resolution_note?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: Database["public"]["Enums"]["incident_status"]
+          type: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          detail?: string | null
+          employee_id?: string
+          event_id?: string | null
+          id?: string
+          incident_date?: string
+          resolution_note?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: Database["public"]["Enums"]["incident_status"]
+          type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incidents_employee_id_company_id_fkey"
+            columns: ["employee_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id", "company_id"]
+          },
+          {
+            foreignKeyName: "incidents_event_id_company_id_fkey"
+            columns: ["event_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "attendance_events"
+            referencedColumns: ["id", "company_id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          status: Database["public"]["Enums"]["record_status"]
+          updated_at: string
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          full_name?: string | null
+          id: string
+          status?: Database["public"]["Enums"]["record_status"]
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          status?: Database["public"]["Enums"]["record_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      qr_tokens: {
+        Row: {
+          branch_id: string
+          company_id: string
+          created_at: string
+          expires_at: string
+          id: string
+          issued_by: string | null
+          revoked_at: string | null
+          token_hash: string
+        }
+        Insert: {
+          branch_id: string
+          company_id: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          issued_by?: string | null
+          revoked_at?: string | null
+          token_hash: string
+        }
+        Update: {
+          branch_id?: string
+          company_id?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          issued_by?: string | null
+          revoked_at?: string | null
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "qr_tokens_branch_id_company_id_fkey"
+            columns: ["branch_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "company_id"]
+          },
+        ]
+      }
+      schedules: {
+        Row: {
+          active: boolean
+          branch_id: string | null
+          break_minutes: number
+          company_id: string
+          created_at: string
+          crosses_midnight: boolean | null
+          days_of_week: number[]
+          end_time: string
+          id: string
+          name: string
+          start_time: string
+          tolerance_minutes: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          branch_id?: string | null
+          break_minutes?: number
+          company_id: string
+          created_at?: string
+          crosses_midnight?: boolean | null
+          days_of_week?: number[]
+          end_time: string
+          id?: string
+          name: string
+          start_time: string
+          tolerance_minutes?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          branch_id?: string | null
+          break_minutes?: number
+          company_id?: string
+          created_at?: string
+          crosses_midnight?: boolean | null
+          days_of_week?: number[]
+          end_time?: string
+          id?: string
+          name?: string
+          start_time?: string
+          tolerance_minutes?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "schedules_branch_id_company_id_fkey"
+            columns: ["branch_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "company_id"]
+          },
+          {
+            foreignKeyName: "schedules_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subscriptions: {
+        Row: {
+          company_id: string
+          created_at: string
+          ends_at: string | null
+          id: string
+          max_employees: number
+          plan_code: string
+          starts_at: string
+          status: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          max_employees?: number
+          plan_code?: string
+          starts_at?: string
+          status?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          max_employees?: number
+          plan_code?: string
+          starts_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          branch_id: string | null
+          company_id: string
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          branch_id?: string | null
+          company_id: string
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          branch_id?: string | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_branch_id_company_id_fkey"
+            columns: ["branch_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "company_id"]
+          },
+          {
+            foreignKeyName: "user_roles_user_id_company_id_fkey"
+            columns: ["user_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id", "company_id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      app_can_supervise_branch: {
+        Args: { p_branch: string; p_company: string }
+        Returns: boolean
+      }
+      app_distance_m: {
+        Args: { lat1: number; lat2: number; lng1: number; lng2: number }
+        Returns: number
+      }
+      app_has_role: {
+        Args: {
+          p_company: string
+          p_roles: Database["public"]["Enums"]["app_role"][]
+        }
+        Returns: boolean
+      }
+      app_is_admin: { Args: { p_company: string }; Returns: boolean }
+      app_my_employee_id: { Args: never; Returns: string }
+      app_user_company_id: { Args: never; Returns: string }
+      fn_correct_attendance: {
+        Args: {
+          p_action: string
+          p_employee_id?: string
+          p_event_id?: string
+          p_event_type?: Database["public"]["Enums"]["attendance_event_type"]
+          p_reason: string
+          p_timestamp?: string
+        }
+        Returns: string
+      }
+      fn_create_company: {
+        Args: {
+          p_branch_name?: string
+          p_legal_name?: string
+          p_name: string
+          p_timezone?: string
+        }
+        Returns: string
+      }
+      fn_issue_qr: {
+        Args: { p_branch_id: string }
+        Returns: {
+          expires_at: string
+          qr_id: string
+          token: string
+        }[]
+      }
+      fn_my_attendance_state: { Args: never; Returns: Json }
+      fn_register_attendance: {
+        Args: {
+          p_accuracy_m?: number
+          p_event_type: Database["public"]["Enums"]["attendance_event_type"]
+          p_idempotency_key: string
+          p_latitude?: number
+          p_longitude?: number
+          p_qr_token?: string
+        }
+        Returns: Json
+      }
+      fn_revoke_qr: { Args: { p_qr_id: string }; Returns: undefined }
+    }
+    Enums: {
+      app_role: "admin" | "supervisor" | "collaborator"
+      attendance_event_status: "accepted" | "voided"
+      attendance_event_type:
+        | "check_in"
+        | "break_start"
+        | "break_end"
+        | "check_out"
+      attendance_method: "gps" | "qr" | "gps_qr" | "manual"
+      incident_status: "open" | "resolved" | "dismissed"
+      record_status: "active" | "inactive"
+      registration_method: "gps" | "qr" | "gps_qr"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      app_role: ["admin", "supervisor", "collaborator"],
+      attendance_event_status: ["accepted", "voided"],
+      attendance_event_type: [
+        "check_in",
+        "break_start",
+        "break_end",
+        "check_out",
+      ],
+      attendance_method: ["gps", "qr", "gps_qr", "manual"],
+      incident_status: ["open", "resolved", "dismissed"],
+      record_status: ["active", "inactive"],
+      registration_method: ["gps", "qr", "gps_qr"],
+    },
+  },
+} as const
