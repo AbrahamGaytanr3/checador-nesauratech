@@ -12,7 +12,9 @@ cd "$(dirname "$0")/.."
 
 if [[ "${1:-}" == "--supabase" ]]; then
   URL="${SUPABASE_DB_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}"
-  psql "$URL" -v ON_ERROR_STOP=1 -q -f supabase/tests/01_attendance_and_rls_tests.sql
+  for t in supabase/tests/0[1-9]_*.sql; do
+    psql "$URL" -v ON_ERROR_STOP=1 -q -f "$t"
+  done
   exit 0
 fi
 
@@ -28,8 +30,16 @@ for f in supabase/migrations/*.sql; do
   psql "$BASE/$DB" -v ON_ERROR_STOP=1 -q -f "$f"
 done
 set +e
-OUT=$(psql "$BASE/$DB" -v ON_ERROR_STOP=1 -q -f supabase/tests/01_attendance_and_rls_tests.sql 2>&1)
-STATUS=$?
+OUT=""
+STATUS=0
+for t in supabase/tests/0[1-9]_*.sql; do
+  OUT+=$(psql "$BASE/$DB" -v ON_ERROR_STOP=1 -q -f "$t" 2>&1)$'\n'
+  STATUS=$?
+  [[ $STATUS -ne 0 ]] && break
+done
 set -e
 echo "$OUT" | grep -E 'OK|SKIP|ERROR|PASARON|FATAL|CONTEXT' || true
+if [[ $STATUS -ne 0 ]]; then
+  echo "=== FALLÓ $(basename "$t"): revisa el ERROR de arriba ==="
+fi
 exit $STATUS

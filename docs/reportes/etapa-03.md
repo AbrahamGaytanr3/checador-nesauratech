@@ -25,9 +25,10 @@ Fecha: 2026-11-28 · Modalidad elegida: **Supabase en la nube** (proyecto `checa
 ## Resultado de comandos
 
 ```
-lint: ✅  typecheck: ✅  test: 41/41  test:db: 16/16  e2e: 78/78
+lint: ✅  typecheck: ✅  test: 41/41  test:db: 17/17  e2e: 78/78
 ```
 
+- `scripts/test-db.sh` ahora ejecuta todos los archivos `supabase/tests/0[1-9]_*.sql` y muestra cuál falló.
 - `npm run test:db` corre en PostgreSQL local con el stub de Supabase (en modo nube no se ejecutan pruebas que insertan datos en `checador-dev`). La prueba 15 se salta sola antes de las 00:40 (hora de México); se repitió a las 00:41 y pasó.
 - Búsqueda de secretos: `git log -p | grep -i service_role` solo muestra nombres de variables y comentarios.
 
@@ -40,9 +41,9 @@ lint: ✅  typecheck: ✅  test: 41/41  test:db: 16/16  e2e: 78/78
 
 ## Riesgos o decisiones que requieren aprobación
 
-- **Avisos del asesor de seguridad de Supabase** (no se cambiaron; requieren una migración nueva y tu aprobación):
-  1. `tg_set_updated_at`, `tg_validate_timezone` y `app_distance_m` no fijan `search_path`. Riesgo bajo (no son `SECURITY DEFINER`); se corrige con `alter function ... set search_path = public`.
-  2. Las funciones auxiliares `app_*` se pueden llamar por API (`/rest/v1/rpc/app_is_admin`, etc.). Solo responden sobre el propio usuario, pero lo ideal es moverlas a un esquema no expuesto. Las `fn_*` sí deben ser públicas para usuarios autenticados (es intencional).
+- **Avisos del asesor de seguridad de Supabase** (revisados con el usuario):
+  1. ✅ **Resuelto** con la migración `20261128000001_fix_function_search_path.sql` (aprobada y aplicada en `checador-dev`): `tg_set_updated_at`, `tg_validate_timezone` y `app_distance_m` ahora fijan `search_path`. Prueba nueva `supabase/tests/02_function_search_path_tests.sql` (caso 17): falla sin la migración y pasa con ella. El asesor ya no muestra este aviso.
+  2. **Se mantiene a propósito**: el aviso "funciones SECURITY DEFINER ejecutables por usuarios autenticados". Las `fn_*` son la API oficial del checador. Las `app_*` las usan las políticas RLS, que se evalúan con los permisos del usuario, así que necesitan `EXECUTE` para `authenticated`; quitarlo rompería el aislamiento. Solo responden sobre el propio usuario (¿soy admin de X?, ¿cuál es mi empresa?) y no exponen datos de otros. Moverlas a un esquema no expuesto implicaría recrear casi todas las funciones; se reevaluará en la etapa 7 (seguridad).
 - El proyecto se llama `checador-dev` y está en **us-east-2**. Para producción se recomienda un proyecto separado (`checador-prod`).
 
 ## Pasos manuales en el panel de Supabase (proyecto `checador-dev`)
