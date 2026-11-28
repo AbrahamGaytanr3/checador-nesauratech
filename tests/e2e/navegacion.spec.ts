@@ -8,7 +8,14 @@ const publicas: Array<[string, string | RegExp]> = [
   ["/privacidad", "Aviso de privacidad"],
   ["/terminos", "Términos del servicio"],
   ["/offline", "Sin conexión"],
+  ["/bienvenida", "Bienvenido al checador"],
 ];
+
+// Un enlace de invitación sin token (o vencido) no inicia sesión y lo explica.
+test("/bienvenida sin token muestra el error del enlace", async ({ page }) => {
+  await page.goto("/bienvenida");
+  await expect(page.getByText("No se pudo aceptar la invitación")).toBeVisible();
+});
 
 for (const [ruta, titulo] of publicas) {
   test(`${ruta} responde 200 y muestra «${titulo}»`, async ({ page }) => {
@@ -27,6 +34,10 @@ const protegidas = [
   "/panel",
   "/personal",
   "/sucursales",
+  "/sucursales/nueva",
+  "/sucursales/00000000-0000-4000-8000-000000000000",
+  "/personal/nuevo",
+  "/personal/00000000-0000-4000-8000-000000000000",
   "/horarios",
   "/configuracion",
   "/incidencias",

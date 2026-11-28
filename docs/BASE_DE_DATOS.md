@@ -63,8 +63,15 @@ Máquina de estados:
 - `fn_revoke_qr(p_qr_id)`.
 - `fn_correct_attendance('void', p_reason, p_event_id)` / `fn_correct_attendance('add', p_reason, p_employee_id => …, p_event_type => …, p_timestamp => …)`. Motivo ≥ 10 caracteres; genera incidencia `manual_correction` y auditoría.
 
+### Gestión de equipo (migración `20261128000003_team_management.sql`, pruebas 19–24)
+
+- `fn_team_account_status()` → filas `(employee_id, account_status)` con `no_account | invited | active | inactive`, limitadas al alcance del admin/supervisor.
+- `fn_link_invited_user(p_user_id, p_employee_id, p_role, p_scope_branch_id?)` → solo admin. Vincula la cuenta recién invitada al colaborador y le da su rol. Errores: `employee_not_found` (42501, también para otra empresa), `employee_inactive`, `employee_already_linked`, `email_mismatch`, `scope_only_for_supervisor`, `account_exists`, `employee_limit_reached`.
+- `fn_set_member_role(p_employee_id, p_role, p_scope_branch_id?)` → solo admin; reemplaza el rol (y alcance de supervisor). Error `no_account` si aún no tiene cuenta.
+- Triggers `trg_keep_one_admin_*`: ninguna operación puede dejar a una empresa sin administrador activo (`last_admin`).
+
 ## Pendiente de definir antes de producción
 
 - Política de retención de coordenadas y de `attendance_attempts`.
 - Detección de jornadas abiertas demasiado tiempo (`missing_check_out`) mediante tarea programada (pg_cron o Edge Function).
-- Límite de colaboradores por plan aplicado en el flujo de invitación.
+- ~~Límite de colaboradores por plan aplicado en el flujo de invitación.~~ Hecho en etapa 4B (`employee_limit_reached`).

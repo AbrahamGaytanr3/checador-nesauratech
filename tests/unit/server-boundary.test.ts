@@ -59,4 +59,8 @@ describe("frontera cliente/servidor", () => {
   it("las acciones de autenticación son Server Functions", () => {
     expect(readFileSync(join(SRC, "lib/auth/actions.ts"), "utf8")).toMatch(/^"use server";/);
   });
+
+  it("las acciones de equipo son Server Functions", () => {
+    expect(readFileSync(join(SRC, "lib/team/actions.ts"), "utf8")).toMatch(/^"use server";/);
+  });
 });

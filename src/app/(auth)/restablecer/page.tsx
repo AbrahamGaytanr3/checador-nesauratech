@@ -27,8 +27,10 @@ async function ResetGate() {
 export default function RestablecerPage() {
   return (
     <>
-      <h1 className="text-2xl font-bold">Crea una contraseña nueva</h1>
-      <p className="text-ink-muted mt-1 mb-6 text-sm">Usa al menos 10 caracteres.</p>
+      <h1 className="text-2xl font-bold">Crea tu contraseña</h1>
+      <p className="text-ink-muted mt-1 mb-6 text-sm">
+        Usa al menos 10 caracteres. La usarás para entrar al checador.
+      </p>
       <Suspense fallback={<AuthLoading label="Verificando enlace…" />}>
         <ResetGate />
       </Suspense>
