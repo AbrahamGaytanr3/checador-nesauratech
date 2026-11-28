@@ -8,3 +8,5 @@ supabase/migrations
 supabase/tests
 *.md
 public/sw.js
+src/lib/supabase/database.types.ts
+supabase/config.jsonc
