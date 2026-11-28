@@ -76,3 +76,14 @@ test("aviso de privacidad y términos están marcados como pendientes de revisi�
   await page.goto("/privacidad");
   await expect(page.getByText("PENDIENTE de revisión legal")).toBeVisible();
 });
+
+test("ninguna pantalla pública es más ancha que el celular", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Solo aplica a perfiles móviles");
+  for (const ruta of ["/", "/login", "/registro", "/recuperar", "/privacidad", "/offline"]) {
+    await page.goto(ruta);
+    // En móvil el navegador agranda innerWidth si la página se desborda; se compara con el ancho del dispositivo.
+    const ancho = page.viewportSize()!.width;
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scroll, `${ruta} se desborda a lo ancho`).toBeLessThanOrEqual(ancho);
+  }
+});

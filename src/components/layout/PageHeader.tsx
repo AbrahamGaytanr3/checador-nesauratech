@@ -19,7 +19,7 @@ export function PageHeader({
         <h1 className="text-ink text-2xl font-bold">{title}</h1>
         {description && <p className="text-ink-muted mt-1 text-sm">{description}</p>}
         {demo && (
-          <Badge tone="warning" className="mt-2">
+          <Badge tone="warning" className="mt-2 whitespace-normal!">
             {DEMO_NOTICE}
           </Badge>
         )}

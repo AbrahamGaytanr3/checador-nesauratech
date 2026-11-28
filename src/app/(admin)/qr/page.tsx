@@ -15,7 +15,7 @@ export default function QrPage() {
         description="Muestra el código dinámico en una tableta o PC de la sucursal."
       />
       <StageNotice stage="etapa 5B (checador QR)" what="código QR dinámico" />
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="flex flex-col gap-4">
           <Field label="Sucursal">
             {(p) => (

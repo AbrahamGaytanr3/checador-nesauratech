@@ -12,7 +12,12 @@ export function Table({
   children: ReactNode;
 }) {
   return (
-    <div className={cn("border-line bg-surface overflow-x-auto rounded-2xl border", className)}>
+    <div
+      className={cn(
+        "border-line bg-surface max-w-full min-w-0 overflow-x-auto rounded-2xl border",
+        className,
+      )}
+    >
       <table className="w-full min-w-[640px] border-collapse text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         {children}

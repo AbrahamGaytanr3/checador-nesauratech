@@ -49,7 +49,7 @@ export default function Home() {
             Ya tengo cuenta
           </ButtonLink>
         </div>
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2">
+        <ul className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {features.map(({ icon: Icon, title, text }) => (
             <li key={title}>
               <Card className="flex gap-4">

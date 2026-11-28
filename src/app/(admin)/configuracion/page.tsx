@@ -26,7 +26,7 @@ export default function ConfiguracionPage() {
     <>
       <PageHeader title="Configuración" description="Datos de la empresa y reglas de registro." />
       <StageNotice stage="etapa 5" what="guardar las reglas de registro" />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Suspense fallback={<Card>Cargando…</Card>}>
           <CompanyCard />
         </Suspense>
