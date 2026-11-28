@@ -740,6 +740,10 @@ export type Database = {
         Args: { p_branch: string; p_company: string }
         Returns: boolean
       }
+      app_company_has_active_admin: {
+        Args: { p_company: string }
+        Returns: boolean
+      }
       app_distance_m: {
         Args: { lat1: number; lat2: number; lng1: number; lng2: number }
         Returns: number
@@ -782,6 +786,15 @@ export type Database = {
           token: string
         }[]
       }
+      fn_link_invited_user: {
+        Args: {
+          p_employee_id: string
+          p_role?: Database["public"]["Enums"]["app_role"]
+          p_scope_branch_id?: string
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       fn_my_attendance_state: { Args: never; Returns: Json }
       fn_register_attendance: {
         Args: {
@@ -795,6 +808,21 @@ export type Database = {
         Returns: Json
       }
       fn_revoke_qr: { Args: { p_qr_id: string }; Returns: undefined }
+      fn_set_member_role: {
+        Args: {
+          p_employee_id: string
+          p_role: Database["public"]["Enums"]["app_role"]
+          p_scope_branch_id?: string
+        }
+        Returns: undefined
+      }
+      fn_team_account_status: {
+        Args: never
+        Returns: {
+          account_status: string
+          employee_id: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "supervisor" | "collaborator"
