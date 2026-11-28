@@ -7,8 +7,6 @@
 export const DEMO_NOTICE =
   "Datos de ejemplo: esta pantalla se conectará a la base de datos en una etapa posterior.";
 
-export const demoCompany = { name: "Empresa Demo S.A. de C.V.", method: "GPS + QR" } as const;
-
 export const demoBranches = [
   {
     id: "b1",
@@ -117,37 +115,6 @@ export const demoHistory = [
       { type: "Entrada", time: "07:58", method: "GPS + QR" },
       { type: "Salida", time: "17:03", method: "GPS + QR" },
     ],
-  },
-] as const;
-
-export const demoStaff = [
-  {
-    code: "A-001",
-    name: "Ana Martínez",
-    branch: "Matriz León",
-    role: "Colaborador",
-    status: "Activo",
-  },
-  {
-    code: "A-002",
-    name: "Luis Hernández",
-    branch: "Matriz León",
-    role: "Supervisor",
-    status: "Activo",
-  },
-  {
-    code: "A-003",
-    name: "María López",
-    branch: "Sucursal Silao",
-    role: "Colaborador",
-    status: "Invitado",
-  },
-  {
-    code: "A-004",
-    name: "Pedro Gómez",
-    branch: "Sucursal Silao",
-    role: "Colaborador",
-    status: "Baja",
   },
 ] as const;
 

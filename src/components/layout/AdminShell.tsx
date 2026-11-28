@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { cn, Select } from "@/components/ui";
-import { demoBranches, demoCompany } from "@/lib/demo-data";
+import { logoutAction } from "@/lib/auth/actions";
 import { Brand } from "./Brand";
 import { adminNav, isActive } from "./nav";
 
@@ -37,7 +37,29 @@ function SidebarLinks({ pathname, onNavigate }: { pathname: string; onNavigate?:
   );
 }
 
-export function AdminShell({ children }: { children: ReactNode }) {
+export type AdminShellProps = {
+  children: ReactNode;
+  companyName: string;
+  userName: string;
+  roleLabel: string;
+  branches: Array<{ id: string; name: string }>;
+  /** Tiene registro de colaborador: muestra "Ir a mi checador". */
+  hasEmployee: boolean;
+};
+
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
+}
+
+export function AdminShell({
+  children,
+  companyName,
+  userName,
+  roleLabel,
+  branches,
+  hasEmployee,
+}: AdminShellProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -106,7 +128,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <Menu aria-hidden="true" className="size-6" />
           </button>
           <div className="min-w-0 flex-1">
-            <p className="text-ink truncate text-sm font-semibold">{demoCompany.name}</p>
+            <p className="text-ink truncate text-sm font-semibold">{companyName}</p>
           </div>
           <label className="sr-only" htmlFor="selector-sucursal">
             Sucursal
@@ -114,7 +136,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <div className="hidden w-56 shrink-0 sm:block">
             <Select id="selector-sucursal" defaultValue="todas">
               <option value="todas">Todas las sucursales</option>
-              {demoBranches.map((b) => (
+              {branches.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.name}
                 </option>
@@ -127,27 +149,30 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 aria-hidden="true"
                 className="bg-primary-light text-primary grid size-8 place-items-center rounded-full text-xs font-bold"
               >
-                AD
+                {initialsOf(userName)}
               </span>
               <span className="sr-only">Menú de usuario</span>
               <ChevronDown aria-hidden="true" className="size-4" />
             </summary>
             <div className="border-line bg-surface absolute right-0 mt-2 w-56 rounded-xl border p-2 shadow-lg">
-              <p className="text-ink-muted px-2 py-1 text-xs">Administrador (ejemplo)</p>
-              <Link
-                href="/inicio"
-                className="block rounded-lg px-2 py-2 text-sm hover:bg-slate-100"
-              >
-                Ir a mi checador
-              </Link>
-              <button
-                type="button"
-                disabled
-                title="Disponible en la etapa 4"
-                className="text-ink-muted flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm"
-              >
-                <LogOut aria-hidden="true" className="size-4" /> Cerrar sesión (etapa 4)
-              </button>
+              <p className="text-ink truncate px-2 pt-1 text-sm font-medium">{userName}</p>
+              <p className="text-ink-muted px-2 pb-1 text-xs">{roleLabel}</p>
+              {hasEmployee && (
+                <Link
+                  href="/inicio"
+                  className="block rounded-lg px-2 py-2 text-sm hover:bg-slate-100"
+                >
+                  Ir a mi checador
+                </Link>
+              )}
+              <form action={logoutAction}>
+                <button
+                  type="submit"
+                  className="text-ink flex min-h-11 w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-slate-100"
+                >
+                  <LogOut aria-hidden="true" className="size-4" /> Cerrar sesión
+                </button>
+              </form>
             </div>
           </details>
         </header>

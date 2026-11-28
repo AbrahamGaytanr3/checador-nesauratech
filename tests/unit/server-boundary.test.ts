@@ -8,7 +8,13 @@ import { describe, expect, it } from "vitest";
  * (El import de "server-only" ya rompe el build; esta prueba lo detecta antes.)
  */
 const SRC = join(process.cwd(), "src");
-const SERVER_ONLY_MODULES = ["@/lib/supabase/admin", "@/lib/supabase/server", "@/lib/env.server"];
+const SERVER_ONLY_MODULES = [
+  "@/lib/supabase/admin",
+  "@/lib/supabase/server",
+  "@/lib/env.server",
+  "@/lib/auth/session",
+  "@/lib/auth/guards",
+];
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -38,9 +44,19 @@ describe("frontera cliente/servidor", () => {
     },
   );
 
-  it("admin.ts, server.ts y env.server.ts importan server-only", () => {
-    for (const file of ["lib/supabase/admin.ts", "lib/supabase/server.ts", "lib/env.server.ts"]) {
+  it("los módulos de servidor importan server-only", () => {
+    for (const file of [
+      "lib/supabase/admin.ts",
+      "lib/supabase/server.ts",
+      "lib/env.server.ts",
+      "lib/auth/session.ts",
+      "lib/auth/guards.ts",
+    ]) {
       expect(readFileSync(join(SRC, file), "utf8")).toMatch(/^import "server-only";/m);
     }
+  });
+
+  it("las acciones de autenticación son Server Functions", () => {
+    expect(readFileSync(join(SRC, "lib/auth/actions.ts"), "utf8")).toMatch(/^"use server";/);
   });
 });

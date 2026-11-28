@@ -13,7 +13,13 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       </main>
       <p className="text-ink-muted mt-6 text-center text-xs">
         © 2026 NesAura Tech ·{" "}
-        <span title="Texto pendiente de revisión legal (etapa 4)">Aviso de privacidad</span>
+        <Link href="/privacidad" className="hover:underline">
+          Aviso de privacidad
+        </Link>{" "}
+        ·{" "}
+        <Link href="/terminos" className="hover:underline">
+          Términos
+        </Link>
       </p>
     </div>
   );

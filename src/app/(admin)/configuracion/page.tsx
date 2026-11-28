@@ -2,7 +2,22 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { StageNotice } from "@/components/layout/StageNotice";
 import { Button, Card, CardDescription, CardTitle, Field, Input, Select } from "@/components/ui";
-import { demoCompany } from "@/lib/demo-data";
+import { Suspense } from "react";
+import { CompanySettingsForm } from "@/components/auth/CompanySettingsForm";
+import { requireAdmin } from "@/lib/auth/guards";
+
+async function CompanyCard() {
+  const ctx = await requireAdmin();
+  return (
+    <CompanySettingsForm
+      company={{
+        name: ctx.company.name,
+        legalName: ctx.company.legalName,
+        timezone: ctx.company.timezone,
+      }}
+    />
+  );
+}
 
 export const metadata: Metadata = { title: "Configuración" };
 
@@ -10,28 +25,11 @@ export default function ConfiguracionPage() {
   return (
     <>
       <PageHeader title="Configuración" description="Datos de la empresa y reglas de registro." />
-      <StageNotice stage="etapa 4A y 5B" what="guardar configuración" />
-      <form className="grid gap-6 lg:grid-cols-2">
-        <Card className="flex flex-col gap-4">
-          <div>
-            <CardTitle>Empresa</CardTitle>
-            <CardDescription>Información general.</CardDescription>
-          </div>
-          <Field label="Nombre comercial">
-            {(p) => <Input defaultValue={demoCompany.name} {...p} />}
-          </Field>
-          <Field label="Razón social">{(p) => <Input {...p} />}</Field>
-          <Field label="Zona horaria predeterminada">
-            {(p) => (
-              <Select defaultValue="America/Mexico_City" {...p}>
-                <option value="America/Mexico_City">Centro (Ciudad de México)</option>
-                <option value="America/Cancun">Sureste (Cancún)</option>
-                <option value="America/Mazatlan">Pacífico (Mazatlán)</option>
-                <option value="America/Tijuana">Noroeste (Tijuana)</option>
-              </Select>
-            )}
-          </Field>
-        </Card>
+      <StageNotice stage="etapa 5" what="guardar las reglas de registro" />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Suspense fallback={<Card>Cargando…</Card>}>
+          <CompanyCard />
+        </Suspense>
         <Card className="flex flex-col gap-4">
           <div>
             <CardTitle>Registro de asistencia</CardTitle>
@@ -61,13 +59,13 @@ export default function ConfiguracionPage() {
           <Field label="Vigencia del código QR (segundos)" hint="15 a 3600.">
             {(p) => <Input type="number" min={15} max={3600} defaultValue={60} {...p} />}
           </Field>
+          <div>
+            <Button type="button" disabled title="Etapa 5">
+              Guardar reglas (etapa 5)
+            </Button>
+          </div>
         </Card>
-        <div className="lg:col-span-2">
-          <Button type="submit" disabled>
-            Guardar cambios
-          </Button>
-        </div>
-      </form>
+      </div>
     </>
   );
 }
