@@ -5,6 +5,41 @@ import type { Database } from "./database.types";
 
 let warnedMissingEnv = false;
 
+/** Rutas que exigen sesión. La validación real la hacen los guards de cada layout y RLS. */
+export const PROTECTED_PREFIXES = [
+  "/panel",
+  "/personal",
+  "/sucursales",
+  "/horarios",
+  "/configuracion",
+  "/incidencias",
+  "/reportes",
+  "/qr",
+  "/inicio",
+  "/historial",
+  "/perfil",
+  "/onboarding",
+  "/sin-acceso",
+] as const;
+
+export function isProtectedPath(pathname: string): boolean {
+  return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+/** Cookie de sesión de Supabase (`sb-<ref>-auth-token`, a veces partida en `.0`, `.1`). */
+export function hasAuthCookie(names: string[]): boolean {
+  return names.some((n) => /^sb-.+-auth-token(\.\d+)?$/.test(n));
+}
+
+function redirectToLogin(request: NextRequest): NextResponse {
+  const url = request.nextUrl.clone();
+  url.pathname = "/login";
+  url.search = "";
+  const next = request.nextUrl.pathname + request.nextUrl.search;
+  url.searchParams.set("next", next);
+  return NextResponse.redirect(url);
+}
+
 /**
  * Refresca la sesión de Supabase en cada petición y escribe las cookies
  * renovadas en la respuesta. No decide permisos: la autorización real
@@ -16,6 +51,12 @@ let warnedMissingEnv = false;
  */
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
   let response = NextResponse.next({ request });
+  const isProtected = isProtectedPath(request.nextUrl.pathname);
+
+  // Chequeo optimista: sin cookie de sesión no tiene caso renderizar una ruta protegida.
+  if (isProtected && !hasAuthCookie(request.cookies.getAll().map((c) => c.name))) {
+    return redirectToLogin(request);
+  }
 
   const parsed = publicEnvSchema.safeParse(readPublicEnvSource());
   if (!parsed.success) {
@@ -55,7 +96,14 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
 
   // getClaims() valida el JWT y, si expiró, lo renueva (dispara setAll).
   // No pongas código entre crear el cliente y esta llamada.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  if (isProtected && !data?.claims) {
+    const redirect = redirectToLogin(request);
+    // Conserva las cookies que Supabase haya limpiado o renovado.
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    return redirect;
+  }
 
   return response;
 }
