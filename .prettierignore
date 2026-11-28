@@ -7,3 +7,4 @@ package-lock.json
 supabase/migrations
 supabase/tests
 *.md
+public/sw.js

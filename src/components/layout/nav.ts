@@ -1,0 +1,37 @@
+import {
+  BarChart3,
+  Building2,
+  CalendarClock,
+  ClipboardList,
+  History,
+  Home,
+  LayoutDashboard,
+  QrCode,
+  Settings,
+  User,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+
+export type NavItem = { href: string; label: string; icon: LucideIcon };
+
+export const collaboratorNav: NavItem[] = [
+  { href: "/inicio", label: "Inicio", icon: Home },
+  { href: "/historial", label: "Historial", icon: History },
+  { href: "/perfil", label: "Perfil", icon: User },
+];
+
+export const adminNav: NavItem[] = [
+  { href: "/panel", label: "Panel", icon: LayoutDashboard },
+  { href: "/personal", label: "Personal", icon: Users },
+  { href: "/sucursales", label: "Sucursales", icon: Building2 },
+  { href: "/horarios", label: "Horarios", icon: CalendarClock },
+  { href: "/incidencias", label: "Incidencias", icon: ClipboardList },
+  { href: "/reportes", label: "Reportes", icon: BarChart3 },
+  { href: "/qr", label: "Pantalla QR", icon: QrCode },
+  { href: "/configuracion", label: "Configuración", icon: Settings },
+];
+
+export function isActive(pathname: string, href: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}

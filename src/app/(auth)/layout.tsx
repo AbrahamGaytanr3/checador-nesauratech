@@ -1,0 +1,20 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Brand } from "@/components/layout/Brand";
+
+export default function AuthLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="from-primary-light to-canvas flex min-h-dvh flex-col items-center justify-center bg-gradient-to-b px-4 py-10">
+      <Link href="/" className="text-ink mb-6">
+        <Brand />
+      </Link>
+      <main className="border-line bg-surface w-full max-w-md rounded-2xl border p-6 shadow-sm sm:p-8">
+        {children}
+      </main>
+      <p className="text-ink-muted mt-6 text-center text-xs">
+        © 2026 NesAura Tech ·{" "}
+        <span title="Texto pendiente de revisión legal (etapa 4)">Aviso de privacidad</span>
+      </p>
+    </div>
+  );
+}
