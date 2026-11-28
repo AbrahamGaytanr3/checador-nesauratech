@@ -1,0 +1,35 @@
+LICENCIA DE SOFTWARE PROPIETARIO
+
+Copyright (c) 2026 Abraham Moisés Gaytán Ramírez / NesAura Tech.
+Todos los derechos reservados.
+
+"Checador de Entrada Digital" (el "Software"), incluyendo su código fuente,
+código objeto, esquemas de base de datos, documentación, diseños, prompts y
+demás materiales contenidos en este repositorio, es propiedad exclusiva del
+titular arriba indicado y está protegido por la Ley Federal del Derecho de
+Autor de los Estados Unidos Mexicanos y por los tratados internacionales
+aplicables.
+
+1. Queda prohibido, sin autorización previa y por escrito del titular:
+   a) copiar, reproducir, modificar, adaptar o crear obras derivadas del Software;
+   b) distribuir, publicar, sublicenciar, vender, arrendar o transferir el Software;
+   c) ofrecer el Software, total o parcialmente, como servicio a terceros;
+   d) realizar ingeniería inversa, descompilar o desensamblar el Software,
+      salvo en la medida en que la ley aplicable lo permita expresamente.
+
+2. El acceso a este repositorio se concede únicamente a las personas
+   autorizadas por el titular y exclusivamente para desarrollar, probar,
+   mantener u operar el Software en nombre de NesAura Tech.
+
+3. Los clientes de NesAura Tech utilizan el Software como servicio conforme
+   a los Términos y Condiciones del servicio y al contrato correspondiente.
+   Esta licencia no les otorga derechos sobre el código fuente.
+
+4. Los componentes de terceros incluidos o utilizados por el Software se
+   rigen por sus propias licencias. Consulte THIRD_PARTY_LICENSES.md.
+
+5. EL SOFTWARE SE PROPORCIONA "TAL CUAL", SIN GARANTÍAS DE NINGÚN TIPO,
+   EXPRESAS O IMPLÍCITAS. EN NINGÚN CASO EL TITULAR SERÁ RESPONSABLE POR
+   DAÑOS DERIVADOS DEL USO NO AUTORIZADO DEL SOFTWARE.
+
+Para solicitudes de licencia o autorización: NesAura Tech.
