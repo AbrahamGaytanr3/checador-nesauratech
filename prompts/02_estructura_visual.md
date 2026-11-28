@@ -3,7 +3,7 @@
 Lee `docs/DISENO_VISUAL.md`. Esta etapa construye el **esqueleto visual** y la PWA. No conecta datos reales todavía; todo dato mostrado debe marcarse en el reporte como **PENDIENTE (datos de ejemplo)** y vivir en un único archivo `src/lib/demo-data.ts` que se eliminará en etapas posteriores.
 
 ## Tareas
-1. **Tokens de diseño** en Tailwind según la paleta de `DISENO_VISUAL.md`. Fuente Inter con `next/font`.
+1. **Tokens de diseño** con `@theme` en `src/app/globals.css` (Tailwind 4) según la paleta de `DISENO_VISUAL.md`. Fuente Inter con `next/font`.
 2. **Componentes base** en `src/components/ui/`: `Button` (variantes primary, outline, ghost, danger; estado loading), `Card`, `Badge` (con ícono + texto), `Input`, `Select`, `Label`, `Table` responsiva, `Modal`/`Dialog` accesible, `Toast`/alerta con `aria-live`, `EmptyState`, `Spinner`. Cada uno con prueba unitaria de render y accesibilidad básica.
 3. **Layouts**:
    - `(auth)`: tarjeta centrada con logo de texto “NesAura Tech”.

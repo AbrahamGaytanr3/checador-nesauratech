@@ -1,13 +1,34 @@
+# Dependencias
 node_modules/
+.pnp
+.pnp.*
+
+# Next.js / build
 .next/
 out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Pruebas
 coverage/
 playwright-report/
 test-results/
+blob-report/
+playwright/.cache/
+
+# Variables de entorno (se conserva .env.example)
 .env
-.env.local
-.env.*.local
-*.log
-.DS_Store
+.env.*
+!.env.example
+
+# Supabase local
 supabase/.temp/
 supabase/.branches/
+
+# Varios
+.DS_Store
+*.pem
+*.log
+npm-debug.log*
+.vercel

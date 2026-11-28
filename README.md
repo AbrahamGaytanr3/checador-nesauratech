@@ -23,7 +23,7 @@ Este paquete prepara una carpeta de proyecto para que **Claude Code** construya 
 
 ## Requisitos en tu computadora
 
-1. **Node.js 20 LTS o superior** y npm.
+1. **Node.js 22 LTS o superior** (Vitest 5 lo exige; hay un archivo `.nvmrc`) y npm.
 2. **Git**.
 3. **Claude Code** instalado (`npm install -g @anthropic-ai/claude-code`) y sesión iniciada.
 4. Una cuenta de **Supabase** (gratuita para desarrollo). Opcional: **Docker** + **Supabase CLI** si quieres una base local.

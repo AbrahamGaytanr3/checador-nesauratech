@@ -6,7 +6,7 @@ Lee `CLAUDE.md`, `README.md` y `docs/BASE_DE_DATOS.md` antes de empezar. Esta et
 Crear la base técnica del proyecto Next.js + TypeScript + Tailwind con calidad, pruebas y estructura listas, **sin borrar** los archivos del paquete (`CLAUDE.md`, `prompts/`, `supabase/`, `docs/`, `scripts/`, `.env.example`, `.gitignore`).
 
 ## Tareas
-1. Verifica versiones de Node (≥ 20), npm y git. Si algo falta, detente y dime cómo instalarlo.
+1. Verifica versiones de Node (≥ 22.12), npm y git. Si algo falta, detente y dime cómo instalarlo.
 2. Crea la app Next.js (última versión estable, App Router, TypeScript, Tailwind, ESLint, carpeta `src/`, alias `@/*`) **en la carpeta actual**. Si el generador no permite carpeta con archivos, créala en una carpeta temporal y mueve los archivos sin sobrescribir los del paquete. Fusiona `.gitignore` en lugar de reemplazarlo.
 3. Activa `strict: true` y `noUncheckedIndexedAccess: true` en `tsconfig.json`.
 4. Instala: `@supabase/supabase-js`, `@supabase/ssr`, `zod`, `server-only`. Dev: `vitest`, `@vitejs/plugin-react`, `@testing-library/react`, `@testing-library/jest-dom`, `jsdom`, `@playwright/test`, `prettier`, `prettier-plugin-tailwindcss`.

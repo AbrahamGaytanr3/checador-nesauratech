@@ -14,7 +14,7 @@ Referencia aprobada: maqueta azul/blanco de tres pantallas (asistencia, resumen 
 | Texto principal / secundario | `#0F172A` / `#64748B` |
 | Éxito / Advertencia / Error | `#15803D` / `#B45309` / `#B91C1C` |
 
-Define estos valores como tokens en `tailwind.config` (`primary`, `primary-dark`, etc.). No uses colores sueltos en componentes.
+Define estos valores como tokens con `@theme` en `src/app/globals.css` (Tailwind 4), por ejemplo `--color-primary`, `--color-primary-dark`. No uses colores sueltos en componentes.
 
 ## Tipografía y forma
 

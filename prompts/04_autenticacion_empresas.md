@@ -10,7 +10,7 @@ Que un dueño de PYME se registre, cree su empresa (queda como administrador) y 
 2. **Inicio de sesión** (`/login`) con email/contraseña, mensajes de error genéricos (no revelar si el correo existe), estado de carga, bloqueo del botón durante el envío.
 3. **Recuperación** (`/recuperar` y `/restablecer`) con `resetPasswordForEmail` y `updateUser`.
 4. **Cerrar sesión** desde ambos layouts.
-5. **Guardias de ruta en el servidor** (middleware + verificación en layouts con `server.ts`):
+5. **Guardias de ruta en el servidor** (`proxy.ts` para chequeos optimistas + verificación real en layouts con `server.ts`):
    - Sin sesión → `/login`.
    - Sesión sin empresa → `/onboarding`.
    - Rol `admin`/`supervisor` → puede entrar a `(admin)`; si además es colaborador con empleado vinculado, ver selector “Ir a mi checador”.

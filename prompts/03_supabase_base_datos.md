@@ -17,7 +17,7 @@ Lee `docs/BASE_DE_DATOS.md` y la migración `supabase/migrations/20261127000001_
    - `src/lib/supabase/client.ts` (navegador, anon key).
    - `src/lib/supabase/server.ts` (Server Components/Route Handlers con cookies, `@supabase/ssr`).
    - `src/lib/supabase/admin.ts` (`import 'server-only'`, service role, sin persistir sesión).
-   - `src/middleware.ts` que refresque la sesión.
+   - `src/proxy.ts` que refresque la sesión (en Next.js 16 `middleware.ts` se llama `proxy.ts`; lee `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md`).
 6. En `src/lib/attendance/`: tipos TypeScript y esquemas Zod para la respuesta de `fn_register_attendance` y `fn_my_attendance_state`, y un mapa `code → { title, tone }` para la UI. Pruebas unitarias del parseo (casos ok, rechazo y respuesta malformada).
 7. En Supabase Auth: confirma que el email/contraseña está habilitado, configura plantillas de correo en español (invitación, recuperación) y la URL del sitio `NEXT_PUBLIC_APP_URL`. Documenta en el reporte qué hiciste y qué debo hacer yo en el panel.
 

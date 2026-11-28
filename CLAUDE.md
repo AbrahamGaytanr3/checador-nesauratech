@@ -17,9 +17,9 @@ Documentos fuente (en `docs/fuente/` si fueron copiados; si no, pídeselos al us
 
 | Capa | Tecnología |
 |---|---|
-| App | Next.js (última versión estable, App Router, Server Components, Route Handlers) |
+| App | Next.js 16 (App Router, Server Components, Route Handlers). **Antes de escribir código de Next lee `AGENTS.md` y la guía relevante en `node_modules/next/dist/docs/`**: hay cambios respecto a versiones anteriores |
 | Lenguaje | TypeScript en modo `strict` |
-| UI | Tailwind CSS (+ componentes propios accesibles; shadcn/ui permitido) |
+| UI | Tailwind CSS 4 (tokens con `@theme` en `src/app/globals.css`, no hay `tailwind.config`) + componentes propios accesibles; shadcn/ui permitido |
 | Datos/Auth | Supabase (PostgreSQL 15+, Auth, RLS) con `@supabase/ssr` |
 | Móvil | PWA instalable (manifest + service worker) |
 | Validación | Zod en todos los límites (formularios, route handlers, respuestas RPC) |
@@ -76,6 +76,8 @@ src/
   components/ui/              # botones, inputs, tablas, badges, modales
   components/checador/        # reloj, botón de movimiento, lector QR, estado GPS
   lib/supabase/{client,server,admin}.ts   # admin.ts = service role, import 'server-only'
+  lib/env.ts, lib/env.server.ts           # validación de variables (ya creados en etapa 1)
+src/proxy.ts                  # en Next.js 16 reemplaza a middleware.ts (refresco de sesión)
   lib/validation/             # esquemas Zod
   lib/attendance/             # tipos y mapeo de códigos/mensajes
 supabase/migrations, supabase/tests
@@ -84,7 +86,7 @@ tests/unit, tests/e2e
 
 ## 7. Diseño visual
 
-Ver `docs/DISENO_VISUAL.md`. Resumen: azul principal `#1565C0`, azul oscuro `#0D3B66` para navegación, fondos claros, tarjetas blancas con esquinas redondeadas, botón de registro grande y circular, navegación inferior en móvil, sidebar en escritorio. Estados nunca solo por color (icono + texto). Contraste AA.
+Ver `docs/DISENO_VISUAL.md`. Los tokens se definen con `@theme` en `globals.css`. Resumen: azul principal `#1565C0`, azul oscuro `#0D3B66` para navegación, fondos claros, tarjetas blancas con esquinas redondeadas, botón de registro grande y circular, navegación inferior en móvil, sidebar en escritorio. Estados nunca solo por color (icono + texto). Contraste AA.
 
 ## 8. Formato del reporte al terminar cada etapa
 
@@ -105,6 +107,6 @@ lint: ✅/❌  typecheck: ✅/❌  test: X/Y  test:db: X/Y  e2e: X/Y
 ## 9. Comandos
 
 - `npm run dev` — servidor local
-- `npm run lint` / `npm run typecheck` / `npm run test` / `npm run test:e2e`
+- `npm run lint` / `npm run typecheck` / `npm run test` / `npm run test:e2e` (si la descarga de navegadores de Playwright está bloqueada: `E2E_CHROME_PATH=/ruta/a/chrome npm run test:e2e`)
 - `npm run test:db` — ejecuta `scripts/test-db.sh` (PostgreSQL local) o `supabase test db` si se usa Supabase CLI
 - `supabase db push` — aplica migraciones al proyecto remoto (solo con aprobación del usuario)
