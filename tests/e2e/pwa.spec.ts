@@ -29,7 +29,7 @@ test.describe("solo Chromium", () => {
   test.skip(({ browserName }) => browserName !== "chromium", "Usa el protocolo de Chrome");
 
   test("Chrome no reporta errores de instalación (PWA instalable)", async ({ page }) => {
-    await page.goto("/inicio");
+    await page.goto("/login");
     await page.evaluate(() => navigator.serviceWorker.ready);
     const cdp = await page.context().newCDPSession(page);
     const { installabilityErrors } = await cdp.send("Page.getInstallabilityErrors");
@@ -42,7 +42,7 @@ test.describe("solo Chromium", () => {
   });
 
   test("sin conexión, una navegación muestra la página /offline", async ({ page, context }) => {
-    await page.goto("/inicio");
+    await page.goto("/login");
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload(); // la página queda controlada por el service worker
     await context.setOffline(true);
@@ -52,10 +52,10 @@ test.describe("solo Chromium", () => {
   });
 
   test("el service worker no guarda respuestas de /api ni páginas con datos", async ({ page }) => {
-    await page.goto("/inicio");
+    await page.goto("/login");
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload();
-    await page.goto("/panel");
+    await page.goto("/registro");
     const cached = await page.evaluate(async () => {
       const keys: string[] = [];
       for (const name of await caches.keys()) {
@@ -66,7 +66,7 @@ test.describe("solo Chromium", () => {
     });
     expect(cached).toContain("/offline");
     expect(cached.some((p) => p.startsWith("/api/"))).toBe(false);
-    expect(cached).not.toContain("/panel");
+    expect(cached).not.toContain("/registro");
     expect(cached).not.toContain("/inicio");
   });
 });

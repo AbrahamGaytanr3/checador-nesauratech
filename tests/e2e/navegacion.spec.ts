@@ -1,25 +1,16 @@
 import { expect, test } from "@playwright/test";
 
-// Mapa de pantallas (Doc 04 §2): ruta → título h1 esperado
-const pantallas: Array<[string, string | RegExp]> = [
+// Pantallas públicas (Doc 04 §2): ruta → título h1 esperado
+const publicas: Array<[string, string | RegExp]> = [
   ["/login", "Iniciar sesión"],
   ["/registro", "Registrar mi empresa"],
   ["/recuperar", "Recuperar contraseña"],
-  ["/inicio", "Checador Digital"],
-  ["/historial", "Mi historial"],
-  ["/perfil", "Mi perfil"],
-  ["/panel", "Panel de control"],
-  ["/personal", "Personal"],
-  ["/sucursales", "Sucursales"],
-  ["/horarios", "Horarios"],
-  ["/configuracion", "Configuración"],
-  ["/incidencias", "Incidencias"],
-  ["/reportes", "Reportes"],
-  ["/qr", "Pantalla QR"],
+  ["/privacidad", "Aviso de privacidad"],
+  ["/terminos", "Términos del servicio"],
   ["/offline", "Sin conexión"],
 ];
 
-for (const [ruta, titulo] of pantallas) {
+for (const [ruta, titulo] of publicas) {
   test(`${ruta} responde 200 y muestra «${titulo}»`, async ({ page }) => {
     const res = await page.goto(ruta);
     expect(res?.status()).toBe(200);
@@ -28,59 +19,60 @@ for (const [ruta, titulo] of pantallas) {
   });
 }
 
-test("colaborador: navegación inferior con página actual marcada", async ({ page }) => {
-  await page.goto("/inicio");
-  const nav = page.getByRole("navigation", { name: "Navegación principal" });
-  await expect(nav).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Inicio" })).toHaveAttribute("aria-current", "page");
-  await nav.getByRole("link", { name: "Historial" }).click();
-  await expect(page).toHaveURL(/\/historial$/);
-  await expect(nav.getByRole("link", { name: "Historial" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+// Sin sesión, toda ruta protegida manda a /login conservando el destino.
+const protegidas = [
+  "/inicio",
+  "/historial",
+  "/perfil",
+  "/panel",
+  "/personal",
+  "/sucursales",
+  "/horarios",
+  "/configuracion",
+  "/incidencias",
+  "/reportes",
+  "/qr",
+  "/onboarding",
+];
+
+for (const ruta of protegidas) {
+  test(`${ruta} sin sesión redirige a /login`, async ({ page }) => {
+    await page.goto(ruta);
+    await expect(page).toHaveURL(new RegExp(`/login\\?next=${encodeURIComponent(ruta)}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Iniciar sesión");
+  });
+}
+
+test("login: valida en el servidor y muestra errores por campo", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByText("Escribe un correo válido.")).toBeVisible();
+  await expect(page.getByText("Escribe tu contraseña.")).toBeVisible();
+  await expect(page.getByLabel("Correo electrónico")).toHaveAttribute("aria-invalid", "true");
 });
 
-test("colaborador: el botón de registro está deshabilitado y explica por qué", async ({ page }) => {
-  await page.goto("/inicio");
-  const boton = page.getByRole("button", { name: /Registrar entrada/ });
-  await expect(boton).toBeDisabled();
-  await expect(boton).toHaveAccessibleDescription(/prompt 06/);
+test("login: explica por qué se cerró la sesión de una cuenta desactivada", async ({ page }) => {
+  await page.goto("/login?motivo=desactivada");
+  await expect(page.getByText(/Tu cuenta está desactivada/)).toBeVisible();
 });
 
-test("administrador: sidebar en escritorio, menú hamburguesa en móvil", async ({
+test("registro: exige contraseña de 10 caracteres y aceptar el aviso", async ({ page }) => {
+  await page.goto("/registro");
+  await page.getByLabel("Nombre completo").fill("Ana Martínez");
+  await page.getByLabel("Correo electrónico").fill("ana@ejemplo.mx");
+  await page.getByLabel("Contraseña").fill("corta");
+  await page.getByLabel("Nombre de la empresa").fill("Panadería Sol");
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await expect(page.getByText("La contraseña debe tener al menos 10 caracteres.")).toBeVisible();
+  await expect(page.getByText(/Debes aceptar el aviso de privacidad/)).toBeVisible();
+  // Conserva lo escrito (excepto la contraseña).
+  await expect(page.getByLabel("Nombre de la empresa")).toHaveValue("Panadería Sol");
+  await expect(page.getByLabel("Contraseña")).toHaveValue("");
+});
+
+test("aviso de privacidad y términos están marcados como pendientes de revisión legal", async ({
   page,
-  isMobile,
 }) => {
-  await page.goto("/panel");
-  const sidebar = page.getByRole("complementary", { name: "Menú de administración" });
-  const hamburguesa = page.getByRole("button", { name: "Abrir menú" });
-
-  if (isMobile) {
-    await expect(sidebar).toBeHidden();
-    await expect(hamburguesa).toBeVisible();
-    await hamburguesa.click();
-    const menu = page.getByRole("complementary", { name: "Menú de administración" });
-    await expect(menu).toBeVisible();
-    await menu.getByRole("link", { name: "Personal" }).click();
-    await expect(page).toHaveURL(/\/personal$/);
-    await expect(page.getByRole("button", { name: "Abrir menú" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-  } else {
-    await expect(sidebar).toBeVisible();
-    await expect(hamburguesa).toBeHidden();
-    await expect(sidebar.getByRole("link", { name: "Panel" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await sidebar.getByRole("link", { name: "Sucursales" }).click();
-    await expect(page).toHaveURL(/\/sucursales$/);
-  }
-});
-
-test("las pantallas con datos de ejemplo lo indican", async ({ page }) => {
-  await page.goto("/panel");
-  await expect(page.getByText(/Datos de ejemplo/).first()).toBeVisible();
+  await page.goto("/privacidad");
+  await expect(page.getByText("PENDIENTE de revisión legal")).toBeVisible();
 });
