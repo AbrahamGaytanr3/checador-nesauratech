@@ -49,6 +49,8 @@ export const RATE_LIMITS = {
   login: { limit: 10, windowMs: 5 * 60_000 },
   signup: { limit: 5, windowMs: 60 * 60_000 },
   recover: { limit: 5, windowMs: 15 * 60_000 },
+  /** Por usuario: una persona registra 4 movimientos al día; 6/min deja margen para reintentos. */
+  attendance: { limit: 6, windowMs: 60_000 },
 } satisfies Record<string, RateLimitRule>;
 
 export function retryMessage(retryAfterMs: number): string {

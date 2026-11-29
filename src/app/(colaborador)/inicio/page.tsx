@@ -1,73 +1,103 @@
-import { Clock, Coffee, Fingerprint, MapPin, QrCode } from "lucide-react";
+import { Clock, Coffee, LogIn, MapPin } from "lucide-react";
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { CheckInPanel } from "@/components/checador/CheckInPanel";
 import { LiveClock } from "@/components/checador/LiveClock";
 import { CollaboratorHeader } from "@/components/layout/CollaboratorHeader";
-import { Badge, Button, Card } from "@/components/ui";
-import { DEMO_NOTICE, demoCollaborator } from "@/lib/demo-data";
+import { Alert, Badge, Card, Spinner, type Tone } from "@/components/ui";
+import { eventTypeLabel } from "@/lib/attendance/codes";
+import { formatTime, localDateKey } from "@/lib/attendance/format";
+import { parseMyAttendanceState, type AttendanceState } from "@/lib/attendance/schemas";
+import { requireCollaboratorArea } from "@/lib/auth/guards";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { METHOD_LABELS } from "@/lib/validation/team";
 
 export const metadata: Metadata = { title: "Inicio" };
 
-export default function InicioPage() {
+const stateUi: Record<AttendanceState, { label: string; tone: Tone; icon: typeof Clock }> = {
+  off: { label: "Sin jornada abierta", tone: "neutral", icon: Clock },
+  working: { label: "Trabajando", tone: "success", icon: LogIn },
+  on_break: { label: "En descanso", tone: "warning", icon: Coffee },
+};
+
+async function Checador() {
+  await requireCollaboratorArea();
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("fn_my_attendance_state");
+  const parsed = parseMyAttendanceState(data);
+
+  if (error || !parsed.success) {
+    return (
+      <div className="p-4">
+        <Alert tone="danger" title="No pudimos cargar tu estado">
+          {parsed.success ? "Intenta de nuevo en un momento." : parsed.error}
+        </Alert>
+      </div>
+    );
+  }
+  if (!parsed.data.ok) {
+    return (
+      <div className="p-4">
+        <Alert tone="warning" title="Sin colaborador activo">
+          Tu cuenta no está vinculada a un colaborador activo. Pide a tu administrador que revise tu alta.
+        </Alert>
+      </div>
+    );
+  }
+
+  const s = parsed.data;
+  const ui = stateUi[s.state];
+  const last = s.last_event;
+  const lastIsToday = last && localDateKey(last.server_timestamp, s.timezone) === localDateKey(s.server_now, s.timezone);
+
   return (
     <>
-      <CollaboratorHeader title="Checador Digital">
+      <CollaboratorHeader title={`Hola, ${s.employee_name.split(" ")[0]}`}>
         <p className="mt-1 flex items-center gap-1 text-sm text-blue-100">
           <MapPin aria-hidden="true" className="size-4" />
-          {demoCollaborator.branch}
+          {s.branch_name}
         </p>
         <div className="mt-6">
-          <LiveClock />
+          <LiveClock serverNow={s.server_now} timeZone={s.timezone} />
         </div>
       </CollaboratorHeader>
 
       <div className="-mt-6 flex flex-col gap-4 px-4">
-        <Card className="flex flex-col items-center gap-4 text-center">
-          <Badge tone="neutral" icon={<Clock aria-hidden="true" className="size-3.5" />}>
-            Estado: Sin entrada registrada
+        <Card className="flex flex-col items-center gap-4">
+          <Badge tone={ui.tone} icon={<ui.icon aria-hidden="true" className="size-3.5" />}>
+            Estado: {ui.label}
           </Badge>
-
-          <button
-            type="button"
-            disabled
-            aria-describedby="registro-pendiente"
-            className="border-primary-light bg-primary grid size-48 place-items-center rounded-full border-8 text-white shadow-lg disabled:opacity-70"
-          >
-            <span className="flex flex-col items-center gap-2">
-              <Fingerprint aria-hidden="true" className="size-14" />
-              <span className="px-6 text-base leading-tight font-semibold">Registrar entrada</span>
-            </span>
-          </button>
-          <p id="registro-pendiente" className="text-warning text-sm font-medium">
-            Disponible en la etapa del checador GPS (prompt 06).
-          </p>
-
-          <Button
-            variant="outline"
-            disabled
-            icon={<Coffee aria-hidden="true" className="size-5" />}
-          >
-            Iniciar descanso
-          </Button>
+          <CheckInPanel
+            method={s.method}
+            allowedActions={s.allowed_actions}
+          />
         </Card>
 
         <Card>
           <dl className="grid grid-cols-1 gap-3 text-sm">
             <div className="flex items-center justify-between gap-2">
-              <dt className="text-ink-muted">Método habilitado</dt>
-              <dd className="flex items-center gap-1 font-medium">
-                <MapPin aria-hidden="true" className="text-primary size-4" />
-                <QrCode aria-hidden="true" className="text-primary size-4" />
-                {demoCollaborator.method}
-              </dd>
+              <dt className="text-ink-muted">Método de registro</dt>
+              <dd className="font-medium">{METHOD_LABELS[s.method]}</dd>
             </div>
             <div className="flex items-center justify-between gap-2">
               <dt className="text-ink-muted">Último movimiento</dt>
-              <dd className="font-medium">Sin registros hoy</dd>
+              <dd className="text-right font-medium">
+                {last
+                  ? `${eventTypeLabel[last.event_type]} · ${lastIsToday ? "hoy" : localDateKey(last.server_timestamp, s.timezone)} ${formatTime(last.server_timestamp, s.timezone)}`
+                  : "Sin registros"}
+              </dd>
             </div>
           </dl>
-          <p className="text-ink-muted mt-3 text-xs">{DEMO_NOTICE}</p>
         </Card>
       </div>
     </>
+  );
+}
+
+export default function InicioPage() {
+  return (
+    <Suspense fallback={<div className="p-8"><Spinner label="Cargando tu checador" /></div>}>
+      <Checador />
+    </Suspense>
   );
 }

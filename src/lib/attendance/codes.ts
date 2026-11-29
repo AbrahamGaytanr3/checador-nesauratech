@@ -36,3 +36,19 @@ export const eventTypeLabel: Record<AttendanceEventType, string> = {
   break_end: "Fin de descanso",
   check_out: "Salida",
 };
+
+/** Acción sugerida al colaborador después de un rechazo (complementa el `message` del servidor). */
+export const attendanceCodeHint: Partial<Record<string, string>> = {
+  not_authenticated: "Vuelve a iniciar sesión.",
+  no_active_employee: "Pide a tu administrador que revise tu alta.",
+  company_or_branch_inactive: "Avisa a tu supervisor o administrador.",
+  gps_required: "Permite el acceso a tu ubicación e intenta de nuevo.",
+  gps_low_accuracy: "Sal a un lugar abierto o acércate a una ventana y vuelve a intentarlo.",
+  no_geofence_configured: "Avisa a tu administrador: la sucursal no tiene área autorizada.",
+  outside_geofence: "Acércate a tu sucursal y vuelve a intentarlo.",
+  qr_required: "Escanea el código QR de tu sucursal.",
+  qr_expired: "Escanea el código vigente que se muestra ahora.",
+  duplicate_event: "Ya quedó registrado; no necesitas repetirlo.",
+  invalid_sequence: "Revisa tu estado actual: la pantalla ya se actualizó.",
+  rate_limited: "Espera un momento antes de intentar otra vez.",
+};

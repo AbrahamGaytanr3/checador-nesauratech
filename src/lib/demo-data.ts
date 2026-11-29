@@ -100,24 +100,6 @@ export const demoWeek = [
   { day: "D", value: 0 },
 ] as const;
 
-export const demoHistory = [
-  {
-    date: "Miércoles 27 nov",
-    events: [
-      { type: "Entrada", time: "07:56", method: "GPS + QR" },
-      { type: "Inicio de descanso", time: "13:00", method: "GPS + QR" },
-      { type: "Fin de descanso", time: "13:45", method: "GPS + QR" },
-    ],
-  },
-  {
-    date: "Martes 26 nov",
-    events: [
-      { type: "Entrada", time: "07:58", method: "GPS + QR" },
-      { type: "Salida", time: "17:03", method: "GPS + QR" },
-    ],
-  },
-] as const;
-
 export const demoSchedules = [
   {
     name: "Administrativo",
