@@ -105,3 +105,18 @@ export const staffFiltersSchema = z.object({
 
 export type StaffFilters = z.infer<typeof staffFiltersSchema>;
 export const STAFF_PAGE_SIZE = 20;
+
+const intRange = (min: number, max: number, label: string) =>
+  z.coerce
+    .number({ error: `Escribe ${label}.` })
+    .int({ error: `${label}: usa un número entero.` })
+    .min(min, { error: `${label}: entre ${min} y ${max}.` })
+    .max(max, { error: `${label}: entre ${min} y ${max}.` });
+
+/** Reglas de registro de la empresa (Doc 05: rangos de los CHECK de `companies`). */
+export const registrationRulesSchema = z.object({
+  registrationMethod: z.enum(METHODS, { error: "Elige un método." }),
+  qrTtlSeconds: intRange(15, 3600, "La vigencia del QR"),
+  gpsMaxAccuracyM: intRange(5, 1000, "La precisión máxima"),
+  gpsToleranceM: intRange(0, 500, "La tolerancia"),
+});

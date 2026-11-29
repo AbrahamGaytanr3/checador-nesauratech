@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Coffee, Fingerprint, LogIn, LogOut, MapPin, RotateCw, Smartphone } from "lucide-react";
+import { CheckCircle2, Coffee, Fingerprint, LogIn, LogOut, MapPin, QrCode, RotateCw, Smartphone } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Alert, Button } from "@/components/ui";
@@ -8,7 +8,9 @@ import { startAttempt, type Attempt } from "@/lib/attendance/attempt";
 import { attendanceCodeHint, attendanceCodeUi } from "@/lib/attendance/codes";
 import { formatTime } from "@/lib/attendance/format";
 import type { AttendanceEventType, RegistrationMethod } from "@/lib/attendance/schemas";
+import type { RegisterRequest } from "@/lib/attendance/request";
 import { submitAttendance, type SubmitOutcome } from "@/lib/attendance/submit";
+import { QrScanner, type StartScanner } from "./QrScanner";
 import { GEO_MESSAGES, useGeolocation } from "./useGeolocation";
 
 const METHOD_LABEL = { gps: "GPS", qr: "QR", gps_qr: "GPS + QR", manual: "Manual" } as const;
@@ -34,9 +36,12 @@ const actionVerb: Record<AttendanceEventType, string> = {
   check_out: "Registrar salida",
 };
 
+type Coords = { latitude: number; longitude: number; accuracyM: number };
+
 type Phase =
   | { name: "idle" }
   | { name: "locating"; eventType: AttendanceEventType }
+  | { name: "scanning"; eventType: AttendanceEventType; coords?: Coords }
   | { name: "sending"; eventType: AttendanceEventType }
   | { name: "confirmed"; data: Extract<SubmitOutcome, { kind: "ok" }>["data"] }
   | { name: "rejected"; eventType: AttendanceEventType; code: string; message: string }
@@ -47,7 +52,12 @@ export type CheckInPanelProps = {
   method: RegistrationMethod;
   allowedActions: AttendanceEventType[];
   /** Para pruebas: permite inyectar fetch y geolocalización. */
-  deps?: { fetchFn?: typeof fetch; geolocation?: Geolocation; onConfirmed?: () => void };
+  deps?: {
+    fetchFn?: typeof fetch;
+    geolocation?: Geolocation;
+    startScanner?: StartScanner;
+    onConfirmed?: () => void;
+  };
 };
 
 /**
@@ -62,13 +72,15 @@ export function CheckInPanel({ method, allowedActions, deps }: CheckInPanelProps
   const usesGps = method === "gps" || method === "gps_qr";
   const usesQr = method === "qr" || method === "gps_qr";
 
+  /** Último envío, para que "Reintentar" tras un error de red mande EXACTAMENTE lo mismo. */
+  const lastPayload = useRef<RegisterRequest | null>(null);
+
   async function register(eventType: AttendanceEventType) {
     if (busy.current) return; // doble clic: un solo intento en curso
     busy.current = true;
     attempt.current = startAttempt(attempt.current, eventType);
-    const { idempotencyKey } = attempt.current;
     try {
-      let coords: { latitude: number; longitude: number; accuracyM: number } | undefined;
+      let coords: Coords | undefined;
       if (usesGps) {
         setPhase({ name: "locating", eventType });
         const g = await geo.request();
@@ -82,25 +94,61 @@ export function CheckInPanel({ method, allowedActions, deps }: CheckInPanelProps
         }
         coords = g.position;
       }
-      setPhase({ name: "sending", eventType });
-      const outcome = await submitAttendance(
-        { eventType, idempotencyKey, ...coords },
-        { fetchFn: deps?.fetchFn },
-      );
-      if (outcome.kind === "network_error") {
-        setPhase({ name: "network_error", eventType, message: outcome.message });
+      if (usesQr) {
+        // Paso 2 (o único paso con método QR): el lector llama a send() con el token.
+        setPhase({ name: "scanning", eventType, coords });
         return;
       }
-      attempt.current = null; // respuesta definitiva del servidor
-      if (outcome.kind === "ok") {
-        setPhase({ name: "confirmed", data: outcome.data });
-        navigator.vibrate?.(80);
-        router.refresh();
-        deps?.onConfirmed?.();
-      } else {
-        setPhase({ name: "rejected", eventType, code: outcome.code, message: outcome.message });
-        if (outcome.code === "invalid_sequence" || outcome.code === "duplicate_event") router.refresh();
-      }
+      await send({ eventType, idempotencyKey: attempt.current.idempotencyKey, ...coords });
+    } finally {
+      busy.current = false;
+    }
+  }
+
+  /** GPS y QR viajan en UNA sola solicitud; si cualquiera falla, la BD no crea el evento. */
+  async function send(payload: RegisterRequest) {
+    lastPayload.current = payload;
+    const { eventType } = payload;
+    setPhase({ name: "sending", eventType });
+    const outcome = await submitAttendance(payload, { fetchFn: deps?.fetchFn });
+    if (outcome.kind === "network_error") {
+      setPhase({ name: "network_error", eventType, message: outcome.message });
+      return;
+    }
+    attempt.current = null; // respuesta definitiva del servidor
+    lastPayload.current = null;
+    if (outcome.kind === "ok") {
+      setPhase({ name: "confirmed", data: outcome.data });
+      navigator.vibrate?.(80);
+      router.refresh();
+      deps?.onConfirmed?.();
+    } else {
+      setPhase({ name: "rejected", eventType, code: outcome.code, message: outcome.message });
+      if (outcome.code === "invalid_sequence" || outcome.code === "duplicate_event") router.refresh();
+    }
+  }
+
+  async function onQrToken(token: string) {
+    if (phase.name !== "scanning" || busy.current || !attempt.current) return;
+    busy.current = true;
+    try {
+      await send({
+        eventType: phase.eventType,
+        idempotencyKey: attempt.current.idempotencyKey,
+        ...phase.coords,
+        qrToken: token,
+      });
+    } finally {
+      busy.current = false;
+    }
+  }
+
+  async function retry(eventType: AttendanceEventType) {
+    const payload = lastPayload.current;
+    if (!payload || busy.current) return register(eventType);
+    busy.current = true;
+    try {
+      await send(payload);
     } finally {
       busy.current = false;
     }
@@ -132,16 +180,47 @@ export function CheckInPanel({ method, allowedActions, deps }: CheckInPanelProps
     );
   }
 
+  if (phase.name === "scanning") {
+    return (
+      <div className="flex w-full flex-col items-center gap-4 text-center">
+        {method === "gps_qr" && (
+          <ol className="flex w-full flex-col gap-1 text-left text-sm" aria-label="Pasos del registro">
+            <li className="text-success flex items-center gap-2 font-medium">
+              <CheckCircle2 aria-hidden="true" className="size-4" /> 1. Ubicación verificada en tu celular
+            </li>
+            <li className="text-ink flex items-center gap-2 font-semibold">
+              <QrCode aria-hidden="true" className="size-4" /> 2. Escanea el QR de la sucursal
+            </li>
+          </ol>
+        )}
+        <p className="text-ink text-lg font-bold">{actionVerb[phase.eventType]}</p>
+        <QrScanner
+          onToken={onQrToken}
+          onCancel={() => setPhase({ name: "idle" })}
+          start={deps?.startScanner}
+        />
+        {method === "gps_qr" && (
+          <p className="text-ink-muted text-xs">
+            Tu ubicación y el código se envían juntos. Si alguno no es válido, no se registra nada.
+          </p>
+        )}
+      </div>
+    );
+  }
+
   const [primary, ...secondary] = allowedActions;
   const working = phase.name === "locating" || phase.name === "sending";
   const PrimaryIcon = primary ? actionIcon[primary] : Fingerprint;
 
   return (
     <div className="flex flex-col items-center gap-4 text-center">
-      {usesQr && (
-        <Alert tone="warning" className="w-full text-left">
-          Tu sucursal pide código QR. El lector de QR todavía no está disponible en esta versión.
-        </Alert>
+      {usesQr && phase.name === "idle" && (
+        <p className="text-ink-muted flex items-center gap-1 text-sm">
+          <QrCode aria-hidden="true" className="size-4" />
+          {method === "gps_qr"
+            ? "Se verificará tu ubicación y luego escanearás el QR de la sucursal."
+            : "Al pulsar se abrirá la cámara para escanear el QR de la sucursal."}
+        </p>
       )}
       {primary && (
         <button
@@ -200,7 +279,7 @@ export function CheckInPanel({ method, allowedActions, deps }: CheckInPanelProps
         {phase.name === "network_error" && (
           <Alert tone="danger" title="No se pudo confirmar el registro">
             {phase.message}
-            <RetryButton onClick={() => register(phase.eventType)} />
+            <RetryButton onClick={() => retry(phase.eventType)} />
           </Alert>
         )}
         {phase.name === "geo_error" && (

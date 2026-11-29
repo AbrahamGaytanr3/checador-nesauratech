@@ -14,6 +14,7 @@ import {
   employeeSchema,
   geofenceSchema,
   invitationRequestSchema,
+  registrationRulesSchema,
   roleSchema,
 } from "@/lib/validation/team";
 import { handleInvitation } from "./invitations";
@@ -279,4 +280,30 @@ export async function inviteAction(_prev: FormState, formData: FormData): Promis
     message: result.body.message,
     values: raw,
   };
+}
+
+// ───────────────────────── Reglas de registro ─────────────────────────
+export async function saveRulesAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = formToObject(formData);
+  const parsed = registrationRulesSchema.safeParse(raw);
+  if (!parsed.success) return { status: "error", errors: fieldErrors(parsed.error), values: raw };
+  const { ctx, denied } = await requireAdminAction();
+  if (!ctx) return denied;
+
+  const supabase = await createSupabaseServerClient();
+  // RLS (companies_update) y los CHECK de la tabla son la protección real.
+  const { data, error } = await supabase
+    .from("companies")
+    .update({
+      registration_method: parsed.data.registrationMethod,
+      qr_ttl_seconds: parsed.data.qrTtlSeconds,
+      gps_max_accuracy_m: parsed.data.gpsMaxAccuracyM,
+      gps_tolerance_m: parsed.data.gpsToleranceM,
+    })
+    .eq("id", ctx.company.id)
+    .select("id");
+  if (error) return { status: "error", message: dbErrorMessage(error), values: raw };
+  if (!data?.length) return { status: "error", message: "No se pudieron guardar las reglas.", values: raw };
+  refresh();
+  return { status: "success", message: "Reglas guardadas. Aplican desde el siguiente registro.", values: raw };
 }

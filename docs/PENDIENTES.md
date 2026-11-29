@@ -1,0 +1,77 @@
+# Pendientes del proyecto — Checador de Entrada Digital
+
+Corte: 29 de noviembre de 2026, al cerrar la etapa 5B (checador QR). Etapas cerradas: 1, 2, 3, 4A, 4B, 5A y 5B.
+Se actualiza al cerrar cada etapa. Los detalles de cada punto están en `docs/reportes/etapa-NN.md`.
+
+## 1. Acciones tuyas (configuración fuera del código)
+
+Sin estas, la app desplegada no funciona completa aunque el código esté listo.
+
+| # | Dónde | Qué hacer | Bloquea | Origen |
+|---|---|---|---|---|
+| 1 | Vercel → Environment Variables | Revisar `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `NEXT_PUBLIC_APP_URL`, y hacer **Redeploy** | Todo el sitio | Etapa 3 |
+| 2 | Vercel → Environment Variables | Agregar `SUPABASE_SERVICE_ROLE_KEY` (clave `sb_secret_…`), solo Production/Preview, sin `NEXT_PUBLIC_`. **No pegarla en el chat** | Invitar colaboradores (responde 503 sin ella) | Etapa 4B |
+| 3 | Supabase → Authentication → URL Configuration | Site URL = dominio de Vercel; Redirect URLs: `https://<dominio>/**` (incluye `/auth/callback` y `/bienvenida`) y `http://localhost:3000/**` | Confirmar correo, recuperar contraseña, aceptar invitación | Etapas 3, 4 y 4B |
+| 4 | Supabase → Authentication → Emails → Templates | Pegar asunto y HTML de `supabase/templates/` (invitación, recuperar contraseña, confirmar registro) | Correos en español con la marca | Etapa 3 |
+| 5 | Decidir dominio + configurar **SMTP propio** | Hoy Supabase solo envía correos a miembros del equipo del proyecto y con un límite bajo por hora | Registro de empresas externas, invitaciones y recuperación de contraseña a usuarios reales | Etapas 3, 4 y 4B |
+| 6 | Supabase (temporal, solo `checador-dev`) | Mientras no haya SMTP, valorar desactivar «Confirm email» para probar con cuentas externas | Pruebas con terceros | Etapa 4 |
+| 7 | Crear cuentas de prueba | Un admin y un colaborador en `checador-dev`, una sucursal GPS con geocerca y otra con método QR. Sirven para correr las E2E con sesión real (ver sección 2) | Verificación de punta a punta | Etapas 4, 4B, 5A y 5B |
+
+## 2. Verificaciones que no se pudieron ejecutar en este entorno
+
+El entorno de desarrollo no llega a `supabase.co` por HTTP; la base se verificó con SQL directo (conector), pero no los flujos completos navegador → Vercel → Supabase.
+
+| Verificación | Estado | Cómo cerrarla |
+|---|---|---|
+| Registro de empresa → correo → confirmación → onboarding → login | Escrita (`tests/e2e/auth.spec.ts`), omitida | Correr con `E2E_ADMIN_EMAIL/PASSWORD` |
+| Invitar → aceptar correo → crear contraseña → login | Cubierta por pruebas del servicio y SQL; **sin correo real** | Probar a mano con tu correo tras los puntos 2, 3 y 5 de la sección 1 |
+| Checador GPS con sesión real (fuera ❌, doble clic = 1 evento, descanso, salida) | Escrita (`tests/e2e/checador.spec.ts`), omitida | Correr con `E2E_COLLABORATOR_*` y `E2E_GEOFENCE_LAT/LNG` |
+| Tiempo de registro de punta a punta < 3 s | Solo medido dentro de la base (≈ 1 ms) | Medir desde el celular con la E2E anterior |
+| PWA instalada en Android y iPhone reales | No hecha | Checklist en dispositivo |
+| Lectura real de QR con cámara en Android y iPhone | No hecha. El decodificador real sí se probó con la cámara simulada de Chrome | Prueba manual con dos celulares; anotar modelo y navegador en `docs/reportes/etapa-07.md` |
+| Flujo QR con sesión real (admin abre `/qr` → colaborador registra → revocar) | Escrita (`tests/e2e/qr.spec.ts`), omitida | Correr con `E2E_QR_FLOW=1` + cuentas de admin y colaborador |
+| Linterna y pantalla siempre encendida (Wake Lock) | Dependen del navegador; iPhone no ofrece linterna desde la web | Comprobar en la tablet de recepción y en los celulares |
+
+## 3. Funcionalidad que sigue con datos de ejemplo o deshabilitada
+
+Cada pantalla lo indica con un aviso visible; ningún botón activo hace algo simulado.
+
+| Pantalla | Situación | Se completa en |
+|---|---|---|
+| `/panel` (indicadores y asistencia del día) | Ejemplo | Etapa 6A (prompt 08) |
+| `/horarios` | Ejemplo | Etapa 6A |
+| `/incidencias` y correcciones | Ejemplo | Etapa 6A |
+| Selector de sucursal del encabezado del panel | Muestra sucursales reales, aún no filtra | Etapa 6A |
+| `/reportes` y exportación | Ejemplo | Etapa 6B (prompt 09) |
+| `/perfil` del colaborador | Ejemplo | Sin etapa asignada explícitamente; propongo cerrarlo en 6A |
+| `src/lib/demo-data.ts` | Debe eliminarse al terminar la etapa 6 | Etapa 6 |
+
+## 4. Pendientes de contenido y negocio
+
+- **Aviso de privacidad y términos**: texto provisional; requiere revisión legal (LFPDPPP, por manejo de ubicación).
+- **Logotipo e íconos**: provisionales («NA») hasta tener la marca final.
+- **Política de retención** de coordenadas y de intentos rechazados (`attendance_attempts`).
+- **Jornadas abiertas demasiado tiempo** (`missing_check_out`): requiere tarea programada (pg_cron o Edge Function).
+- **Planes y cobro**: el límite de colaboradores por plan ya se aplica al invitar; falta definir planes y precios.
+
+## 5. Riesgos técnicos y decisiones abiertas
+
+| Tema | Situación | Decisión pendiente |
+|---|---|---|
+| Límite de intentos (login, registro, checador) | Vive en memoria de cada instancia de Vercel; no es global | Etapa 7: evaluar almacén compartido o firewall de Vercel |
+| Avisos del asesor de Supabase «SECURITY DEFINER ejecutable por authenticated» | Intencionales (son la API del checador y las usan las políticas RLS) | Revisar en etapa 7 (seguridad) |
+| Nombres de sucursales visibles para toda la empresa | Por diseño de la migración base; el panel filtra por alcance | Confirmar si es aceptable |
+| Mensajes de rechazo sin distancia («fuera del área autorizada») | Vienen de la base | ¿Mostrar «estás a X m»? Requiere migración nueva |
+| Sin conexión no hay cola de registros | Regla del proyecto | Ninguna (confirmado) |
+| Proyecto Supabase único (`checador-dev`, us-east-2) | Se usa para todo | Crear `checador-prod` antes del lanzamiento (etapa 10) |
+| Safari real (iPhone) | Playwright emula iPhone con Chromium | Probar en dispositivo |
+| Un mismo QR sirve para varios movimientos mientras no vence | Por diseño de `fn_register_attendance` (el QR prueba presencia, no es de un solo uso) | Confirmar; con vigencia corta (60 s) el riesgo de compartir foto del QR es bajo pero existe |
+
+## 6. Etapas restantes del plan
+
+| Etapa | Prompt | Contenido |
+|---|---|---|
+| 6A | `08_panel_admin_horarios_incidencias.md` | Panel con datos reales, horarios, incidencias y correcciones |
+| 6B | `09_reportes_exportacion.md` | Reportes y exportación |
+| 7–8 | (dentro de 08–10) | Pruebas de seguridad y funcionamiento |
+| 10 | `10_despliegue_lanzamiento.md` | Producción, dominio, SMTP, lanzamiento comercial |
