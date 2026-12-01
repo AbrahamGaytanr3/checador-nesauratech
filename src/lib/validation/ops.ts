@@ -130,7 +130,7 @@ export type IncidentType = (typeof INCIDENT_TYPES)[number];
 
 export const INCIDENT_TYPE_LABELS: Record<IncidentType, string> = {
   late: "Retardo",
-  missing_check_in: "Sin entrada",
+  missing_check_in: "Falta (sin entrada)",
   missing_check_out: "Sin salida",
   incomplete_break: "Descanso incompleto",
   manual_correction: "Corrección manual",

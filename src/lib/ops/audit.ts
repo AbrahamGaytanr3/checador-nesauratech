@@ -103,7 +103,7 @@ const VALUE_LABELS: Record<string, Record<string, string>> = {
   role: { admin: "Administrador", supervisor: "Supervisor", collaborator: "Colaborador" },
   type: {
     late: "Retardo",
-    missing_check_in: "Sin entrada",
+    missing_check_in: "Falta (sin entrada)",
     missing_check_out: "Sin salida",
     incomplete_break: "Descanso incompleto",
     manual_correction: "Corrección manual",

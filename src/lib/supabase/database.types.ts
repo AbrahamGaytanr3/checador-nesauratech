@@ -810,6 +810,7 @@ export type Database = {
           tolerance_minutes: number
         }[]
       }
+      fn_detect_missing_check_ins: { Args: { p_days?: number }; Returns: number }
       fn_detect_open_shifts: { Args: { p_hours?: number }; Returns: number }
       fn_issue_qr: {
         Args: { p_branch_id: string }
