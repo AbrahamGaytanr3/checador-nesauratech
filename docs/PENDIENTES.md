@@ -10,7 +10,7 @@ Sin estas, la app desplegada no funciona completa aunque el código esté listo.
 | # | Dónde | Qué hacer | Bloquea | Origen |
 |---|---|---|---|---|
 | 1 | Vercel → Environment Variables | Revisar `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `NEXT_PUBLIC_APP_URL`, y hacer **Redeploy** | Todo el sitio | Etapa 3 |
-| 2 | ~~Vercel → `SUPABASE_SERVICE_ROLE_KEY`~~ | **Hecho el 1-dic-2026** (Production, marcada como sensible). Falta confirmar que se eliminó en Supabase la clave secreta anterior y probar una invitación real | — | Etapa 4B |
+| 2 | ~~Vercel → `SUPABASE_SERVICE_ROLE_KEY`~~ | **Hecho el 1-dic-2026** (Production, marcada como sensible; la clave secreta anterior ya se eliminó en Supabase). Falta probar una invitación real | — | Etapa 4B |
 | 3 | Supabase → Authentication → URL Configuration | Site URL = dominio de Vercel; Redirect URLs: `https://<dominio>/**` (incluye `/auth/callback` y `/bienvenida`) y `http://localhost:3000/**` | Confirmar correo, recuperar contraseña, aceptar invitación | Etapas 3, 4 y 4B |
 | 4 | Supabase → Authentication → Emails → Templates | Pegar asunto y HTML de `supabase/templates/` (invitación, recuperar contraseña, confirmar registro) | Correos en español con la marca | Etapa 3 |
 | 5 | Decidir dominio + configurar **SMTP propio** | Hoy Supabase solo envía correos a miembros del equipo del proyecto y con un límite bajo por hora | Registro de empresas externas, invitaciones y recuperación de contraseña a usuarios reales | Etapas 3, 4 y 4B |
@@ -71,6 +71,7 @@ Cada pantalla lo indica con un aviso visible; ningún botón activo hace algo si
 
 | Etapa | Prompt | Contenido |
 |---|---|---|
-| 6B | `09_reportes_exportacion.md` | Reportes y exportación |
+| 6B | `09_reportes_exportacion.md` | Reportes y exportación (siguiente, 1-dic-2026) |
+| Por definir | (sin prompt aún) | Vacaciones, permisos y días festivos: que no generen faltas. Acordado darle seguimiento después de la 6B |
 | 7–8 | (dentro de 08–10) | Pruebas de seguridad y funcionamiento |
 | 10 | `10_despliegue_lanzamiento.md` | Producción, dominio, SMTP, lanzamiento comercial |
