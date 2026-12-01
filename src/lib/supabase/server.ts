@@ -3,6 +3,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { getPublicEnv } from "@/lib/env";
 import type { Database } from "./database.types";
 
@@ -15,6 +16,9 @@ export type ServerSupabaseClient = SupabaseClient<Database>;
  */
 export async function createSupabaseServerClient(): Promise<ServerSupabaseClient> {
   const env = getPublicEnv();
+  // La sesión de Supabase usa Date.now(): con cacheComponents hay que marcar la
+  // petición como dinámica antes, o Next 16 lo reporta al prerenderizar la ruta.
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient<Database>(
