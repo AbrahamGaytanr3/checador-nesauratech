@@ -740,6 +740,10 @@ export type Database = {
         Args: { p_branch: string; p_company: string }
         Returns: boolean
       }
+      app_can_supervise_employee: {
+        Args: { p_company: string; p_employee: string }
+        Returns: boolean
+      }
       app_company_has_active_admin: {
         Args: { p_company: string }
         Returns: boolean
@@ -778,6 +782,35 @@ export type Database = {
         }
         Returns: string
       }
+      fn_daily_attendance: {
+        Args: { p_branch_id?: string; p_date: string }
+        Returns: {
+          branch_id: string
+          branch_name: string
+          check_in_at: string
+          check_in_id: string
+          check_in_method: Database["public"]["Enums"]["attendance_method"]
+          check_out_at: string
+          crosses_midnight: boolean
+          employee_code: string
+          employee_id: string
+          end_time: string
+          expected_start: string
+          full_name: string
+          is_late: boolean
+          last_event_at: string
+          last_event_type: Database["public"]["Enums"]["attendance_event_type"]
+          late_minutes: number
+          open_incidents: number
+          schedule_id: string
+          schedule_name: string
+          start_time: string
+          state: string
+          timezone: string
+          tolerance_minutes: number
+        }[]
+      }
+      fn_detect_open_shifts: { Args: { p_hours?: number }; Returns: number }
       fn_issue_qr: {
         Args: { p_branch_id: string }
         Returns: {
@@ -806,6 +839,14 @@ export type Database = {
           p_qr_token?: string
         }
         Returns: Json
+      }
+      fn_resolve_incident: {
+        Args: {
+          p_incident_id: string
+          p_note: string
+          p_status: Database["public"]["Enums"]["incident_status"]
+        }
+        Returns: undefined
       }
       fn_revoke_qr: { Args: { p_qr_id: string }; Returns: undefined }
       fn_set_member_role: {
