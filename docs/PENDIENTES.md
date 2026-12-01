@@ -1,6 +1,6 @@
 # Pendientes del proyecto — Checador de Entrada Digital
 
-Corte: 29 de noviembre de 2026, al cerrar la etapa 5B (checador QR). Etapas cerradas: 1, 2, 3, 4A, 4B, 5A y 5B.
+Corte: 30 de noviembre de 2026, al cerrar la etapa 6A (panel, horarios, incidencias y correcciones). Etapas cerradas: 1, 2, 3, 4A, 4B, 5A, 5B y 6A.
 Se actualiza al cerrar cada etapa. Los detalles de cada punto están en `docs/reportes/etapa-NN.md`.
 
 ## 1. Acciones tuyas (configuración fuera del código)
@@ -30,6 +30,8 @@ El entorno de desarrollo no llega a `supabase.co` por HTTP; la base se verificó
 | PWA instalada en Android y iPhone reales | No hecha | Checklist en dispositivo |
 | Lectura real de QR con cámara en Android y iPhone | No hecha. El decodificador real sí se probó con la cámara simulada de Chrome | Prueba manual con dos celulares; anotar modelo y navegador en `docs/reportes/etapa-07.md` |
 | Flujo QR con sesión real (admin abre `/qr` → colaborador registra → revocar) | Escrita (`tests/e2e/qr.spec.ts`), omitida | Correr con `E2E_QR_FLOW=1` + cuentas de admin y colaborador |
+| Correcciones con sesión real (anular + manual → historial del colaborador → auditoría) | Escrita (`tests/e2e/panel.spec.ts`), omitida | Correr con `E2E_CORRECTIONS_FLOW=1`, cuentas de prueba y `E2E_COLLABORATOR_EMPLOYEE_ID` (escribe datos: solo en `checador-dev`) |
+| Pantallas de la etapa 6A con sesión real (panel, horarios, incidencias, auditoría, ficha) | Compiladas, tipadas y con lógica probada; **no revisadas visualmente con datos** | Recorrido manual (ver `docs/reportes/etapa-08.md`) |
 | Linterna y pantalla siempre encendida (Wake Lock) | Dependen del navegador; iPhone no ofrece linterna desde la web | Comprobar en la tablet de recepción y en los celulares |
 
 ## 3. Funcionalidad que sigue con datos de ejemplo o deshabilitada
@@ -38,20 +40,17 @@ Cada pantalla lo indica con un aviso visible; ningún botón activo hace algo si
 
 | Pantalla | Situación | Se completa en |
 |---|---|---|
-| `/panel` (indicadores y asistencia del día) | Ejemplo | Etapa 6A (prompt 08) |
-| `/horarios` | Ejemplo | Etapa 6A |
-| `/incidencias` y correcciones | Ejemplo | Etapa 6A |
-| Selector de sucursal del encabezado del panel | Muestra sucursales reales, aún no filtra | Etapa 6A |
 | `/reportes` y exportación | Ejemplo | Etapa 6B (prompt 09) |
-| `/perfil` del colaborador | Ejemplo | Sin etapa asignada explícitamente; propongo cerrarlo en 6A |
-| `src/lib/demo-data.ts` | Debe eliminarse al terminar la etapa 6 | Etapa 6 |
+| `/perfil` del colaborador | Ejemplo | Sin etapa asignada; propongo cerrarlo en 6B |
+| `src/lib/demo-data.ts` | Solo lo usan `/reportes` y `/perfil` | Etapa 6B |
 
 ## 4. Pendientes de contenido y negocio
 
 - **Aviso de privacidad y términos**: texto provisional; requiere revisión legal (LFPDPPP, por manejo de ubicación).
 - **Logotipo e íconos**: provisionales («NA») hasta tener la marca final.
 - **Política de retención** de coordenadas y de intentos rechazados (`attendance_attempts`).
-- **Jornadas abiertas demasiado tiempo** (`missing_check_out`): requiere tarea programada (pg_cron o Edge Function).
+- **Jornadas abiertas**: ya se detectan cada hora (umbral 16 h). Confirmar si 16 h es correcto para tus turnos.
+- **Faltas como incidencias**: los retardos ya generan incidencia `late` al registrar la entrada; las faltas (`missing_check_in`) solo se ven en vivo en el panel («Sin registro»). ¿Se deben generar automáticamente al terminar el turno? (decisión de negocio; no se inventó).
 - **Planes y cobro**: el límite de colaboradores por plan ya se aplica al invitar; falta definir planes y precios.
 
 ## 5. Riesgos técnicos y decisiones abiertas
@@ -65,13 +64,13 @@ Cada pantalla lo indica con un aviso visible; ningún botón activo hace algo si
 | Sin conexión no hay cola de registros | Regla del proyecto | Ninguna (confirmado) |
 | Proyecto Supabase único (`checador-dev`, us-east-2) | Se usa para todo | Crear `checador-prod` antes del lanzamiento (etapa 10) |
 | Safari real (iPhone) | Playwright emula iPhone con Chromium | Probar en dispositivo |
+| Gráfica semanal del panel | 7 consultas a `fn_daily_attendance` por carga (y cada 60 s) | Aceptable para PYMES; si crece, función agregada por rango en etapa 7 |
 | Un mismo QR sirve para varios movimientos mientras no vence | Por diseño de `fn_register_attendance` (el QR prueba presencia, no es de un solo uso) | Confirmar; con vigencia corta (60 s) el riesgo de compartir foto del QR es bajo pero existe |
 
 ## 6. Etapas restantes del plan
 
 | Etapa | Prompt | Contenido |
 |---|---|---|
-| 6A | `08_panel_admin_horarios_incidencias.md` | Panel con datos reales, horarios, incidencias y correcciones |
 | 6B | `09_reportes_exportacion.md` | Reportes y exportación |
 | 7–8 | (dentro de 08–10) | Pruebas de seguridad y funcionamiento |
 | 10 | `10_despliegue_lanzamiento.md` | Producción, dominio, SMTP, lanzamiento comercial |

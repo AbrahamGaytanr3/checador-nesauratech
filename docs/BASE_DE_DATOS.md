@@ -70,8 +70,16 @@ Máquina de estados:
 - `fn_set_member_role(p_employee_id, p_role, p_scope_branch_id?)` → solo admin; reemplaza el rol (y alcance de supervisor). Error `no_account` si aún no tiene cuenta.
 - Triggers `trg_keep_one_admin_*`: ninguna operación puede dejar a una empresa sin administrador activo (`last_admin`).
 
+### Horarios, panel e incidencias (migraciones `20261201045430_schedules_incidents.sql` y `20261201045431_open_shifts_cron.sql`, pruebas 25–31)
+
+- **Asignaciones sin traslape**: restricción `employee_schedules_no_overlap` (`EXCLUDE USING gist`, extensión `btree_gist`) sobre `daterange(effective_from, effective_to, '[]')` por colaborador → error `23P01`. Trigger `trg_employee_schedule_check`: `schedule_other_branch` (horario de otra sucursal) y `schedule_inactive` (23514).
+- `app_can_supervise_employee(p_company, p_employee)` → la usan las políticas para limitar a supervisores de sucursal. **Cambio de RLS**: `employee_schedules_select` e `incidents_select` ya no muestran a un supervisor de sucursal los datos de otras sucursales.
+- **Incidencias sin UPDATE directo**: se eliminó `incidents_update` y se revocó `update` a `authenticated`. Solo `fn_resolve_incident(p_incident_id, p_status 'resolved'|'dismissed', p_note ≥ 5)`; errores `invalid_status`, `note_required`, `forbidden` (42501), `already_closed`. `resolved_by` y `resolved_at` los pone el servidor.
+- `fn_daily_attendance(p_date, p_branch_id?)` (SECURITY INVOKER, respeta RLS) → una fila por colaborador activo con horario del día, primera entrada, último movimiento, `state` (`not_started | working | on_break | finished`), minutos de retardo (tolerancia incluida) e incidencias abiertas. Turnos nocturnos: la entrada se busca desde 4 h antes del inicio hasta la salida programada del día siguiente (RN-08).
+- `fn_detect_open_shifts(p_hours = 16)` → solo `service_role`. Crea una incidencia `missing_check_out` por jornada abierta más de N horas, sin duplicar (índice único por `event_id`). Programada con **pg_cron** (`detect-open-shifts`, minuto 7 de cada hora). Si un proyecto no tuviera pg_cron, la alternativa es una Edge Function programada que llame a la función con la service role.
+
 ## Pendiente de definir antes de producción
 
 - Política de retención de coordenadas y de `attendance_attempts`.
-- Detección de jornadas abiertas demasiado tiempo (`missing_check_out`) mediante tarea programada (pg_cron o Edge Function).
+- ~~Detección de jornadas abiertas demasiado tiempo (`missing_check_out`).~~ Hecho en etapa 6A (pg_cron, cada hora, umbral 16 h). Confirmar el umbral con el negocio.
 - ~~Límite de colaboradores por plan aplicado en el flujo de invitación.~~ Hecho en etapa 4B (`employee_limit_reached`).
