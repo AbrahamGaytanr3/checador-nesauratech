@@ -107,6 +107,8 @@ describe("proxy: rutas protegidas y cookie de sesión", () => {
     ["/personal/123", true],
     ["/inicio", true],
     ["/onboarding", true],
+    ["/auditoria", true],
+    ["/horarios/nuevo", true],
     ["/login", false],
     ["/registro", false],
     ["/panelito", false],

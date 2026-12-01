@@ -27,6 +27,7 @@ async function AdminGate({ children }: { children: ReactNode }) {
       roleLabel={roleLabel(ctx)}
       branches={visible}
       hasEmployee={ctx.employee !== null}
+      isAdmin={ctx.isAdmin}
     >
       {children}
     </AdminShell>

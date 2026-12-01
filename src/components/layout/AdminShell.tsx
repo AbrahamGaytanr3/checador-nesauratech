@@ -2,17 +2,25 @@
 
 import { ChevronDown, LogOut, Menu, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { cn, Select } from "@/components/ui";
 import { logoutAction } from "@/lib/auth/actions";
 import { Brand } from "./Brand";
 import { adminNav, isActive } from "./nav";
 
-function SidebarLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+function SidebarLinks({
+  pathname,
+  isAdmin,
+  onNavigate,
+}: {
+  pathname: string;
+  isAdmin: boolean;
+  onNavigate?: () => void;
+}) {
   return (
     <ul className="flex flex-col gap-1">
-      {adminNav.map(({ href, label, icon: Icon }) => {
+      {adminNav.filter((item) => isAdmin || !item.adminOnly).map(({ href, label, icon: Icon }) => {
         const active = isActive(pathname, href);
         return (
           <li key={href}>
@@ -45,6 +53,8 @@ export type AdminShellProps = {
   branches: Array<{ id: string; name: string }>;
   /** Tiene registro de colaborador: muestra "Ir a mi checador". */
   hasEmployee: boolean;
+  /** Muestra Auditoría y Configuración (también protegidas en el servidor). */
+  isAdmin: boolean;
 };
 
 function initialsOf(name: string): string {
@@ -59,8 +69,22 @@ export function AdminShell({
   roleLabel,
   branches,
   hasEmployee,
+  isAdmin,
 }: AdminShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const selectedBranch = searchParams.get("sucursal") ?? "todas";
+
+  // El filtro viaja en la URL (?sucursal=); cada página lo vuelve a validar con RLS.
+  function onBranchChange(value: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (value === "todas") params.delete("sucursal");
+    else params.set("sucursal", value);
+    params.delete("pagina");
+    const qs = params.toString();
+    router.push(qs ? `${pathname}?${qs}` : pathname);
+  }
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -79,7 +103,7 @@ export function AdminShell({
       >
         <Brand inverted />
         <nav aria-label="Secciones">
-          <SidebarLinks pathname={pathname} />
+          <SidebarLinks pathname={pathname} isAdmin={isAdmin} />
         </nav>
       </aside>
 
@@ -109,7 +133,7 @@ export function AdminShell({
               </button>
             </div>
             <nav aria-label="Secciones">
-              <SidebarLinks pathname={pathname} onNavigate={() => setMenuOpen(false)} />
+              <SidebarLinks pathname={pathname} isAdmin={isAdmin} onNavigate={() => setMenuOpen(false)} />
             </nav>
           </aside>
         </div>
@@ -134,7 +158,11 @@ export function AdminShell({
             Sucursal
           </label>
           <div className="hidden w-56 shrink-0 sm:block">
-            <Select id="selector-sucursal" defaultValue="todas">
+            <Select
+              id="selector-sucursal"
+              value={selectedBranch}
+              onChange={(e) => onBranchChange(e.target.value)}
+            >
               <option value="todas">Todas las sucursales</option>
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>

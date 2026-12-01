@@ -13,6 +13,7 @@ export const PROTECTED_PREFIXES = [
   "/horarios",
   "/configuracion",
   "/incidencias",
+  "/auditoria",
   "/reportes",
   "/qr",
   "/inicio",

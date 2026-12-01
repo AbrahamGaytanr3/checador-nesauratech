@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { InviteForm, RoleForm } from "@/components/team/AccessCard";
+import { EmployeeOpsSections } from "./EmployeeOpsSections";
 import { EmployeeForm } from "@/components/team/EmployeeForm";
 import { StatusToggle } from "@/components/team/StatusToggle";
 import { Alert, Badge, Card, CardDescription, CardTitle, Spinner } from "@/components/ui";
@@ -40,7 +41,7 @@ async function EmployeeDetail({ id, aviso }: { id: string; aviso?: string }) {
       .select("id, employee_code, full_name, email, branch_id, status, user_id")
       .eq("id", id)
       .maybeSingle(),
-    supabase.from("branches").select("id, name, status").order("name"),
+    supabase.from("branches").select("id, name, status, timezone").order("name"),
     supabase.rpc("fn_team_account_status"),
   ]);
   const employee = employeeRes.data;
@@ -61,7 +62,11 @@ async function EmployeeDetail({ id, aviso }: { id: string; aviso?: string }) {
     .filter((b) => b.status === "active" || b.id === employee.branch_id)
     .map((b) => ({ id: b.id, name: b.name }));
   const activeBranches = allBranches.filter((b) => b.status === "active").map((b) => ({ id: b.id, name: b.name }));
-  const branchName = allBranches.find((b) => b.id === employee.branch_id)?.name ?? "—";
+  const employeeBranch = allBranches.find((b) => b.id === employee.branch_id);
+  const branchName = employeeBranch?.name ?? "—";
+  const timezone = employeeBranch?.timezone ?? ctx.company.timezone;
+  const canCorrect =
+    ctx.branchScope === "all" || (Array.isArray(ctx.branchScope) && ctx.branchScope.includes(employee.branch_id));
   const active = employee.status === "active";
   const notice = avisoMessage(aviso);
 
@@ -157,6 +162,16 @@ async function EmployeeDetail({ id, aviso }: { id: string; aviso?: string }) {
             />
           </Card>
         )}
+      </div>
+      <div className="mt-6 grid max-w-4xl grid-cols-1 gap-6">
+        <EmployeeOpsSections
+          employeeId={employee.id}
+          employeeName={employee.full_name}
+          branchId={employee.branch_id}
+          timezone={timezone}
+          isAdmin={ctx.isAdmin}
+          canCorrect={canCorrect}
+        />
       </div>
     </>
   );

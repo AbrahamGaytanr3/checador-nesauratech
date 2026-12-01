@@ -7,13 +7,14 @@ import {
   Home,
   LayoutDashboard,
   QrCode,
+  ScrollText,
   Settings,
   User,
   Users,
   type LucideIcon,
 } from "lucide-react";
 
-export type NavItem = { href: string; label: string; icon: LucideIcon };
+export type NavItem = { href: string; label: string; icon: LucideIcon; adminOnly?: boolean };
 
 export const collaboratorNav: NavItem[] = [
   { href: "/inicio", label: "Inicio", icon: Home },
@@ -29,7 +30,8 @@ export const adminNav: NavItem[] = [
   { href: "/incidencias", label: "Incidencias", icon: ClipboardList },
   { href: "/reportes", label: "Reportes", icon: BarChart3 },
   { href: "/qr", label: "Pantalla QR", icon: QrCode },
-  { href: "/configuracion", label: "Configuración", icon: Settings },
+  { href: "/auditoria", label: "Auditoría", icon: ScrollText, adminOnly: true },
+  { href: "/configuracion", label: "Configuración", icon: Settings, adminOnly: true },
 ];
 
 export function isActive(pathname: string, href: string): boolean {
