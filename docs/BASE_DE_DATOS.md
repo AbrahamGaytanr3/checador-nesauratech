@@ -77,9 +77,10 @@ Máquina de estados:
 - **Incidencias sin UPDATE directo**: se eliminó `incidents_update` y se revocó `update` a `authenticated`. Solo `fn_resolve_incident(p_incident_id, p_status 'resolved'|'dismissed', p_note ≥ 5)`; errores `invalid_status`, `note_required`, `forbidden` (42501), `already_closed`. `resolved_by` y `resolved_at` los pone el servidor.
 - `fn_daily_attendance(p_date, p_branch_id?)` (SECURITY INVOKER, respeta RLS) → una fila por colaborador activo con horario del día, primera entrada, último movimiento, `state` (`not_started | working | on_break | finished`), minutos de retardo (tolerancia incluida) e incidencias abiertas. Turnos nocturnos: la entrada se busca desde 4 h antes del inicio hasta la salida programada del día siguiente (RN-08).
 - `fn_detect_open_shifts(p_hours = 16)` → solo `service_role`. Crea una incidencia `missing_check_out` por jornada abierta más de N horas, sin duplicar (índice único por `event_id`). Programada con **pg_cron** (`detect-open-shifts`, minuto 7 de cada hora). Si un proyecto no tuviera pg_cron, la alternativa es una Edge Function programada que llame a la función con la service role.
+- `fn_detect_missing_check_ins(p_days = 2)` → solo `service_role` (migración `20261201062715_missing_check_ins.sql`, pruebas 32–33). **Faltas**: crea una incidencia `missing_check_in` cuando un colaborador activo tenía horario ese día y su turno terminó sin ninguna entrada aceptada (misma ventana que `fn_daily_attendance`, incluidos turnos nocturnos). Una por colaborador y día (índice único); si se descarta, no se vuelve a crear. Revisa hoy y los 2 días anteriores. Programada con pg_cron (`detect-missing-check-ins`, minuto 12 de cada hora).
 
 ## Pendiente de definir antes de producción
 
 - Política de retención de coordenadas y de `attendance_attempts`.
-- ~~Detección de jornadas abiertas demasiado tiempo (`missing_check_out`).~~ Hecho en etapa 6A (pg_cron, cada hora, umbral 16 h). Confirmar el umbral con el negocio.
+- ~~Detección de jornadas abiertas demasiado tiempo (`missing_check_out`).~~ Hecho en etapa 6A (pg_cron, cada hora, umbral de 16 h confirmado el 1-dic-2026).
 - ~~Límite de colaboradores por plan aplicado en el flujo de invitación.~~ Hecho en etapa 4B (`employee_limit_reached`).

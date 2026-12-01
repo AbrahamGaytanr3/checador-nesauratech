@@ -10,7 +10,7 @@ Sin estas, la app desplegada no funciona completa aunque el código esté listo.
 | # | Dónde | Qué hacer | Bloquea | Origen |
 |---|---|---|---|---|
 | 1 | Vercel → Environment Variables | Revisar `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `NEXT_PUBLIC_APP_URL`, y hacer **Redeploy** | Todo el sitio | Etapa 3 |
-| 2 | Vercel → Environment Variables | Agregar `SUPABASE_SERVICE_ROLE_KEY` (clave `sb_secret_…`), solo Production/Preview, sin `NEXT_PUBLIC_`. **No pegarla en el chat** | Invitar colaboradores (responde 503 sin ella) | Etapa 4B |
+| 2 | ~~Vercel → `SUPABASE_SERVICE_ROLE_KEY`~~ | **Hecho el 1-dic-2026** (Production, marcada como sensible). Falta confirmar que se eliminó en Supabase la clave secreta anterior y probar una invitación real | — | Etapa 4B |
 | 3 | Supabase → Authentication → URL Configuration | Site URL = dominio de Vercel; Redirect URLs: `https://<dominio>/**` (incluye `/auth/callback` y `/bienvenida`) y `http://localhost:3000/**` | Confirmar correo, recuperar contraseña, aceptar invitación | Etapas 3, 4 y 4B |
 | 4 | Supabase → Authentication → Emails → Templates | Pegar asunto y HTML de `supabase/templates/` (invitación, recuperar contraseña, confirmar registro) | Correos en español con la marca | Etapa 3 |
 | 5 | Decidir dominio + configurar **SMTP propio** | Hoy Supabase solo envía correos a miembros del equipo del proyecto y con un límite bajo por hora | Registro de empresas externas, invitaciones y recuperación de contraseña a usuarios reales | Etapas 3, 4 y 4B |
@@ -49,8 +49,8 @@ Cada pantalla lo indica con un aviso visible; ningún botón activo hace algo si
 - **Aviso de privacidad y términos**: texto provisional; requiere revisión legal (LFPDPPP, por manejo de ubicación).
 - **Logotipo e íconos**: provisionales («NA») hasta tener la marca final.
 - **Política de retención** de coordenadas y de intentos rechazados (`attendance_attempts`).
-- **Jornadas abiertas**: ya se detectan cada hora (umbral 16 h). Confirmar si 16 h es correcto para tus turnos.
-- **Faltas como incidencias**: los retardos ya generan incidencia `late` al registrar la entrada; las faltas (`missing_check_in`) solo se ven en vivo en el panel («Sin registro»). ¿Se deben generar automáticamente al terminar el turno? (decisión de negocio; no se inventó).
+- **Jornadas abiertas**: se detectan cada hora con umbral de 16 h (confirmado).
+- **Faltas**: se registran como incidencia «Falta (sin entrada)» al terminar el turno (decidido el 1-dic-2026). Aún no hay vacaciones, permisos ni días festivos: esos días también generan falta y se descartan a mano con nota. Definir si se agregan (etapa futura).
 - **Planes y cobro**: el límite de colaboradores por plan ya se aplica al invitar; falta definir planes y precios.
 
 ## 5. Riesgos técnicos y decisiones abiertas

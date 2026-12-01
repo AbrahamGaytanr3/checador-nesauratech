@@ -1,7 +1,7 @@
 ## Reporte etapa 08 — Panel administrativo, horarios, incidencias y correcciones (etapa 6A)
 
 Prompt: `prompts/08_panel_admin_horarios_incidencias.md`. Fecha: 30 de noviembre de 2026.
-Migraciones nuevas: `20261201045430_schedules_incidents.sql` y `20261201045431_open_shifts_cron.sql`. Ya están aplicadas en `checador-dev`, con la misma versión en el repositorio y en Supabase.
+Migraciones nuevas: `20261201045430_schedules_incidents.sql`, `20261201045431_open_shifts_cron.sql` y `20261201062715_missing_check_ins.sql` (faltas, agregada tras tu decisión del 1-dic). Ya están aplicadas en `checador-dev`, con la misma versión en el repositorio y en Supabase.
 
 ### Hecho y verificado
 
@@ -12,6 +12,7 @@ Migraciones nuevas: `20261201045430_schedules_incidents.sql` y `20261201045431_o
   - Supervisor de sucursal: no ve incidencias, asignaciones ni la asistencia diaria de otra sucursal. Tampoco puede anular, agregar ni resolver allí, ni actualizar incidencias directamente. → 30
   - Motivo < 10 y nota < 5 se rechazan. `resolved_by` lo asigna el servidor y todo queda en `audit_logs`. → 31
   - Comprobado también en la base real (transacción revertida): traslape bloqueado, turno nocturno correcto, 1 jornada abierta detectada y supervisor sin acceso a otra sucursal.
+- **Faltas** (decisión del 1-dic): `fn_detect_missing_check_ins` + pg_cron cada hora crea una incidencia «Falta (sin entrada)» por colaborador y día cuando su turno terminó sin entrada. No duplica, respeta días de descanso, bajas y turnos nocturnos sin terminar, y no recrea una falta descartada. → pruebas 32–33. En la nube (revertido): registró 2 faltas (29 y 30 nov) y 0 al repetir.
 - **`/horarios`**:
   - Lista real con un aviso «Cruza medianoche» (icono + texto) y el número de personas asignadas.
   - Alta en `/horarios/nuevo`; edición, desactivación y lista de asignados en `/horarios/[id]`. La vista previa de «Cruza medianoche» aparece al escribir las horas.
@@ -45,7 +46,7 @@ Migraciones nuevas: `20261201045430_schedules_incidents.sql` y `20261201045431_o
 
 ### Resultado de comandos
 
-lint: ✅  typecheck: ✅  test: 222/222  test:db: 31/31  e2e: 128 pasan, 22 omitidas (requieren sesión real), 0 fallan  build: ✅
+lint: ✅  typecheck: ✅  test: 222/222  test:db: 32 pasan + caso 15 omitido por diseño (corre cerca de medianoche; pasó en la corrida anterior)  e2e: 128 pasan, 22 omitidas (requieren sesión real), 0 fallan  build: ✅
 
 ### PENDIENTE / simulado
 
@@ -55,8 +56,9 @@ lint: ✅  typecheck: ✅  test: 222/222  test:db: 31/31  e2e: 128 pasan, 22 omi
 
 ### Riesgos o decisiones que requieren aprobación
 
-- **Umbral de jornada abierta**: 16 h. ¿Es correcto para tus turnos más largos?
-- **Faltas**: el panel las muestra en vivo, pero no se crean incidencias `missing_check_in` automáticamente. ¿Se deben generar?
+- ~~Umbral de jornada abierta~~: 16 h, confirmado.
+- ~~Faltas como incidencias~~: sí, implementado.
+- **Vacaciones, permisos y festivos** no existen todavía: esos días generan falta y se descartan a mano. ¿Se agregan en una etapa futura?
 - **Ventana de entrada del turno**: desde 4 h antes del inicio programado. Una entrada más temprana cuenta para el día anterior o queda «sin horario».
 - La gráfica semanal hace 7 consultas por carga. Está bien para PYMES; revisarlo en la etapa 7 si crece.
 
