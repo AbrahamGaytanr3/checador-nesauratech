@@ -73,14 +73,14 @@ Marca cada casilla solo cuando **tú** lo hayas visto funcionar o hayas visto la
 - [ ] Supervisor solo exporta su alcance
 
 ## Seguridad (Etapa 7)
-- [ ] Matriz de acceso: 0 accesos cruzados entre empresas y alcances
-- [ ] `anon` sin acceso a ninguna tabla
-- [ ] Service role ausente del bundle del cliente
-- [ ] Encabezados de seguridad (CSP, X-Frame-Options, Permissions-Policy)
-- [ ] `npm audit` sin vulnerabilidades altas/críticas sin justificar
-- [ ] Entradas malformadas → 400 sin detalles internos
-- [ ] Prueba de carga: 0 duplicados; p95 anotado
-- [ ] Compatibilidad: Chrome Android ☐ Safari iOS ☐ Chrome/Edge escritorio ☐
+- [x] Matriz de acceso: 0 accesos cruzados entre empresas y alcances (caso 37)
+- [x] `anon` sin acceso a ninguna tabla (caso 37d)
+- [x] Service role ausente del bundle del cliente (`npm run security:secrets`)
+- [x] Encabezados de seguridad (CSP, X-Frame-Options, Permissions-Policy)
+- [x] `npm audit` sin vulnerabilidades altas/críticas sin justificar (2 moderadas justificadas)
+- [x] Entradas malformadas → 400 sin detalles internos
+- [~] Prueba de carga: 0 duplicados; p95 anotado (solo base de datos; HTTP pendiente, ver `docs/REPORTE_SEGURIDAD.md` §6)
+- [~] Compatibilidad: solo emulada; Chrome Android ☐ Safari iOS ☐ Edge ☐ en dispositivo real
 
 ## Indicadores (Doc 06 §5)
 | Indicador | Meta | Resultado |

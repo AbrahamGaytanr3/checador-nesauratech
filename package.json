@@ -14,7 +14,9 @@
     "test:db": "bash scripts/test-db.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:types": "supabase gen types typescript --project-id \"$SUPABASE_PROJECT_REF\" --schema public > src/lib/supabase/database.types.ts"
+    "db:types": "supabase gen types typescript --project-id \"$SUPABASE_PROJECT_REF\" --schema public > src/lib/supabase/database.types.ts",
+    "security:secrets": "bash scripts/scan-secrets.sh",
+    "test:load-db": "bash scripts/load-test-db.sh"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

@@ -1,6 +1,6 @@
 # Pendientes del proyecto — Checador de Entrada Digital
 
-Corte: 30 de noviembre de 2026, al cerrar la etapa 6A (panel, horarios, incidencias y correcciones). Etapas cerradas: 1, 2, 3, 4A, 4B, 5A, 5B y 6A.
+Corte: 2 de diciembre de 2026, al cerrar las etapas 6B (reportes y exportación) y 7 (seguridad). Etapas cerradas: 1, 2, 3, 4A, 4B, 5A, 5B, 6A, 6B y 7.
 Se actualiza al cerrar cada etapa. Los detalles de cada punto están en `docs/reportes/etapa-NN.md`.
 
 ## 1. Acciones tuyas (configuración fuera del código)
@@ -40,9 +40,9 @@ Cada pantalla lo indica con un aviso visible; ningún botón activo hace algo si
 
 | Pantalla | Situación | Se completa en |
 |---|---|---|
-| `/reportes` y exportación | Ejemplo | Etapa 6B (prompt 09) |
-| `/perfil` del colaborador | Ejemplo | Sin etapa asignada; propongo cerrarlo en 6B |
-| `src/lib/demo-data.ts` | Solo lo usan `/reportes` y `/perfil` | Etapa 6B |
+| `/reportes` y exportación | ✅ Real (etapa 6B). Falta recorrido visual con datos reales de Supabase | — |
+| `/perfil` del colaborador | Ejemplo | Sin etapa asignada; **no se cerró en 6B** (fuera del prompt 09). Proponer una etapa corta |
+| `src/lib/demo-data.ts` | Solo lo usa `/perfil` | Con `/perfil` |
 
 ## 4. Pendientes de contenido y negocio
 
@@ -57,7 +57,7 @@ Cada pantalla lo indica con un aviso visible; ningún botón activo hace algo si
 
 | Tema | Situación | Decisión pendiente |
 |---|---|---|
-| Límite de intentos (login, registro, checador) | Vive en memoria de cada instancia de Vercel; no es global | Etapa 7: evaluar almacén compartido o firewall de Vercel |
+| Límite de intentos (login, registro, checador) | Vive en memoria de cada instancia de Vercel; no es global | Sigue abierto tras la etapa 7: almacén compartido o firewall de Vercel antes del lanzamiento |
 | Avisos del asesor de Supabase «SECURITY DEFINER ejecutable por authenticated» | Intencionales (son la API del checador y las usan las políticas RLS) | Revisar en etapa 7 (seguridad) |
 | Nombres de sucursales visibles para toda la empresa | Por diseño de la migración base; el panel filtra por alcance | Confirmar si es aceptable |
 | Mensajes de rechazo sin distancia («fuera del área autorizada») | Vienen de la base | ¿Mostrar «estás a X m»? Requiere migración nueva |
@@ -71,7 +71,16 @@ Cada pantalla lo indica con un aviso visible; ningún botón activo hace algo si
 
 | Etapa | Prompt | Contenido |
 |---|---|---|
-| 6B | `09_reportes_exportacion.md` | Reportes y exportación (siguiente, 1-dic-2026) |
-| Por definir | (sin prompt aún) | Vacaciones, permisos y días festivos: que no generen faltas. Acordado darle seguimiento después de la 6B |
+| 6B + 7 | `09_reportes_exportacion.md` | ✅ Cerradas el 2-dic-2026 (`docs/reportes/etapa-09.md`, `docs/REPORTE_SEGURIDAD.md`) |
+| Siguiente | (sin prompt aún) | Vacaciones, permisos y días festivos: que no generen faltas. Acordado darle seguimiento después de la 6B |
 | 7–8 | (dentro de 08–10) | Pruebas de seguridad y funcionamiento |
 | 10 | `10_despliegue_lanzamiento.md` | Producción, dominio, SMTP, lanzamiento comercial |
+
+## 7. Pendientes que dejó la etapa 6B + 7
+
+- **Carga HTTP/punta a punta**: la prueba de 50 usuarios se hizo en la base (p95 de 126 ms por ciclo de 8 llamadas). Falta medir Vercel + Supabase desde un celular o con k6 (requiere aprobar la herramienta).
+- **Compatibilidad en dispositivos reales** (Chrome Android, Safari iOS, Edge): solo emulada.
+- **Reportes con datos reales**: la lógica cuadra con un dataset calculado a mano (casos 34–36), pero no se revisó la pantalla ni se descargó un Excel con datos de `checador-dev` (sin sesión posible desde este entorno).
+- **Protección de contraseñas filtradas** de Supabase Auth: desactivada; activarla.
+- **Avisos de rendimiento del asesor** (RLS initplan, políticas múltiples, FKs sin índice): revisar antes de crecer.
+- **CSP con nonces** (hoy `'unsafe-inline'` en `script-src`).
