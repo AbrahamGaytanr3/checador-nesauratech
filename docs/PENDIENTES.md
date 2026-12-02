@@ -72,7 +72,7 @@ Cada pantalla lo indica con un aviso visible; ningún botón activo hace algo si
 | Etapa | Prompt | Contenido |
 |---|---|---|
 | 6B + 7 | `09_reportes_exportacion.md` | ✅ Cerradas el 2-dic-2026 (`docs/reportes/etapa-09.md`, `docs/REPORTE_SEGURIDAD.md`) |
-| Siguiente | (sin prompt aún) | Vacaciones, permisos y días festivos: que no generen faltas. Acordado darle seguimiento después de la 6B |
+| 8 | `11_ausencias_festivos.md` | ✅ Cerrada el 2-dic-2026 (`docs/reportes/etapa-10.md`) |
 | 7–8 | (dentro de 08–10) | Pruebas de seguridad y funcionamiento |
 | 10 | `10_despliegue_lanzamiento.md` | Producción, dominio, SMTP, lanzamiento comercial |
 
@@ -84,3 +84,13 @@ Cada pantalla lo indica con un aviso visible; ningún botón activo hace algo si
 - **Protección de contraseñas filtradas** de Supabase Auth: desactivada; activarla.
 - **Avisos de rendimiento del asesor** (RLS initplan, políticas múltiples, FKs sin índice): revisar antes de crecer.
 - **CSP con nonces** (hoy `'unsafe-inline'` en `script-src`).
+
+## 8. Pendientes que dejó la etapa 8 (ausencias y festivos)
+
+- **Pantallas sin revisar con sesión real**: `/ausencias`, `/festivos`, `/permisos`, el panel con días especiales y las hojas de Excel nuevas se probaron con SQL calculado a mano, pruebas unitarias y compilación; **no se recorrieron con un usuario real** ni se abrió el `.xlsx` en Excel.
+- **Subida y descarga del PDF**: la validación (tamaño, firma `%PDF-`) y las políticas de storage están probadas en SQL y en unitarias, pero **no se subió un PDF real** al bucket de `checador-dev` desde la app.
+- **PDFs huérfanos**: si el servidor sube el PDF y luego la función rechaza la solicitud (p. ej. traslape), el archivo queda sin ausencia (no se puede borrar: no hay política de delete). Es privado y inalcanzable desde la app; limpiar con una tarea de mantenimiento si molesta.
+- **Gestión no adjunta PDF a una ausencia ya creada** (`fn_attach_absence_document` existe, sin pantalla). Hoy se adjunta al crear.
+- **Faltas anteriores**: las incidencias `missing_check_in` abiertas en días que ya tengan vacación/festivo se descartan solo al aprobar/registrar la ausencia; un festivo propio agregado después **no** descarta las faltas ya generadas de ese día (se atienden desde Incidencias).
+- **Calendario oficial por regla**: no incluye días de cambio de gobierno distintos al 1 de octubre cada 6 años ni festivos locales (propios de cada contrato: usar «Festivos propios»).
+- **Aviso de privacidad**: el comprobante médico es dato personal sensible; incluirlo en el aviso de privacidad antes de producción.

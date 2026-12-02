@@ -72,6 +72,17 @@ Marca cada casilla solo cuando **tú** lo hayas visto funcionar o hayas visto la
 - [ ] Excel y CSV se descargan y abren correctamente
 - [ ] Supervisor solo exporta su alcance
 
+## Etapa 8 — Ausencias y festivos
+- [ ] Colaborador solicita vacaciones; el supervisor de su sucursal las aprueba y desaparece la falta automática
+- [ ] Rechazo exige motivo; el colaborador lo ve en «Mis ausencias»
+- [ ] Incapacidad con PDF: lo ven el colaborador y su supervisor; otro supervisor y otro colaborador no
+- [ ] Un archivo que no es PDF o pasa de 5 MB se rechaza
+- [ ] Administrador agrega un festivo propio; el supervisor solo en su sucursal
+- [ ] Festivos oficiales del año correctos (incluye 1 oct 2030)
+- [ ] El panel muestra «Vacación/Festivo/…» en vez de «Sin registro»
+- [ ] Trabajar en festivo o vacación se permite y se marca «Trabajó en …» en reportes
+- [ ] Excel: hoja «Ausencias y festivos» y columnas nuevas en el resumen
+
 ## Seguridad (Etapa 7)
 - [x] Matriz de acceso: 0 accesos cruzados entre empresas y alcances (caso 37)
 - [x] `anon` sin acceso a ninguna tabla (caso 37d)
