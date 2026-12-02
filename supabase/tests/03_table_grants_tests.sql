@@ -18,7 +18,9 @@ declare
     "attendance_attempts":["select"],
     "incidents":          ["select"],
     "audit_logs":         ["select"],
-    "subscriptions":      ["select"]
+    "subscriptions":      ["select"],
+    "absences":           ["select"],
+    "branch_holidays":    ["select"]
   }';
   v_op text;
   v_has boolean;

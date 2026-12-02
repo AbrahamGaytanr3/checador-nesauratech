@@ -27,3 +27,21 @@ grant execute on function auth.uid() to anon, authenticated, service_role;
 -- y TRUNCATE a anon/authenticated/service_role; NO concede SELECT/INSERT/UPDATE/DELETE.
 -- Se replica aquí para que las pruebas locales fallen igual que la nube si falta un GRANT.
 alter default privileges in schema public grant references, trigger, truncate on tables to anon, authenticated, service_role;
+
+-- Mínimo de Supabase Storage (buckets, objects y foldername) para probar las políticas de storage.objects.
+create schema if not exists storage;
+create table if not exists storage.buckets (
+  id text primary key, name text not null, public boolean default false,
+  file_size_limit bigint, allowed_mime_types text[]
+);
+create table if not exists storage.objects (
+  id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets(id),
+  name text, owner uuid default auth.uid(), created_at timestamptz default now()
+);
+alter table storage.objects enable row level security;
+create or replace function storage.foldername(name text) returns text[] language sql immutable as $$
+  select (string_to_array(name, '/'))[1:greatest(array_length(string_to_array(name, '/'), 1) - 1, 0)]
+$$;
+grant usage on schema storage to anon, authenticated, service_role;
+grant select, insert, update, delete on storage.objects to authenticated, service_role;
+grant select on storage.buckets to authenticated, service_role;
