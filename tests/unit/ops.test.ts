@@ -111,6 +111,12 @@ describe("indicadores del panel", () => {
     ];
     expect(summarize(rows)).toEqual({ active: 5, present: 3, onBreak: 1, late: 1, missing: 1 });
   });
+  it("quien está de festivo o ausencia aprobada no cuenta como sin registro", () => {
+    const covered = row({ employee_id: "e-1", schedule_id: UUID });
+    const open = row({ employee_id: "e-2", schedule_id: UUID });
+    expect(summarize([covered, open], new Set(["e-1"])).missing).toBe(1);
+    expect(summarize([covered, open]).missing).toBe(2);
+  });
   it("valida la respuesta de fn_daily_attendance", () => {
     expect(parseDailyRows([row({})])).toHaveLength(1);
     expect(parseDailyRows(null)).toEqual([]);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { exportParamsSchema, reportFiltersSchema, resolveRange } from "@/lib/reports/filters";
-import { dailyTable, formatMinutes, toCsv, type ShiftRow } from "@/lib/reports/tables";
+import { absencesTable, dailyTable, formatMinutes, summaryTable, toCsv, type ShiftRow } from "@/lib/reports/tables";
 
 describe("resolveRange", () => {
   // 2026-12-02 es miércoles
@@ -65,6 +65,8 @@ describe("tablas", () => {
     state: "complete",
     method: "gps",
     corrections: 0,
+    special_day: null,
+    special_label: null,
   };
 
   it("turno nocturno: la jornada es del día de la entrada y marca las horas del día siguiente", () => {
@@ -96,5 +98,42 @@ describe("tablas", () => {
     expect(csv).toContain(`"a,b"`);
     expect(csv).toContain("'-1+1");
     expect(csv).toContain(`"di ""hola"""`);
+  });
+});
+
+describe("ausencias y festivos en reportes", () => {
+  const shift: ShiftRow = {
+    employee_code: "N-001", full_name: "Colab Uno", branch_name: "A1", timezone: "America/Mexico_City",
+    work_date: "2026-12-25", check_in_at: "2026-12-25T14:00:00Z", break_start_at: null, break_end_at: null,
+    check_out_at: "2026-12-25T22:00:00Z", break_minutes: 0, worked_minutes: 480, late_minutes: 0, is_late: false,
+    state: "complete", method: "gps", corrections: 0, special_day: "holiday", special_label: "Navidad",
+  };
+
+  it("el diario marca el trabajo en día especial y deja vacío el día normal", () => {
+    const t = dailyTable([shift, { ...shift, special_day: null, special_label: null }]);
+    const idx = t.columns.findIndex((c) => c.header === "Día especial");
+    expect(t.rows[0]![idx]).toBe("Trabajó en festivo (Navidad)");
+    expect(t.rows[1]![idx]).toBe("");
+    expect(dailyTable([{ ...shift, special_day: "vacation", special_label: "" }]).rows[0]![idx]).toBe("Trabajó en vacación");
+  });
+
+  it("el resumen incluye los días por tipo de ausencia", () => {
+    const t = summaryTable([{
+      employee_code: "N-001", full_name: "Colab Uno", branch_name: "A1", days_worked: 2, late_count: 0,
+      late_minutes_total: 0, incomplete_count: 0, worked_minutes: 720, vacation_days: 2, paid_leave_days: 1,
+      unpaid_leave_days: 0, medical_leave_days: 3, unjustified_days: 1, holiday_days: 1, worked_special_days: 1,
+    }]);
+    expect(t.rows[0]!.length).toBe(t.columns.length);
+    expect(t.rows[0]!.slice(-7)).toEqual(["2", "1", "0", "3", "1", "1", "1"]);
+  });
+
+  it("la hoja de ausencias traduce los tipos y marca si trabajó", () => {
+    const t = absencesTable([
+      { employee_code: "N-001", full_name: "Colab Uno", branch_name: "A1", day: "2026-12-24", kind: "medical_leave", label: "IMSS", worked: false },
+      { employee_code: "N-001", full_name: "Colab Uno", branch_name: "A1", day: "2026-12-25", kind: "holiday", label: "Navidad", worked: true },
+    ]);
+    expect(t.rows[0]).toEqual(["24/12/2026", "Colab Uno", "N-001", "A1", "Incapacidad", "IMSS", "No"]);
+    expect(t.rows[1]![4]).toBe("Festivo");
+    expect(t.rows[1]![6]).toBe("Sí");
   });
 });

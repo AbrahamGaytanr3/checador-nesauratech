@@ -2,6 +2,8 @@ import {
   BarChart3,
   Building2,
   CalendarClock,
+  CalendarOff,
+  PartyPopper,
   ClipboardList,
   History,
   Home,
@@ -19,6 +21,7 @@ export type NavItem = { href: string; label: string; icon: LucideIcon; adminOnly
 export const collaboratorNav: NavItem[] = [
   { href: "/inicio", label: "Inicio", icon: Home },
   { href: "/historial", label: "Historial", icon: History },
+  { href: "/permisos", label: "Ausencias", icon: CalendarOff },
   { href: "/perfil", label: "Perfil", icon: User },
 ];
 
@@ -28,6 +31,8 @@ export const adminNav: NavItem[] = [
   { href: "/sucursales", label: "Sucursales", icon: Building2 },
   { href: "/horarios", label: "Horarios", icon: CalendarClock },
   { href: "/incidencias", label: "Incidencias", icon: ClipboardList },
+  { href: "/ausencias", label: "Ausencias", icon: CalendarOff },
+  { href: "/festivos", label: "Festivos", icon: PartyPopper },
   { href: "/reportes", label: "Reportes", icon: BarChart3 },
   { href: "/qr", label: "Pantalla QR", icon: QrCode },
   { href: "/auditoria", label: "Auditoría", icon: ScrollText, adminOnly: true },

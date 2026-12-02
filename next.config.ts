@@ -38,6 +38,8 @@ const nextConfig: NextConfig = {
   // Opciones generadas por create-next-app 16 (no quitar).
   cacheComponents: true,
   partialPrefetching: true,
+  // Comprobantes PDF de incapacidad (≤ 5 MB) viajan en una acción de servidor; el valor deja margen al multipart.
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   turbopack: {
     rules: {
       "*.css": {

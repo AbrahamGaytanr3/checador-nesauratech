@@ -446,6 +446,59 @@ export type Database = {
           },
         ]
       }
+      absences: {
+        Row: {
+          company_id: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          document_path: string | null
+          employee_id: string
+          end_date: string
+          id: string
+          reason: string | null
+          requested_by: string | null
+          self_requested: boolean
+          start_date: string
+          status: Database["public"]["Enums"]["absence_status"]
+          type: Database["public"]["Enums"]["absence_type"]
+          updated_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: [
+          {
+            foreignKeyName: "absences_employee_id_company_id_fkey"
+            columns: ["employee_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id", "company_id"]
+          },
+        ]
+      }
+      branch_holidays: {
+        Row: {
+          branch_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          holiday_date: string
+          id: string
+          name: string
+        }
+        Insert: never
+        Update: never
+        Relationships: [
+          {
+            foreignKeyName: "branch_holidays_branch_id_company_id_fkey"
+            columns: ["branch_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "company_id"]
+          },
+        ]
+      }
       incidents: {
         Row: {
           company_id: string
@@ -773,6 +826,63 @@ export type Database = {
         }
         Returns: string
       }
+      fn_official_holidays: {
+        Args: { p_year: number }
+        Returns: { holiday_date: string; name: string }[]
+      }
+      fn_holidays_in_range: {
+        Args: { p_branch_id: string; p_from: string; p_to: string }
+        Returns: { holiday_date: string; name: string; source: string }[]
+      }
+      fn_set_holiday: {
+        Args: { p_branch_id: string | null; p_date: string; p_name: string }
+        Returns: string
+      }
+      fn_remove_holiday: { Args: { p_holiday_id: string }; Returns: undefined }
+      fn_register_absence: {
+        Args: {
+          p_document_path?: string
+          p_employee_id: string
+          p_end: string
+          p_reason: string
+          p_start: string
+          p_type: Database["public"]["Enums"]["absence_type"]
+        }
+        Returns: string
+      }
+      fn_request_absence: {
+        Args: {
+          p_document_path?: string
+          p_end: string
+          p_reason: string
+          p_start: string
+          p_type: Database["public"]["Enums"]["absence_type"]
+        }
+        Returns: string
+      }
+      fn_decide_absence: {
+        Args: { p_absence_id: string; p_approve: boolean; p_note: string | null }
+        Returns: undefined
+      }
+      fn_cancel_absence: { Args: { p_absence_id: string; p_reason?: string }; Returns: undefined }
+      fn_attach_absence_document: {
+        Args: { p_absence_id: string; p_document_path: string }
+        Returns: undefined
+      }
+      fn_absence_report: {
+        Args: { p_branch_id?: string; p_employee_id?: string; p_from: string; p_to: string }
+        Returns: {
+          branch_id: string
+          branch_name: string
+          day: string
+          employee_code: string
+          employee_id: string
+          full_name: string
+          kind: string
+          label: string
+          worked: boolean
+        }[]
+      }
       fn_create_company: {
         Args: {
           p_branch_name?: string
@@ -803,6 +913,8 @@ export type Database = {
           timezone: string
           work_date: string
           worked_minutes: number
+          special_day: string | null
+          special_label: string | null
         }[]
       }
       fn_attendance_summary: {
@@ -817,6 +929,13 @@ export type Database = {
           late_count: number
           late_minutes_total: number
           worked_minutes: number
+          vacation_days: number
+          paid_leave_days: number
+          unpaid_leave_days: number
+          medical_leave_days: number
+          unjustified_days: number
+          holiday_days: number
+          worked_special_days: number
         }[]
       }
       fn_daily_attendance: {
@@ -904,6 +1023,13 @@ export type Database = {
       }
     }
     Enums: {
+      absence_status: "pending" | "approved" | "rejected" | "cancelled"
+      absence_type:
+        | "vacation"
+        | "unjustified_absence"
+        | "unpaid_leave"
+        | "paid_leave"
+        | "medical_leave"
       app_role: "admin" | "supervisor" | "collaborator"
       attendance_event_status: "accepted" | "voided"
       attendance_event_type:
@@ -1042,6 +1168,8 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      absence_status: ["pending", "approved", "rejected", "cancelled"],
+      absence_type: ["vacation", "unjustified_absence", "unpaid_leave", "paid_leave", "medical_leave"],
       app_role: ["admin", "supervisor", "collaborator"],
       attendance_event_status: ["accepted", "voided"],
       attendance_event_type: [

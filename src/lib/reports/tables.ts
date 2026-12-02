@@ -1,5 +1,6 @@
 /** Tablas de los reportes en texto ya formateado (pantalla, Excel y CSV usan lo mismo). Sin acceso a datos. */
 import { formatTime, localDateKey } from "@/lib/attendance/format";
+import { SPECIAL_DAY_LABELS } from "@/lib/validation/absences";
 import { INCIDENT_STATUS_LABELS, INCIDENT_TYPE_LABELS, type IncidentType } from "@/lib/validation/ops";
 
 export type ReportColumn = { header: string; width: number; align?: "left" | "right" };
@@ -26,6 +27,8 @@ export type ShiftRow = {
   state: string;
   method: string;
   corrections: number;
+  special_day: string | null;
+  special_label: string | null;
 };
 
 export type SummaryRow = {
@@ -37,6 +40,23 @@ export type SummaryRow = {
   late_minutes_total: number;
   incomplete_count: number;
   worked_minutes: number;
+  vacation_days: number;
+  paid_leave_days: number;
+  unpaid_leave_days: number;
+  medical_leave_days: number;
+  unjustified_days: number;
+  holiday_days: number;
+  worked_special_days: number;
+};
+
+export type AbsenceRow = {
+  employee_code: string;
+  full_name: string;
+  branch_name: string;
+  day: string;
+  kind: string;
+  label: string;
+  worked: boolean;
 };
 
 export type IncidentRow = {
@@ -70,6 +90,13 @@ function eventTime(iso: string | null, tz: string, workDate: string): string {
   return localDateKey(iso, tz) === workDate ? t : `${t} (+1 día)`;
 }
 
+/** "Trabajó en vacación" / "Trabajó en festivo (Navidad)". Vacío si fue un día normal. */
+function specialDayText(kind: string | null, label: string | null): string {
+  if (!kind) return "";
+  const name = (SPECIAL_DAY_LABELS[kind] ?? kind).toLowerCase();
+  return `Trabajó en ${name}${label ? ` (${label})` : ""}`;
+}
+
 export function dailyTable(rows: ShiftRow[]): ReportTable {
   return {
     name: "Asistencia diaria",
@@ -88,6 +115,7 @@ export function dailyTable(rows: ShiftRow[]): ReportTable {
       { header: "Estado", width: 12 },
       { header: "Método", width: 11 },
       { header: "Correcciones", width: 13, align: "right" },
+      { header: "Día especial", width: 34 },
     ],
     rows: rows.map((r) => [
       formatDateKey(r.work_date),
@@ -104,6 +132,7 @@ export function dailyTable(rows: ShiftRow[]): ReportTable {
       r.state === "complete" ? "Completa" : "Incompleta",
       METHOD_LABELS[r.method] ?? r.method,
       String(r.corrections),
+      specialDayText(r.special_day, r.special_label),
     ]),
   };
 }
@@ -120,6 +149,13 @@ export function summaryTable(rows: SummaryRow[]): ReportTable {
       { header: "Minutos de retardo", width: 19, align: "right" },
       { header: "Jornadas incompletas", width: 21, align: "right" },
       { header: "Horas totales", width: 14, align: "right" },
+      { header: "Vacaciones (días)", width: 18, align: "right" },
+      { header: "Permiso con goce (días)", width: 24, align: "right" },
+      { header: "Permiso sin goce (días)", width: 24, align: "right" },
+      { header: "Incapacidad (días)", width: 19, align: "right" },
+      { header: "Faltas injustificadas", width: 21, align: "right" },
+      { header: "Festivos (días)", width: 16, align: "right" },
+      { header: "Trabajó en día especial", width: 24, align: "right" },
     ],
     rows: rows.map((r) => [
       r.full_name,
@@ -130,6 +166,37 @@ export function summaryTable(rows: SummaryRow[]): ReportTable {
       String(r.late_minutes_total),
       String(r.incomplete_count),
       formatMinutes(r.worked_minutes),
+      String(r.vacation_days),
+      String(r.paid_leave_days),
+      String(r.unpaid_leave_days),
+      String(r.medical_leave_days),
+      String(r.unjustified_days),
+      String(r.holiday_days),
+      String(r.worked_special_days),
+    ]),
+  };
+}
+
+export function absencesTable(rows: AbsenceRow[]): ReportTable {
+  return {
+    name: "Ausencias y festivos",
+    columns: [
+      { header: "Fecha", width: 12 },
+      { header: "Colaborador", width: 28 },
+      { header: "Código", width: 11 },
+      { header: "Sucursal", width: 18 },
+      { header: "Tipo", width: 22 },
+      { header: "Detalle / motivo", width: 40 },
+      { header: "Trabajó ese día", width: 16 },
+    ],
+    rows: rows.map((r) => [
+      formatDateKey(r.day),
+      r.full_name,
+      r.employee_code,
+      r.branch_name,
+      SPECIAL_DAY_LABELS[r.kind] ?? r.kind,
+      r.label,
+      r.worked ? "Sí" : "No",
     ]),
   };
 }

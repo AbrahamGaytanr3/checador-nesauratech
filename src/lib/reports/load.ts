@@ -3,7 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import type { DateRange, ReportFilters } from "./filters";
-import type { IncidentRow, ShiftRow, SummaryRow } from "./tables";
+import type { AbsenceRow, IncidentRow, ShiftRow, SummaryRow } from "./tables";
 
 type Client = SupabaseClient<Database>;
 
@@ -15,10 +15,11 @@ export type ReportData = {
   daily: ShiftRow[];
   summary: SummaryRow[];
   incidents: IncidentRow[];
+  absences: AbsenceRow[];
   truncated: boolean;
 };
 
-type Which = { daily: boolean; summary: boolean; incidents: boolean };
+type Which = { daily: boolean; summary: boolean; incidents: boolean; absences: boolean };
 
 async function pageAll<T>(
   fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
@@ -75,6 +76,18 @@ export async function loadReportData(
     truncated ||= r.truncated;
   }
 
+  let absences: AbsenceRow[] = [];
+  if (which.absences) {
+    const r = await pageAll<AbsenceRow>((a, b) =>
+      supabase.rpc("fn_absence_report", args).range(a, b) as unknown as PromiseLike<{
+        data: AbsenceRow[] | null;
+        error: { message: string } | null;
+      }>,
+    );
+    absences = r.rows;
+    truncated ||= r.truncated;
+  }
+
   let incidents: IncidentRow[] = [];
   if (which.incidents) {
     const [{ data: employees, error: e1 }, { data: branches, error: e2 }] = await Promise.all([
@@ -118,5 +131,5 @@ export async function loadReportData(
     }
   }
 
-  return { daily, summary, incidents, truncated };
+  return { daily, summary, incidents, absences, truncated };
 }

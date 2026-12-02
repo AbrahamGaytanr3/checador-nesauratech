@@ -2,12 +2,13 @@ import { z } from "zod";
 import { addDays, startOfWeek } from "@/lib/attendance/format";
 import { INCIDENT_TYPES } from "@/lib/validation/ops";
 
-export const REPORT_TYPES = ["diario", "resumen", "incidencias"] as const;
+export const REPORT_TYPES = ["diario", "resumen", "incidencias", "ausencias"] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
 export const REPORT_LABELS: Record<ReportType, string> = {
   diario: "Asistencia diaria",
   resumen: "Resumen por periodo",
   incidencias: "Incidencias",
+  ausencias: "Ausencias y festivos",
 };
 
 export const PERIODS = ["hoy", "semana", "quincena", "mes", "rango"] as const;

@@ -14,7 +14,7 @@ import {
   type ReportType,
 } from "./filters";
 import { loadReportData } from "./load";
-import { dailyTable, formatDateKey, incidentsTable, summaryTable, type ReportTable } from "./tables";
+import { absencesTable, dailyTable, formatDateKey, incidentsTable, summaryTable, type ReportTable } from "./tables";
 
 export type BuiltReport =
   | { error: string }
@@ -32,7 +32,7 @@ export async function buildReport(
   supabase: SupabaseClient<Database>,
   ctx: SessionContext & { company: NonNullable<SessionContext["company"]> },
   filters: ReportFilters,
-  which: ReportType[] = ["diario", "resumen", "incidencias"],
+  which: ReportType[] = ["diario", "resumen", "incidencias", "ausencias"],
 ): Promise<BuiltReport> {
   const tz = ctx.company.timezone;
   const resolved = resolveRange(filters, todayKey(tz));
@@ -43,6 +43,7 @@ export async function buildReport(
     daily: which.includes("diario"),
     summary: which.includes("resumen"),
     incidents: which.includes("incidencias"),
+    absences: which.includes("ausencias"),
   });
 
   const [{ data: branch }, { data: employee }] = await Promise.all([
@@ -69,6 +70,7 @@ export async function buildReport(
       diario: dailyTable(data.daily),
       resumen: summaryTable(data.summary),
       incidencias: incidentsTable(data.incidents),
+      ausencias: absencesTable(data.absences),
     },
     filtersLine: parts.join(" · "),
     generatedAt: new Intl.DateTimeFormat("es-MX", { dateStyle: "short", timeStyle: "short", timeZone: tz }).format(new Date()),

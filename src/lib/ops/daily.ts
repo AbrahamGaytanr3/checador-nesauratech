@@ -61,9 +61,10 @@ export type DailySummary = {
 
 /**
  * Indicadores del día. "Presentes" = registraron entrada (incluye jornada terminada);
- * "Sin registro" solo cuenta a quien tenía horario ese día.
+ * "Sin registro" solo cuenta a quien tenía horario ese día y no estaba cubierto por un festivo o una
+ * ausencia aprobada (`coveredIds`, ids de colaboradores).
  */
-export function summarize(rows: readonly DailyRow[]): DailySummary {
+export function summarize(rows: readonly DailyRow[], coveredIds: ReadonlySet<string> = new Set()): DailySummary {
   let present = 0;
   let onBreak = 0;
   let late = 0;
@@ -72,7 +73,7 @@ export function summarize(rows: readonly DailyRow[]): DailySummary {
     if (r.check_in_id) present++;
     if (r.state === "on_break") onBreak++;
     if (r.is_late) late++;
-    if (!r.check_in_id && r.schedule_id) missing++;
+    if (!r.check_in_id && r.schedule_id && !coveredIds.has(r.employee_id)) missing++;
   }
   return { active: rows.length, present, onBreak, late, missing };
 }

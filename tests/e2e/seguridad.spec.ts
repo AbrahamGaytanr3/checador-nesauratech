@@ -74,3 +74,17 @@ test.describe("GET /api/reportes/export", () => {
     expect(await res.text()).not.toMatch(FORBIDDEN_LEAKS);
   });
 });
+
+test.describe("GET /api/ausencias/:id/comprobante", () => {
+  test("sin sesión → 401 (el comprobante es dato de salud)", async ({ request }) => {
+    const res = await request.get("/api/ausencias/00000000-0000-4000-8000-000000000000/comprobante");
+    expect(res.status()).toBe(401);
+    expect(res.headers()["content-type"]).not.toContain("application/pdf");
+    expect(await res.text()).not.toMatch(FORBIDDEN_LEAKS);
+  });
+  test("id inválido sin sesión no filtra nada", async ({ request }) => {
+    const res = await request.get("/api/ausencias/%27%3B--/comprobante");
+    expect([401, 404]).toContain(res.status());
+    expect(await res.text()).not.toMatch(FORBIDDEN_LEAKS);
+  });
+});
