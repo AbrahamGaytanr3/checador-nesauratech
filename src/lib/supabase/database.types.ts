@@ -782,6 +782,43 @@ export type Database = {
         }
         Returns: string
       }
+      fn_attendance_report: {
+        Args: { p_branch_id?: string; p_employee_id?: string; p_from: string; p_to: string }
+        Returns: {
+          branch_id: string
+          branch_name: string
+          break_end_at: string
+          break_minutes: number
+          break_start_at: string
+          check_in_at: string
+          check_out_at: string
+          corrections: number
+          employee_code: string
+          employee_id: string
+          full_name: string
+          is_late: boolean
+          late_minutes: number
+          method: Database["public"]["Enums"]["attendance_method"]
+          state: string
+          timezone: string
+          work_date: string
+          worked_minutes: number
+        }[]
+      }
+      fn_attendance_summary: {
+        Args: { p_branch_id?: string; p_employee_id?: string; p_from: string; p_to: string }
+        Returns: {
+          branch_name: string
+          days_worked: number
+          employee_code: string
+          employee_id: string
+          full_name: string
+          incomplete_count: number
+          late_count: number
+          late_minutes_total: number
+          worked_minutes: number
+        }[]
+      }
       fn_daily_attendance: {
         Args: { p_branch_id?: string; p_date: string }
         Returns: {

@@ -1,0 +1,174 @@
+/** Tablas de los reportes en texto ya formateado (pantalla, Excel y CSV usan lo mismo). Sin acceso a datos. */
+import { formatTime, localDateKey } from "@/lib/attendance/format";
+import { INCIDENT_STATUS_LABELS, INCIDENT_TYPE_LABELS, type IncidentType } from "@/lib/validation/ops";
+
+export type ReportColumn = { header: string; width: number; align?: "left" | "right" };
+export type ReportTable = {
+  name: string;
+  columns: ReportColumn[];
+  rows: string[][];
+};
+
+export type ShiftRow = {
+  employee_code: string;
+  full_name: string;
+  branch_name: string;
+  timezone: string;
+  work_date: string;
+  check_in_at: string;
+  break_start_at: string | null;
+  break_end_at: string | null;
+  check_out_at: string | null;
+  break_minutes: number;
+  worked_minutes: number | null;
+  late_minutes: number | null;
+  is_late: boolean;
+  state: string;
+  method: string;
+  corrections: number;
+};
+
+export type SummaryRow = {
+  employee_code: string;
+  full_name: string;
+  branch_name: string;
+  days_worked: number;
+  late_count: number;
+  late_minutes_total: number;
+  incomplete_count: number;
+  worked_minutes: number;
+};
+
+export type IncidentRow = {
+  incident_date: string;
+  full_name: string;
+  branch_name: string;
+  type: string;
+  status: keyof typeof INCIDENT_STATUS_LABELS;
+  detail: string | null;
+  resolution_note: string | null;
+};
+
+const METHOD_LABELS: Record<string, string> = { gps: "GPS", qr: "QR", gps_qr: "GPS + QR", manual: "Manual" };
+
+/** "AAAA-MM-DD" → "DD/MM/AAAA" */
+export function formatDateKey(key: string): string {
+  const [y, m, d] = key.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+/** 455 → "7:35" */
+export function formatMinutes(total: number | null): string {
+  if (total === null) return "—";
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+
+/** Hora local; si cae en otro día que la jornada (turno nocturno) se marca con "+1". */
+function eventTime(iso: string | null, tz: string, workDate: string): string {
+  if (!iso) return "—";
+  const t = formatTime(iso, tz);
+  return localDateKey(iso, tz) === workDate ? t : `${t} (+1 día)`;
+}
+
+export function dailyTable(rows: ShiftRow[]): ReportTable {
+  return {
+    name: "Asistencia diaria",
+    columns: [
+      { header: "Fecha", width: 12 },
+      { header: "Colaborador", width: 28 },
+      { header: "Código", width: 11 },
+      { header: "Sucursal", width: 18 },
+      { header: "Entrada", width: 10 },
+      { header: "Inicio descanso", width: 15 },
+      { header: "Fin descanso", width: 15 },
+      { header: "Salida", width: 14 },
+      { header: "Descanso (min)", width: 15, align: "right" },
+      { header: "Horas trabajadas", width: 17, align: "right" },
+      { header: "Retardo (min)", width: 14, align: "right" },
+      { header: "Estado", width: 12 },
+      { header: "Método", width: 11 },
+      { header: "Correcciones", width: 13, align: "right" },
+    ],
+    rows: rows.map((r) => [
+      formatDateKey(r.work_date),
+      r.full_name,
+      r.employee_code,
+      r.branch_name,
+      eventTime(r.check_in_at, r.timezone, r.work_date),
+      eventTime(r.break_start_at, r.timezone, r.work_date),
+      eventTime(r.break_end_at, r.timezone, r.work_date),
+      eventTime(r.check_out_at, r.timezone, r.work_date),
+      String(r.break_minutes),
+      formatMinutes(r.worked_minutes),
+      String(r.is_late ? (r.late_minutes ?? 0) : 0),
+      r.state === "complete" ? "Completa" : "Incompleta",
+      METHOD_LABELS[r.method] ?? r.method,
+      String(r.corrections),
+    ]),
+  };
+}
+
+export function summaryTable(rows: SummaryRow[]): ReportTable {
+  return {
+    name: "Resumen por periodo",
+    columns: [
+      { header: "Colaborador", width: 28 },
+      { header: "Código", width: 11 },
+      { header: "Sucursal", width: 18 },
+      { header: "Días trabajados", width: 16, align: "right" },
+      { header: "Retardos", width: 11, align: "right" },
+      { header: "Minutos de retardo", width: 19, align: "right" },
+      { header: "Jornadas incompletas", width: 21, align: "right" },
+      { header: "Horas totales", width: 14, align: "right" },
+    ],
+    rows: rows.map((r) => [
+      r.full_name,
+      r.employee_code,
+      r.branch_name,
+      String(r.days_worked),
+      String(r.late_count),
+      String(r.late_minutes_total),
+      String(r.incomplete_count),
+      formatMinutes(r.worked_minutes),
+    ]),
+  };
+}
+
+export function incidentsTable(rows: IncidentRow[]): ReportTable {
+  return {
+    name: "Incidencias",
+    columns: [
+      { header: "Fecha", width: 12 },
+      { header: "Colaborador", width: 28 },
+      { header: "Sucursal", width: 18 },
+      { header: "Tipo", width: 20 },
+      { header: "Estado", width: 12 },
+      { header: "Detalle", width: 40 },
+      { header: "Nota de resolución", width: 34 },
+    ],
+    rows: rows.map((r) => [
+      formatDateKey(r.incident_date),
+      r.full_name,
+      r.branch_name,
+      INCIDENT_TYPE_LABELS[r.type as IncidentType] ?? r.type,
+      INCIDENT_STATUS_LABELS[r.status] ?? r.status,
+      r.detail ?? "",
+      r.resolution_note ?? "",
+    ]),
+  };
+}
+
+/** CSV con BOM (Excel en español lo abre bien) y protección contra inyección de fórmulas. */
+export function toCsv(table: ReportTable, preamble: string[][] = []): string {
+  const cell = (v: string) => {
+    const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+    return /[",\n\r;]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  };
+  const lines = [
+    ...preamble.map((r) => r.map(cell).join(",")),
+    ...(preamble.length ? [""] : []),
+    table.columns.map((c) => cell(c.header)).join(","),
+    ...table.rows.map((r) => r.map(cell).join(",")),
+  ];
+  return `﻿${lines.join("\r\n")}\r\n`;
+}
