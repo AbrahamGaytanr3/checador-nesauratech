@@ -9,6 +9,7 @@ import { addDays, formatDateLong, formatTime, startOfLocalDay } from "@/lib/atte
 import { requireManager } from "@/lib/auth/guards";
 import { ATTENDANCE_METHOD_LABELS, DAY_STATE_UI, parseDailyRows, summarize, type DailyRow } from "@/lib/ops/daily";
 import { hhmm, todayKey } from "@/lib/ops/time";
+import { SPECIAL_DAY_LABELS } from "@/lib/validation/absences";
 import { inScope } from "@/lib/team/staff";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { DAY_LABELS, panelParamsSchema } from "@/lib/validation/ops";
@@ -87,14 +88,20 @@ async function Panel({ sp }: { sp: SearchParams }) {
   const branchId = branch?.id ?? null;
 
   const week = Array.from({ length: 7 }, (_, i) => addDays(date, i - 6));
-  const results = await Promise.all(
-    week.map((d) => supabase.rpc("fn_daily_attendance", { p_date: d, p_branch_id: branchId ?? undefined })),
-  );
+  const [results, specialRes] = await Promise.all([
+    Promise.all(
+      week.map((d) => supabase.rpc("fn_daily_attendance", { p_date: d, p_branch_id: branchId ?? undefined })),
+    ),
+    // Festivos y ausencias aprobadas del día elegido (no son faltas ni incidencias).
+    supabase.rpc("fn_absence_report", { p_from: date, p_to: date, p_branch_id: branchId ?? undefined }),
+  ]);
   const failed = results.find((r) => r.error);
   if (failed?.error) throw new Error(`No se pudo cargar la asistencia: ${failed.error.message}`);
+  if (specialRes.error) throw new Error(`No se pudieron cargar los días especiales: ${specialRes.error.message}`);
+  const special = new Map((specialRes.data ?? []).map((s) => [s.employee_id, s]));
   const perDay = results.map((r) => parseDailyRows(r.data));
   const rows = perDay[perDay.length - 1] ?? [];
-  const summary = summarize(rows);
+  const summary = summarize(rows, new Set(special.keys()));
   const openIncidents = rows.reduce((n, r) => n + r.open_incidents, 0);
   const weekData = week.map((d, i) => ({ date: d, present: summarize(perDay[i] ?? []).present }));
 
@@ -103,7 +110,7 @@ async function Panel({ sp }: { sp: SearchParams }) {
     { label: "Presentes", value: summary.present },
     { label: "En descanso", value: summary.onBreak },
     { label: "Retardos", value: summary.late },
-    { label: "Sin registro", value: summary.missing, hint: "Con horario ese día" },
+    { label: "Sin registro", value: summary.missing, hint: "Con horario, sin festivo ni ausencia" },
     { label: "Incidencias abiertas", value: openIncidents, href: "/incidencias" },
   ];
   const isToday = date === today;
@@ -173,6 +180,8 @@ async function Panel({ sp }: { sp: SearchParams }) {
               <tbody>
                 {rows.map((r) => {
                   const ui = DAY_STATE_UI[r.state];
+                  const day = special.get(r.employee_id);
+                  const covered = !!day && !r.check_in_id;
                   return (
                     <tr key={r.employee_id}>
                       <Td>
@@ -194,7 +203,16 @@ async function Panel({ sp }: { sp: SearchParams }) {
                         )}
                       </Td>
                       <Td>
-                        <Badge tone={overdue(r, now) ? "danger" : ui.tone}>{ui.label}</Badge>
+                        {covered ? (
+                          <Badge tone="info">{SPECIAL_DAY_LABELS[day.kind] ?? day.kind}</Badge>
+                        ) : (
+                          <Badge tone={overdue(r, now) ? "danger" : ui.tone}>{ui.label}</Badge>
+                        )}
+                        {day && r.check_in_id && (
+                          <Badge tone="warning" className="mt-1">
+                            Trabajó en {(SPECIAL_DAY_LABELS[day.kind] ?? day.kind).toLowerCase()}
+                          </Badge>
+                        )}
                       </Td>
                       <Td className="whitespace-nowrap">
                         {r.check_in_method ? ATTENDANCE_METHOD_LABELS[r.check_in_method] : "—"}
