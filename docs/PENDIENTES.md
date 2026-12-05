@@ -100,3 +100,17 @@ Cada pantalla lo indica con un aviso visible; ningún botón activo hace algo si
 - **SMTP temporal**: Supabase envía con Gmail (`nesauratech@gmail.com`, contraseña de aplicación). **Probado el 5 dic 2026: la invitación sí llegó.** Tope ~500 correos/día y riesgo de spam. Pendiente: dominio propio (el de Netlify es subdominio `.netlify.app`, no sirve) y migrar a Resend/Brevo.
 - **Entradas fuera de horario**: `fn_daily_attendance` ahora las muestra (`off_schedule`, sin retardo) en lugar de «Sin registro». **PENDIENTE**: `fn_attendance_report` y los reportes Excel siguen usando la ventana del horario; revisar si deben incluirlas.
 - **Infraestructura profesional (decisión del dueño)**: en algún momento se contratará un servidor y un hosting más profesional (hoy: Vercel y Supabase en plan gratuito). Al hacerlo se revisan juntos: dominio propio, SMTP con dominio (Resend/Brevo), planes de pago de Supabase y Vercel, respaldos y monitoreo. Sin fecha definida.
+
+## 10. Recorrido manual del dueño (5 dic 2026)
+
+Validado a mano por el dueño en producción (`checador-dev` + Vercel), con la cuenta de colaborador «Pablo» y la de administrador:
+
+- ✅ Entrada, inicio de descanso, fin de descanso y salida, de acuerdo al horario establecido.
+- ✅ Envío de invitación por correo vía Gmail (llegó).
+- ✅ Lectura de códigos QR.
+- ✅ Generación del reporte en Excel.
+- ✅ Alta de una ausencia.
+- ✅ Solicitud de vacaciones.
+- ✅ Reabrir el checador instalado conserva la sesión.
+
+Con esto quedan **cubiertos** los pendientes «pantallas de etapa 8 sin recorrer con usuario real» y «Excel sin abrir». Sigue **sin confirmar**: subida de un PDF real de incapacidad, aprobación de la solicitud de vacaciones por el administrador, y compatibilidad en iPhone/Safari (se probó en Android/Chrome).
