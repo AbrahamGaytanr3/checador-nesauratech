@@ -112,5 +112,7 @@ Validado a mano por el dueño en producción (`checador-dev` + Vercel), con la c
 - ✅ Alta de una ausencia.
 - ✅ Solicitud de vacaciones.
 - ✅ Reabrir el checador instalado conserva la sesión.
+- ✅ Subida de un PDF real en una ausencia.
+- ✅ Aprobación de la solicitud de vacaciones por el administrador.
 
-Con esto quedan **cubiertos** los pendientes «pantallas de etapa 8 sin recorrer con usuario real» y «Excel sin abrir». Sigue **sin confirmar**: subida de un PDF real de incapacidad, aprobación de la solicitud de vacaciones por el administrador, y compatibilidad en iPhone/Safari (se probó en Android/Chrome).
+Con esto quedan **cubiertos** los pendientes «pantallas de etapa 8 sin recorrer con usuario real» y «Excel sin abrir». También quedan cubiertos «no se subió un PDF real» y la aprobación por el administrador. Sigue **sin confirmar** solo la compatibilidad en iPhone/Safari (se probó en Android/Chrome).
