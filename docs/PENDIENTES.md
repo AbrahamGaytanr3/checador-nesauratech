@@ -97,5 +97,6 @@ Cada pantalla lo indica con un aviso visible; ningún botón activo hace algo si
 
 ## 9. Correos y panel (5 dic 2026)
 
-- **SMTP temporal**: Supabase envía con Gmail (`nesauratech@gmail.com`, contraseña de aplicación), tope ~500 correos/día y riesgo de spam. Pendiente: dominio propio (el de Netlify es subdominio `.netlify.app`, no sirve) y migrar a Resend/Brevo.
+- **SMTP temporal**: Supabase envía con Gmail (`nesauratech@gmail.com`, contraseña de aplicación). **Probado el 5 dic 2026: la invitación sí llegó.** Tope ~500 correos/día y riesgo de spam. Pendiente: dominio propio (el de Netlify es subdominio `.netlify.app`, no sirve) y migrar a Resend/Brevo.
 - **Entradas fuera de horario**: `fn_daily_attendance` ahora las muestra (`off_schedule`, sin retardo) en lugar de «Sin registro». **PENDIENTE**: `fn_attendance_report` y los reportes Excel siguen usando la ventana del horario; revisar si deben incluirlas.
+- **Infraestructura profesional (decisión del dueño)**: en algún momento se contratará un servidor y un hosting más profesional (hoy: Vercel y Supabase en plan gratuito). Al hacerlo se revisan juntos: dominio propio, SMTP con dominio (Resend/Brevo), planes de pago de Supabase y Vercel, respaldos y monitoreo. Sin fecha definida.
