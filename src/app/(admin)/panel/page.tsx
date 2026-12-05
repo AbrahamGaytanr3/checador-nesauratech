@@ -201,6 +201,11 @@ async function Panel({ sp }: { sp: SearchParams }) {
                             Retardo {r.late_minutes} min
                           </Badge>
                         )}
+                        {r.off_schedule && (
+                          <Badge tone="info" className="ml-2">
+                            Fuera de horario
+                          </Badge>
+                        )}
                       </Td>
                       <Td>
                         {covered ? (

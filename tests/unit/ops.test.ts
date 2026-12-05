@@ -96,7 +96,7 @@ function row(over: Partial<DailyRow>): DailyRow {
     employee_id: UUID, employee_code: "1", full_name: "A", branch_id: UUID, branch_name: "Centro", timezone: "America/Mexico_City",
     schedule_id: null, schedule_name: null, start_time: null, end_time: null, crosses_midnight: null, tolerance_minutes: null,
     expected_start: null, check_in_id: null, check_in_at: null, check_in_method: null, last_event_type: null, last_event_at: null,
-    check_out_at: null, state: "not_started", late_minutes: null, is_late: false, open_incidents: 0, ...over,
+    check_out_at: null, state: "not_started", late_minutes: null, is_late: false, open_incidents: 0, off_schedule: false, ...over,
   };
 }
 
@@ -138,5 +138,20 @@ describe("auditoría legible", () => {
   it("en altas muestra los valores iniciales", () => {
     const c = auditChanges(null, { name: "Nocturno", days_of_week: [1, 2], active: true, company_id: "z" });
     expect(c.map((x) => `${x.label}: ${x.after}`)).toEqual(["Activo: Sí", "Días: 1, 2", "Nombre: Nocturno"]);
+  });
+});
+
+describe("fn_daily_attendance: entradas fuera de horario", () => {
+  it("acepta off_schedule y rechaza filas sin ese campo", () => {
+    const base = {
+      employee_id: "e", employee_code: "1", full_name: "A", branch_id: "b", branch_name: "S",
+      timezone: "America/Mexico_City", schedule_id: null, schedule_name: null, start_time: null,
+      end_time: null, crosses_midnight: null, tolerance_minutes: null, expected_start: null,
+      check_in_id: null, check_in_at: null, check_in_method: null, last_event_type: null,
+      last_event_at: null, check_out_at: null, state: "not_started", late_minutes: null,
+      is_late: false, open_incidents: 0,
+    };
+    expect(parseDailyRows([{ ...base, off_schedule: true }])[0]?.off_schedule).toBe(true);
+    expect(() => parseDailyRows([base])).toThrow();
   });
 });

@@ -47,7 +47,7 @@ Cada pantalla lo indica con un aviso visible; ningún botón activo hace algo si
 ## 4. Pendientes de contenido y negocio
 
 - **Aviso de privacidad y términos**: texto provisional; requiere revisión legal (LFPDPPP, por manejo de ubicación).
-- **Logotipo e íconos**: provisionales («NA») hasta tener la marca final.
+- **Logotipo e íconos**: se usa el reloj con palomita (opción A, dic 2026); sigue pendiente una marca final si se contrata diseño.
 - **Política de retención** de coordenadas y de intentos rechazados (`attendance_attempts`).
 - **Jornadas abiertas**: se detectan cada hora con umbral de 16 h (confirmado).
 - **Faltas**: se registran como incidencia «Falta (sin entrada)» al terminar el turno (decidido el 1-dic-2026). Aún no hay vacaciones, permisos ni días festivos: esos días también generan falta y se descartan a mano con nota. Definir si se agregan (etapa futura).
@@ -94,3 +94,8 @@ Cada pantalla lo indica con un aviso visible; ningún botón activo hace algo si
 - **Faltas anteriores**: las incidencias `missing_check_in` abiertas en días que ya tengan vacación/festivo se descartan solo al aprobar/registrar la ausencia; un festivo propio agregado después **no** descarta las faltas ya generadas de ese día (se atienden desde Incidencias).
 - **Calendario oficial por regla**: no incluye días de cambio de gobierno distintos al 1 de octubre cada 6 años ni festivos locales (propios de cada contrato: usar «Festivos propios»).
 - **Aviso de privacidad**: el comprobante médico es dato personal sensible; incluirlo en el aviso de privacidad antes de producción.
+
+## 9. Correos y panel (5 dic 2026)
+
+- **SMTP temporal**: Supabase envía con Gmail (`nesauratech@gmail.com`, contraseña de aplicación), tope ~500 correos/día y riesgo de spam. Pendiente: dominio propio (el de Netlify es subdominio `.netlify.app`, no sirve) y migrar a Resend/Brevo.
+- **Entradas fuera de horario**: `fn_daily_attendance` ahora las muestra (`off_schedule`, sin retardo) en lugar de «Sin registro». **PENDIENTE**: `fn_attendance_report` y los reportes Excel siguen usando la ventana del horario; revisar si deben incluirlas.

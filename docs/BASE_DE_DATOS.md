@@ -95,3 +95,7 @@ Máquina de estados:
 - Política de retención de coordenadas y de `attendance_attempts`.
 - ~~Detección de jornadas abiertas demasiado tiempo (`missing_check_out`).~~ Hecho en etapa 6A (pg_cron, cada hora, umbral de 16 h confirmado el 1-dic-2026).
 - ~~Límite de colaboradores por plan aplicado en el flujo de invitación.~~ Hecho en etapa 4B (`employee_limit_reached`).
+
+## fn_daily_attendance (migración 20261205201022)
+
+Devuelve además `off_schedule`: la entrada del día local quedó fuera de la ventana del horario (inicio - 4 h, fin). En ese caso no se calcula retardo. Se excluye lo que pertenece a la jornada nocturna del día anterior. Prueba: caso 45 (`supabase/tests/10_daily_off_schedule_tests.sql`).

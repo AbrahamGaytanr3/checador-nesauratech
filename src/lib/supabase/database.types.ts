@@ -957,6 +957,7 @@ export type Database = {
           last_event_at: string
           last_event_type: Database["public"]["Enums"]["attendance_event_type"]
           late_minutes: number
+          off_schedule: boolean
           open_incidents: number
           schedule_id: string
           schedule_name: string

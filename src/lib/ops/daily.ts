@@ -26,6 +26,8 @@ export const dailyRowSchema = z.object({
   late_minutes: z.number().nullable(),
   is_late: z.boolean(),
   open_incidents: z.number(),
+  /** Entrada registrada fuera de la ventana de su horario (se muestra, pero sin retardo). */
+  off_schedule: z.boolean(),
 });
 export type DailyRow = z.infer<typeof dailyRowSchema>;
 export type DayState = DailyRow["state"];
