@@ -1,0 +1,81 @@
+# Checklist antes de publicar con clientes
+
+Corte: 7 de diciembre de 2026. Marca `[x]` al cerrar cada punto. Origen de cada pendiente: `docs/PENDIENTES.md`, `docs/REPORTE_SEGURIDAD.md` y `prompts/10_despliegue_lanzamiento.md`.
+Estado: ✅ hecho · ⏳ pendiente · 🔒 bloquea el lanzamiento · 🟡 conviene antes, no bloquea.
+
+## 1. Legal y cumplimiento (LFPDPPP)
+
+- [ ] 🔒 Aviso de privacidad definitivo, revisado por un abogado. Debe cubrir ubicación (GPS), comprobantes médicos (dato sensible), conservación, derechos ARCO y contacto del responsable.
+- [ ] 🔒 Términos y condiciones del servicio (alcance, responsabilidades del cliente como patrón, suspensión, limitación de responsabilidad).
+- [ ] 🔒 Aviso de privacidad para los colaboradores, que el cliente deba entregarles (el cliente es el responsable; NesAura es encargado). Contrato de tratamiento de datos con cada cliente.
+- [ ] 🔒 Consentimiento de ubicación y cámara visible antes del primer registro.
+- [ ] 🟡 Política de retención: coordenadas, `attendance_attempts`, comprobantes PDF y bajas de empresa.
+- [ ] 🟡 Procedimiento para atender solicitudes ARCO y para borrar o exportar los datos de un cliente.
+- [ ] 🟡 Definir qué pasa con los datos si el cliente cancela.
+- [ ] 🟡 Datos fiscales de NesAura Tech y forma de facturación.
+
+## 2. Negocio
+
+- [ ] 🔒 Planes y precios (el límite de colaboradores por plan ya se aplica al invitar).
+- [ ] 🟡 Forma de cobro y de alta de clientes (registro abierto o solo por NesAura).
+- [ ] 🟡 Empresa piloto, sucursal y número de usuarios.
+- [ ] 🟡 Canal de soporte (WhatsApp o correo) y tiempos de respuesta.
+- [ ] 🟡 Guía rápida para administradores y otra para colaboradores (instalar la PWA, permisos de ubicación y cámara, cómo registrar).
+- [ ] 🟡 Marca final (logotipo) si se contrata diseño.
+
+## 3. Infraestructura
+
+- [ ] 🔒 Proyecto Supabase de producción separado (`checador-prod`), con sus claves y variables en Vercel. Hoy todo vive en `checador-dev`.
+- [ ] 🔒 SMTP con dominio propio (Resend o Brevo). Gmail es temporal: ~500 correos/día y riesgo de spam. Requiere comprar dominio.
+- [ ] 🔒 Dominio propio con HTTPS (hoy `*.vercel.app`) y Site URL y Redirect URLs de Supabase apuntando a él.
+- [ ] 🔒 Planes de pago de Vercel y Supabase (el plan gratuito pausa proyectos inactivos y no incluye respaldos diarios).
+- [ ] 🔒 Respaldos activos y **una restauración probada** en un proyecto de pruebas, con el tiempo que tardó.
+- [ ] 🟡 Monitoreo: registro de errores (p. ej. Sentry; pide aprobación), alerta de disponibilidad y página `/api/health`.
+- [ ] 🟡 CI con GitHub Actions (lint, typecheck, test, build y `test:db` en cada PR).
+- [ ] 🟡 Región de Vercel cercana a México (hoy Supabase está en us-east-2).
+- [ ] 🟡 Plantillas de correo en español pegadas en Supabase de producción.
+
+## 4. Seguridad
+
+- [ ] 🔒 Activar protección de contraseñas filtradas en Supabase Auth.
+- [ ] 🔒 Límite de intentos global (hoy en memoria por instancia): firewall de Vercel o almacén compartido.
+- [ ] 🔒 Decidir si `/registro` queda abierto o solo NesAura crea empresas.
+- [ ] 🔒 Confirmar con una consulta a `pg_tables`/`pg_policies` que RLS está activo en todas las tablas de producción y pegar el resultado.
+- [ ] 🟡 Prueba de seguridad externa o revisión por una segunda persona antes del primer cliente real.
+- [ ] 🟡 CSP con nonces (hoy `'unsafe-inline'`).
+- [ ] 🟡 Revisar avisos del asesor de Supabase: RLS initplan, políticas múltiples, FKs sin índice.
+- [ ] 🟡 Rotar claves antes del lanzamiento y guardarlas en un gestor de contraseñas; la contraseña de aplicación de Gmail incluida.
+- [ ] ✅ Matriz de acceso sin accesos cruzados, secretos fuera del repo, encabezados de seguridad y `npm audit` sin altas (`docs/REPORTE_SEGURIDAD.md`).
+- [ ] 🟡 Revisión de nombres de sucursales visibles para toda la empresa (confirmar que es aceptable).
+
+## 5. Funcionalidad que falta o es de ejemplo
+
+- [ ] 🔒 `/perfil` del colaborador sigue con datos de ejemplo: completarla o quitarla del menú.
+- [ ] 🟡 Incluir entradas fuera de horario en `fn_attendance_report` y en el Excel.
+- [ ] 🟡 Pantalla para que la gestión adjunte un PDF a una ausencia ya creada.
+- [ ] 🟡 Un festivo propio agregado después no descarta las faltas ya generadas de ese día.
+- [ ] 🟡 Mensaje de rechazo con distancia («estás a X m»), si se decide mostrarla.
+- [ ] 🟡 Limpieza de PDFs huérfanos (subidos cuando la solicitud se rechaza).
+
+## 6. Validación de que todo funciona
+
+Ya validado por el dueño el 5-dic-2026 en Android/Chrome: entrada, descanso y salida, invitación por Gmail, lectura de QR, Excel, ausencia con PDF, vacaciones con aprobación, sesión al reabrir la PWA.
+
+- [ ] 🔒 Safari en iPhone: instalar la PWA, registrar, leer QR, permisos de ubicación y cámara.
+- [ ] 🔒 Prueba con **dos o más dispositivos distintos a la vez** (Android, iPhone, laptop) y al menos 2 empresas, comprobando que no se ven datos entre sí.
+- [ ] 🔒 Flujo de alta completo de un cliente nuevo: registro, correo, confirmación, sucursal, geocerca, horarios, invitaciones, primer registro.
+- [ ] 🔒 Recuperar contraseña y cambiar de dispositivo con correo real.
+- [ ] 🟡 Prueba de carga HTTP real (k6 o desde celulares): 50 usuarios registrando; tiempo de registro < 3 s.
+- [ ] 🟡 Pruebas E2E con sesión real activadas (`E2E_*`) y verdes.
+- [ ] 🟡 Abrir el Excel y comparar con datos conocidos, a mano.
+- [ ] 🟡 Zonas horarias: sucursal fuera de Ciudad de México y turno nocturno con datos reales.
+- [ ] 🟡 Linterna y pantalla encendida del lector QR en la tablet de recepción.
+- [ ] 🟡 GPS con poca precisión, en interiores y fuera de la geocerca.
+- [ ] 🟡 Sin conexión: el mensaje de error aparece y no se guarda nada en silencio.
+- [ ] 🟡 Datos de prueba borrados en producción (empresa «Tienda 01», Pablo, etc.).
+
+## 7. Salida a piloto
+
+- [ ] 🔒 Todos los 🔒 de arriba cerrados o con pendiente aprobado por escrito.
+- [ ] 🟡 Plan de soporte de las primeras 2 semanas y forma de reportar fallas.
+- [ ] 🟡 Reporte final de la etapa 10: URL, commit desplegado, resultados de pruebas y pendientes.
