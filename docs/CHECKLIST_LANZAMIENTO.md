@@ -50,7 +50,7 @@ Estado: ✅ hecho · ⏳ pendiente · 🔒 bloquea el lanzamiento · 🟡 convie
 
 ## 5. Funcionalidad que falta o es de ejemplo
 
-- [ ] 🔒 `/perfil` del colaborador sigue con datos de ejemplo: completarla o quitarla del menú.
+- [x] ✅ `/perfil` del colaborador con datos reales (8-dic-2026). Falta verla con sesión real en el celular.
 - [ ] 🟡 Incluir entradas fuera de horario en `fn_attendance_report` y en el Excel.
 - [ ] 🟡 Pantalla para que la gestión adjunte un PDF a una ausencia ya creada.
 - [ ] 🟡 Un festivo propio agregado después no descarta las faltas ya generadas de ese día.

@@ -41,8 +41,8 @@ Cada pantalla lo indica con un aviso visible; ningún botón activo hace algo si
 | Pantalla | Situación | Se completa en |
 |---|---|---|
 | `/reportes` y exportación | ✅ Real (etapa 6B). Falta recorrido visual con datos reales de Supabase | — |
-| `/perfil` del colaborador | Ejemplo | Sin etapa asignada; **no se cerró en 6B** (fuera del prompt 09). Proponer una etapa corta |
-| `src/lib/demo-data.ts` | Solo lo usa `/perfil` | Con `/perfil` |
+| `/perfil` del colaborador | ✅ Real desde el 8-dic-2026 (ficha, sucursal, método, horario, rol y cierre de sesión). Falta revisarlo con sesión real | — |
+| `src/lib/demo-data.ts` | ✅ Eliminado | — |
 
 ## 4. Pendientes de contenido y negocio
 
@@ -116,3 +116,7 @@ Validado a mano por el dueño en producción (`checador-dev` + Vercel), con la c
 - ✅ Aprobación de la solicitud de vacaciones por el administrador.
 
 Con esto quedan **cubiertos** los pendientes «pantallas de etapa 8 sin recorrer con usuario real» y «Excel sin abrir». También quedan cubiertos «no se subió un PDF real» y la aprobación por el administrador. Sigue **sin confirmar** solo la compatibilidad en iPhone/Safari (se probó en Android/Chrome).
+
+## 11. Perfil del colaborador (8 dic 2026)
+
+`/perfil` ya lee datos reales (colaborador, empresa, sucursal, método de registro con la regla sucursal → empresa, horario vigente y rol) y el botón «Cerrar sesión» funciona. Se eliminó `demo-data.ts` y el aviso de datos de ejemplo. Verificado: typecheck, lint, 248 unitarias, 233 E2E y las mismas consultas con los permisos de un colaborador en la base (RLS). **PENDIENTE**: ver la pantalla con sesión real en el celular; no hay edición de datos propios ni cambio de contraseña desde el perfil (la contraseña se cambia con «Recuperar»).
