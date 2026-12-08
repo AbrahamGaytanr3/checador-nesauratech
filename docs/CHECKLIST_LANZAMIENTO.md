@@ -26,8 +26,8 @@ Estado: ✅ hecho · ⏳ pendiente · 🔒 bloquea el lanzamiento · 🟡 convie
 ## 3. Infraestructura
 
 - [ ] 🔒 Proyecto Supabase de producción separado (`checador-prod`), con sus claves y variables en Vercel. Hoy todo vive en `checador-dev`.
-- [ ] 🔒 SMTP con dominio propio (Resend o Brevo). Gmail es temporal: ~500 correos/día y riesgo de spam. Requiere comprar dominio.
-- [ ] 🔒 Dominio propio con HTTPS (hoy `*.vercel.app`) y Site URL y Redirect URLs de Supabase apuntando a él.
+- [x] 🔒 SMTP con dominio propio: Resend con `no-reply@nesauratech.com` (dominio verificado, DKIM/SPF; DMARC en `p=none`). Probado el 8-dic-2026: el correo llega desde `no-reply@nesauratech.com`. Pendiente menor: endurecer DMARC y rotar la API key antes del lanzamiento.
+- [x] 🔒 Dominio propio con HTTPS: `https://checador.nesauratech.com` (Vercel; DNS en Cloudflare, CNAME sin proxy). Site URL y Redirect URLs de Supabase y `NEXT_PUBLIC_APP_URL` actualizados el 8-dic-2026.
 - [ ] 🔒 Planes de pago de Vercel y Supabase (el plan gratuito pausa proyectos inactivos y no incluye respaldos diarios).
 - [ ] 🔒 Respaldos activos y **una restauración probada** en un proyecto de pruebas, con el tiempo que tardó.
 - [ ] 🟡 Monitoreo: registro de errores (p. ej. Sentry; pide aprobación), alerta de disponibilidad y página `/api/health`.

@@ -97,7 +97,7 @@ Cada pantalla lo indica con un aviso visible; ningún botón activo hace algo si
 
 ## 9. Correos y panel (5 dic 2026)
 
-- **SMTP temporal**: Supabase envía con Gmail (`nesauratech@gmail.com`, contraseña de aplicación). **Probado el 5 dic 2026: la invitación sí llegó.** Tope ~500 correos/día y riesgo de spam. Pendiente: dominio propio (el de Netlify es subdominio `.netlify.app`, no sirve) y migrar a Resend/Brevo.
+- **Dominio y correo (8 dic 2026)**: dominio `nesauratech.com` comprado en Cloudflare. El checador vive en `https://checador.nesauratech.com` (CNAME `checador` → Vercel, DNS only). Supabase (Site URL y Redirect URLs) y `NEXT_PUBLIC_APP_URL` apuntan a ese dominio. El correo sale por **Resend** (`no-reply@nesauratech.com`, SMTP `smtp.resend.com:465`, dominio verificado); **probado: llega desde el remitente propio**. Gmail queda como respaldo y ya no se usa. `nesauratech.com` y `www` quedan reservados para la página de Netlify (pendiente de apuntar). Pendiente: rotar la API key de Resend antes del lanzamiento y endurecer DMARC.
 - **Entradas fuera de horario**: `fn_daily_attendance` ahora las muestra (`off_schedule`, sin retardo) en lugar de «Sin registro». **PENDIENTE**: `fn_attendance_report` y los reportes Excel siguen usando la ventana del horario; revisar si deben incluirlas.
 - **Infraestructura profesional (decisión del dueño)**: en algún momento se contratará un servidor y un hosting más profesional (hoy: Vercel y Supabase en plan gratuito). Al hacerlo se revisan juntos: dominio propio, SMTP con dominio (Resend/Brevo), planes de pago de Supabase y Vercel, respaldos y monitoreo. Sin fecha definida.
 
