@@ -20,7 +20,7 @@ Estado: ✅ hecho · ⏳ pendiente · 🔒 bloquea el lanzamiento · 🟡 convie
 - [ ] 🟡 Forma de cobro y de alta de clientes (registro abierto o solo por NesAura).
 - [ ] 🟡 Empresa piloto, sucursal y número de usuarios.
 - [ ] 🟡 Canal de soporte (WhatsApp o correo) y tiempos de respuesta.
-- [ ] 🟡 Guía rápida para administradores y otra para colaboradores (instalar la PWA, permisos de ubicación y cámara, cómo registrar).
+- [~] 🟡 Guía rápida para administradores y otra para colaboradores: **borrador** en `docs/GUIA_ADMINISTRADOR.md` y `docs/GUIA_COLABORADOR.md`. Falta agregar capturas, validar el paso de iPhone y definir el contacto de soporte.
 - [ ] 🟡 Marca final (logotipo) si se contrata diseño.
 
 ## 3. Infraestructura
@@ -37,10 +37,10 @@ Estado: ✅ hecho · ⏳ pendiente · 🔒 bloquea el lanzamiento · 🟡 convie
 
 ## 4. Seguridad
 
-- [ ] 🔒 Activar protección de contraseñas filtradas en Supabase Auth.
+- [ ] 🔒 Activar protección de contraseñas filtradas en Supabase Auth (el asesor la marca como desactivada; se activa en el panel de Supabase y suele requerir plan Pro).
 - [ ] 🔒 Límite de intentos global (hoy en memoria por instancia): firewall de Vercel o almacén compartido.
 - [ ] 🔒 Decidir si `/registro` queda abierto o solo NesAura crea empresas.
-- [ ] 🔒 Confirmar con una consulta a `pg_tables`/`pg_policies` que RLS está activo en todas las tablas de producción y pegar el resultado.
+- [~] 🔒 RLS activo en todas las tablas: **confirmado en `checador-dev` el 8-dic-2026** (16 de 16 tablas con RLS y al menos 1 política; `anon` sin SELECT en ninguna). Falta repetir la consulta en `checador-prod` cuando exista.
 - [ ] 🟡 Prueba de seguridad externa o revisión por una segunda persona antes del primer cliente real.
 - [ ] 🟡 CSP con nonces (hoy `'unsafe-inline'`).
 - [ ] 🟡 Revisar avisos del asesor de Supabase: RLS initplan, políticas múltiples, FKs sin índice.
