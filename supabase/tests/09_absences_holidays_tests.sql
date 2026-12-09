@@ -215,9 +215,11 @@ do $$
 declare d1 date := current_date - 1; d2 date := current_date - 2; n int;
 begin
   perform public.fn_detect_missing_check_ins(2);
-  -- e1: ayer y hoy abiertas; antes de ayer cubierta por vacaciones (no se creó)
+  -- e1: ayer abierta; hoy solo si su turno ya terminó (depende de la hora de ejecución y de la zona del
+  -- servidor de pruebas); antes de ayer cubierta por vacaciones (no se creó)
   assert (select count(*) from public.incidents where employee_id = t9.v('e1') and type = 'missing_check_in' and incident_date = d2) = 0, 'Falta en día de vacaciones';
-  assert (select count(*) from public.incidents where employee_id = t9.v('e1') and type = 'missing_check_in' and incident_date in (d1, current_date)) = 2, 'e1 debe tener 2 faltas abiertas';
+  assert (select count(*) from public.incidents where employee_id = t9.v('e1') and type = 'missing_check_in' and incident_date = d1) = 1, 'e1 debe tener la falta de ayer abierta';
+  assert (select count(*) from public.incidents where employee_id = t9.v('e1') and type = 'missing_check_in' and incident_date = current_date) <= 1, 'e1 con faltas duplicadas hoy';
   -- e2: ayer es festivo de su sucursal (sin falta), antes de ayer y hoy sí
   assert (select count(*) from public.incidents where employee_id = t9.v('e2') and type = 'missing_check_in' and incident_date = d1) = 0
          or exists (select 1 from public.fn_official_holidays(extract(year from d1)::int) where holiday_date = d1), 'Falta en festivo';
@@ -232,7 +234,10 @@ begin
   perform public.fn_register_absence(t9.v('e1'), 'vacation', d1, current_date, 'Se regulariza con vacaciones');
   select count(*) into n from public.incidents
    where employee_id = t9.v('e1') and type = 'missing_check_in' and incident_date in (d1, current_date) and status = 'dismissed';
-  assert n = 2, 'Las 2 faltas abiertas deben quedar descartadas: ' || n;
+  -- ayer siempre; hoy solo si la falta se generó (depende de la hora de ejecución)
+  assert n >= 1 and n = (select count(*) from public.incidents
+          where employee_id = t9.v('e1') and type = 'missing_check_in' and incident_date in (d1, current_date)),
+         'Las faltas abiertas deben quedar descartadas: ' || n;
   select resolution_note into note from public.incidents where employee_id = t9.v('e1') and incident_date = d1;
   assert note like 'Cubierta por ausencia aprobada%', 'Nota: ' || note;
   raise notice 'OK 42 faltas no se generan en días cubiertos y las abiertas se descartan al aprobar';

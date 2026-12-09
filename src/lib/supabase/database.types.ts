@@ -915,6 +915,7 @@ export type Database = {
           worked_minutes: number
           special_day: string | null
           special_label: string | null
+          off_schedule: boolean
         }[]
       }
       fn_attendance_summary: {

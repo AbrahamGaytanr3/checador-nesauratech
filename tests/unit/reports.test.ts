@@ -67,6 +67,7 @@ describe("tablas", () => {
     corrections: 0,
     special_day: null,
     special_label: null,
+    off_schedule: false,
   };
 
   it("turno nocturno: la jornada es del día de la entrada y marca las horas del día siguiente", () => {
@@ -106,7 +107,7 @@ describe("ausencias y festivos en reportes", () => {
     employee_code: "N-001", full_name: "Colab Uno", branch_name: "A1", timezone: "America/Mexico_City",
     work_date: "2026-12-25", check_in_at: "2026-12-25T14:00:00Z", break_start_at: null, break_end_at: null,
     check_out_at: "2026-12-25T22:00:00Z", break_minutes: 0, worked_minutes: 480, late_minutes: 0, is_late: false,
-    state: "complete", method: "gps", corrections: 0, special_day: "holiday", special_label: "Navidad",
+    state: "complete", method: "gps", corrections: 0, special_day: "holiday", special_label: "Navidad", off_schedule: false,
   };
 
   it("el diario marca el trabajo en día especial y deja vacío el día normal", () => {
@@ -135,5 +136,21 @@ describe("ausencias y festivos en reportes", () => {
     expect(t.rows[0]).toEqual(["24/12/2026", "Colab Uno", "N-001", "A1", "Incapacidad", "IMSS", "No"]);
     expect(t.rows[1]![4]).toBe("Festivo");
     expect(t.rows[1]![6]).toBe("Sí");
+  });
+});
+
+describe("columna Fuera de horario", () => {
+  const base = {
+    employee_code: "E1", full_name: "Ana", branch_name: "S1", timezone: "America/Mexico_City",
+    work_date: "2026-12-07", check_in_at: "2026-12-07T19:54:00Z", break_start_at: null, break_end_at: null,
+    check_out_at: null, break_minutes: 0, worked_minutes: null, late_minutes: null, is_late: false,
+    state: "incomplete", method: "gps", corrections: 0, special_day: null, special_label: null,
+  };
+  it("marca «Sí» solo cuando la entrada fue fuera de horario", () => {
+    const t = dailyTable([{ ...base, off_schedule: true }, { ...base, off_schedule: false }]);
+    const idx = t.columns.findIndex((c) => c.header === "Fuera de horario");
+    expect(idx).toBeGreaterThan(-1);
+    expect(t.rows[0]![idx]).toBe("Sí");
+    expect(t.rows[1]![idx]).toBe("");
   });
 });

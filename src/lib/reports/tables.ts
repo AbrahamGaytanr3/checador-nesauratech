@@ -29,6 +29,7 @@ export type ShiftRow = {
   corrections: number;
   special_day: string | null;
   special_label: string | null;
+  off_schedule: boolean;
 };
 
 export type SummaryRow = {
@@ -116,6 +117,7 @@ export function dailyTable(rows: ShiftRow[]): ReportTable {
       { header: "Método", width: 11 },
       { header: "Correcciones", width: 13, align: "right" },
       { header: "Día especial", width: 34 },
+      { header: "Fuera de horario", width: 17 },
     ],
     rows: rows.map((r) => [
       formatDateKey(r.work_date),
@@ -133,6 +135,7 @@ export function dailyTable(rows: ShiftRow[]): ReportTable {
       METHOD_LABELS[r.method] ?? r.method,
       String(r.corrections),
       specialDayText(r.special_day, r.special_label),
+      r.off_schedule ? "Sí" : "",
     ]),
   };
 }

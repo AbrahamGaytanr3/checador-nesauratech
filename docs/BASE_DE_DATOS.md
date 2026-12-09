@@ -99,3 +99,6 @@ Máquina de estados:
 ## fn_daily_attendance (migración 20261205201022)
 
 Devuelve además `off_schedule`: la entrada del día local quedó fuera de la ventana del horario (inicio - 4 h, fin). En ese caso no se calcula retardo. Se excluye lo que pertenece a la jornada nocturna del día anterior. Prueba: caso 45 (`supabase/tests/10_daily_off_schedule_tests.sql`).
+
+
+> **Reporte de asistencia (8 dic 2026):** `fn_attendance_report` devuelve `off_schedule` y solo calcula retardo si la entrada cae en la ventana del horario `[inicio − 4 h, fin)`, igual que `fn_daily_attendance`. El Excel/CSV de asistencia diaria agrega la columna «Fuera de horario».
