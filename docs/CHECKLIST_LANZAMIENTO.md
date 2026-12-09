@@ -25,7 +25,7 @@ Estado: ✅ hecho · ⏳ pendiente · 🔒 bloquea el lanzamiento · 🟡 convie
 
 ## 3. Infraestructura
 
-- [ ] 🔒 Proyecto Supabase de producción separado (`checador-prod`), con sus claves y variables en Vercel. Hoy todo vive en `checador-dev`.
+- [x] 🔒 Proyecto Supabase de producción separado (`checador-prod`, 9-dic-2026 UTC): 11 migraciones aplicadas, cron y bucket `absence-documents` creados, variables de producción en Vercel apuntando a prod (despliegue READY). `checador-dev` queda para desarrollo.
 - [x] 🔒 SMTP con dominio propio: Resend con `no-reply@nesauratech.com` (dominio verificado, DKIM/SPF; DMARC en `p=none`). Probado el 8-dic-2026: el correo llega desde `no-reply@nesauratech.com`. Pendiente menor: endurecer DMARC y rotar la API key antes del lanzamiento.
 - [x] 🔒 Dominio propio con HTTPS: `https://checador.nesauratech.com` (Vercel; DNS en Cloudflare, CNAME sin proxy). Site URL y Redirect URLs de Supabase y `NEXT_PUBLIC_APP_URL` actualizados el 8-dic-2026.
 - [ ] 🔒 Planes de pago de Vercel y Supabase (el plan gratuito pausa proyectos inactivos y no incluye respaldos diarios).
@@ -33,14 +33,14 @@ Estado: ✅ hecho · ⏳ pendiente · 🔒 bloquea el lanzamiento · 🟡 convie
 - [ ] 🟡 Monitoreo: registro de errores (p. ej. Sentry; pide aprobación), alerta de disponibilidad y página `/api/health`.
 - [ ] 🟡 CI con GitHub Actions (lint, typecheck, test, build y `test:db` en cada PR).
 - [ ] 🟡 Región de Vercel cercana a México (hoy Supabase está en us-east-2).
-- [ ] 🟡 Plantillas de correo en español pegadas en Supabase de producción.
+- [~] 🟡 SMTP (Resend) configurado en `checador-prod` por el usuario. Plantillas de correo en español: por confirmar.
 
 ## 4. Seguridad
 
 - [ ] 🔒 Activar protección de contraseñas filtradas en Supabase Auth (el asesor la marca como desactivada; se activa en el panel de Supabase y suele requerir plan Pro).
 - [ ] 🔒 Límite de intentos global (hoy en memoria por instancia): firewall de Vercel o almacén compartido.
 - [ ] 🔒 Decidir si `/registro` queda abierto o solo NesAura crea empresas.
-- [~] 🔒 RLS activo en todas las tablas: **confirmado en `checador-dev` el 8-dic-2026** (16 de 16 tablas con RLS y al menos 1 política; `anon` sin SELECT en ninguna). Falta repetir la consulta en `checador-prod` cuando exista.
+- [~] 🔒 RLS activo en todas las tablas: **confirmado en `checador-dev` el 8-dic-2026** (16 de 16 tablas con RLS y al menos 1 política; `anon` sin SELECT en ninguna). Repetido en `checador-prod`: 16 de 16 tablas con RLS y `anon` sin permisos.
 - [ ] 🟡 Prueba de seguridad externa o revisión por una segunda persona antes del primer cliente real.
 - [ ] 🟡 CSP con nonces (hoy `'unsafe-inline'`).
 - [ ] 🟡 Revisar avisos del asesor de Supabase: RLS initplan, políticas múltiples, FKs sin índice.
