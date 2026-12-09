@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import { checkHealth } from "@/lib/health/check";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
-export const dynamic = "force-dynamic";
-
 const HEADERS = { "Cache-Control": "no-store, max-age=0" };
 
 async function handle() {
