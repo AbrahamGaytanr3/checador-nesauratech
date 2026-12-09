@@ -8,6 +8,11 @@ async function CollaboratorGate({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+async function CollaboratorNav() {
+  const ctx = await requireCollaboratorArea();
+  return <BottomNav canManage={ctx.canManage} />;
+}
+
 export default function CollaboratorLayout({ children }: { children: ReactNode }) {
   return (
     <div className="bg-canvas mx-auto min-h-dvh max-w-md pb-24">
@@ -16,7 +21,9 @@ export default function CollaboratorLayout({ children }: { children: ReactNode }
           <CollaboratorGate>{children}</CollaboratorGate>
         </Suspense>
       </main>
-      <BottomNav />
+      <Suspense fallback={null}>
+        <CollaboratorNav />
+      </Suspense>
     </div>
   );
 }

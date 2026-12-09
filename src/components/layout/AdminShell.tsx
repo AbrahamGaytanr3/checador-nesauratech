@@ -7,20 +7,26 @@ import { useEffect, useState, type ReactNode } from "react";
 import { cn, Select } from "@/components/ui";
 import { logoutAction } from "@/lib/auth/actions";
 import { Brand } from "./Brand";
-import { adminNav, isActive } from "./nav";
+import { adminNav, isActive, ownAttendanceNav } from "./nav";
 
 function SidebarLinks({
   pathname,
   isAdmin,
+  hasEmployee,
   onNavigate,
 }: {
   pathname: string;
   isAdmin: boolean;
+  hasEmployee: boolean;
   onNavigate?: () => void;
 }) {
+  const items = [
+    ...adminNav.filter((item) => isAdmin || !item.adminOnly),
+    ...(hasEmployee ? ownAttendanceNav : []),
+  ];
   return (
     <ul className="flex flex-col gap-1">
-      {adminNav.filter((item) => isAdmin || !item.adminOnly).map(({ href, label, icon: Icon }) => {
+      {items.map(({ href, label, icon: Icon }) => {
         const active = isActive(pathname, href);
         return (
           <li key={href}>
@@ -103,7 +109,7 @@ export function AdminShell({
       >
         <Brand inverted />
         <nav aria-label="Secciones">
-          <SidebarLinks pathname={pathname} isAdmin={isAdmin} />
+          <SidebarLinks pathname={pathname} isAdmin={isAdmin} hasEmployee={hasEmployee} />
         </nav>
       </aside>
 
@@ -133,7 +139,12 @@ export function AdminShell({
               </button>
             </div>
             <nav aria-label="Secciones">
-              <SidebarLinks pathname={pathname} isAdmin={isAdmin} onNavigate={() => setMenuOpen(false)} />
+              <SidebarLinks
+                pathname={pathname}
+                isAdmin={isAdmin}
+                hasEmployee={hasEmployee}
+                onNavigate={() => setMenuOpen(false)}
+              />
             </nav>
           </aside>
         </div>

@@ -25,6 +25,15 @@ export const collaboratorNav: NavItem[] = [
   { href: "/perfil", label: "Perfil", icon: User },
 ];
 
+/** Atajo para que admin/supervisor con registro de colaborador regresen al panel. */
+export const managerReturnItem: NavItem = { href: "/panel", label: "Panel", icon: LayoutDashboard };
+
+/** Atajos al área de colaborador para admin/supervisor que también registran asistencia. */
+export const ownAttendanceNav: NavItem[] = [
+  { href: "/inicio", label: "Mi checador", icon: Home },
+  { href: "/permisos", label: "Mis ausencias", icon: CalendarOff },
+];
+
 export const adminNav: NavItem[] = [
   { href: "/panel", label: "Panel", icon: LayoutDashboard },
   { href: "/personal", label: "Personal", icon: Users },
