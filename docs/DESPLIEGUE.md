@@ -33,7 +33,8 @@ Migraciones: siempre nuevas, nunca editar las aplicadas; aplicar primero en stag
 
 ## 4. Respaldo y recuperación
 
-- Activar backups diarios del plan de Supabase; considerar PITR cuando haya clientes de pago.
+- Activar backups diarios del plan de Supabase (Pro: 7 días; el plan gratuito no los tiene). PITR es un complemento de pago aparte y reemplaza a los diarios; considerarlo con clientes de pago. Los archivos de Storage (PDFs) no van en el respaldo de la base.
+- Monitoreo: `GET /api/health` (200 = app y base responden; 503 = falla de base o de llave de servicio). Se conecta a un monitor externo con revisión cada 5 minutos.
 - Ensayo trimestral: restaurar el respaldo más reciente en un proyecto temporal, ejecutar las pruebas SQL y verificar conteos. Anotar fecha, duración y resultado.
 - Exportación mensual adicional (`pg_dump`) cifrada y guardada fuera de Supabase.
 
@@ -57,7 +58,8 @@ Migraciones: siempre nuevas, nunca editar las aplicadas; aplicar primero en stag
 - [ ] Producción en HTTPS y PWA instalable
 - [ ] RLS verificado en todas las tablas
 - [ ] Backups activos y restauración probada
-- [ ] Monitoreo de errores y `/api/health`
+- [x] `/api/health` y monitor externo (9-dic-2026)
+- [ ] Monitoreo de errores (Sentry, requiere aprobación)
 - [ ] Correos llegan desde el dominio propio (no a spam)
 - [ ] Aviso de privacidad y términos publicados
 - [ ] Empresa piloto creada y administradores capacitados

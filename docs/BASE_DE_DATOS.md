@@ -61,6 +61,7 @@ Máquina de estados:
 - `fn_create_company(p_name, p_branch_name?, p_timezone?, p_legal_name?)` → `uuid` de la empresa. Error `user_already_has_company` si ya tiene una.
 - `fn_issue_qr(p_branch_id)` → `{ qr_id, token, expires_at }`. El token solo se devuelve una vez; se guarda su hash.
 - `fn_revoke_qr(p_qr_id)`.
+- `fn_register_self_as_employee(p_employee_code, p_branch_id?)` → `uuid` del colaborador (migración `20261209040401`, prueba 47). Para que un admin o supervisor se registre como colaborador sin perder su rol; el supervisor solo en su sucursal. Errores: `not_authenticated`, `forbidden`, `already_employee`, `invalid_code`, `branch_required`, `invalid_branch`, `name_required`, `employee_limit_reached`, `code_taken`.
 - `fn_correct_attendance('void', p_reason, p_event_id)` / `fn_correct_attendance('add', p_reason, p_employee_id => …, p_event_type => …, p_timestamp => …)`. Motivo ≥ 10 caracteres; genera incidencia `manual_correction` y auditoría.
 
 ### Gestión de equipo (migración `20261128000003_team_management.sql`, pruebas 19–24)

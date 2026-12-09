@@ -1,6 +1,6 @@
 # Checklist antes de publicar con clientes
 
-Corte: 7 de diciembre de 2026. Marca `[x]` al cerrar cada punto. Origen de cada pendiente: `docs/PENDIENTES.md`, `docs/REPORTE_SEGURIDAD.md` y `prompts/10_despliegue_lanzamiento.md`.
+Corte: 9 de diciembre de 2026. Marca `[x]` al cerrar cada punto. Origen de cada pendiente: `docs/PENDIENTES.md`, `docs/REPORTE_SEGURIDAD.md` y `prompts/10_despliegue_lanzamiento.md`.
 Estado: ✅ hecho · ⏳ pendiente · 🔒 bloquea el lanzamiento · 🟡 conviene antes, no bloquea.
 
 ## 1. Legal y cumplimiento (LFPDPPP)
@@ -28,9 +28,9 @@ Estado: ✅ hecho · ⏳ pendiente · 🔒 bloquea el lanzamiento · 🟡 convie
 - [x] 🔒 Proyecto Supabase de producción separado (`checador-prod`, 9-dic-2026 UTC): 11 migraciones aplicadas, cron y bucket `absence-documents` creados, variables de producción en Vercel apuntando a prod (despliegue READY). `checador-dev` queda para desarrollo.
 - [x] 🔒 SMTP con dominio propio: Resend con `no-reply@nesauratech.com` (dominio verificado, DKIM/SPF; DMARC en `p=none`). Probado el 8-dic-2026: el correo llega desde `no-reply@nesauratech.com`. Pendiente menor: endurecer DMARC y rotar la API key antes del lanzamiento.
 - [x] 🔒 Dominio propio con HTTPS: `https://checador.nesauratech.com` (Vercel; DNS en Cloudflare, CNAME sin proxy). Site URL y Redirect URLs de Supabase y `NEXT_PUBLIC_APP_URL` actualizados el 8-dic-2026.
-- [ ] 🔒 Planes de pago de Vercel y Supabase (el plan gratuito pausa proyectos inactivos y no incluye respaldos diarios).
+- [ ] 🔒 Planes de pago de Vercel y Supabase (el plan gratuito pausa proyectos inactivos y no incluye respaldos diarios). **Decisión del dueño (9-dic-2026): pasar `checador-prod` a Supabase Pro.** Pendiente de ejecutar.
 - [ ] 🔒 Respaldos activos y **una restauración probada** en un proyecto de pruebas, con el tiempo que tardó.
-- [ ] 🟡 Monitoreo: registro de errores (p. ej. Sentry; pide aprobación), alerta de disponibilidad y página `/api/health`.
+- [~] 🟡 Monitoreo: `/api/health` **hecho y desplegado el 9-dic-2026** (200 con `{"status":"ok"}` si la app y la base responden; 503 si no; sin datos sensibles; prueba `tests/unit/health.test.ts`). Monitor externo gratuito creado por el dueño apuntando a `https://checador.nesauratech.com/api/health` (revisa cada 5 min; avisa por correo solo cuando cambia el estado). Falta: registro de errores (p. ej. Sentry; pide aprobación).
 - [ ] 🟡 CI con GitHub Actions (lint, typecheck, test, build y `test:db` en cada PR).
 - [ ] 🟡 Región de Vercel cercana a México (hoy Supabase está en us-east-2).
 - [~] 🟡 SMTP (Resend) configurado en `checador-prod` por el usuario. Plantillas de correo en español: por confirmar.
@@ -52,6 +52,7 @@ Estado: ✅ hecho · ⏳ pendiente · 🔒 bloquea el lanzamiento · 🟡 convie
 
 - [x] ✅ `/perfil` del colaborador con datos reales (8-dic-2026). Falta verla con sesión real en el celular.
 - [x] 🟡 Entradas fuera de horario en `fn_attendance_report` y en el Excel: ya no cuentan como retardo y llevan la columna «Fuera de horario» (migración `20261209010810`, prueba 46).
+- [x] ✅ Admin y supervisor pueden **registrar su propia asistencia** (9-dic-2026): botón «Registrarme como colaborador» en Personal (`fn_register_self_as_employee`, prueba 47); la navegación muestra «Mi checador» y «Mis ausencias». Validado por el dueño.
 - [ ] 🟡 Pantalla para que la gestión adjunte un PDF a una ausencia ya creada.
 - [ ] 🟡 Un festivo propio agregado después no descarta las faltas ya generadas de ese día.
 - [ ] 🟡 Mensaje de rechazo con distancia («estás a X m»), si se decide mostrarla.
@@ -72,7 +73,7 @@ Ya validado por el dueño el 5-dic-2026 en Android/Chrome: entrada, descanso y s
 - [ ] 🟡 Linterna y pantalla encendida del lector QR en la tablet de recepción.
 - [ ] 🟡 GPS con poca precisión, en interiores y fuera de la geocerca.
 - [ ] 🟡 Sin conexión: el mensaje de error aparece y no se guarda nada en silencio.
-- [ ] 🟡 Datos de prueba borrados en producción (empresa «Tienda 01», Pablo, etc.).
+- [ ] 🟡 Datos de prueba borrados en producción. **Nota 9-dic-2026:** la empresa «NesAuraTech» de `checador-prod` se usa como **empresa demo** para el recorrido con el cliente; no se borra hasta después de la demo (admin, supervisor y 1 colaborador, 1 horario, 1 geocerca de 40 m, método GPS + QR).
 
 ## 7. Salida a piloto
 

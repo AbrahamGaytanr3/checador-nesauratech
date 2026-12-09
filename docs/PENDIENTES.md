@@ -1,6 +1,6 @@
 # Pendientes del proyecto — Checador de Entrada Digital
 
-Corte: 2 de diciembre de 2026, al cerrar las etapas 6B (reportes y exportación) y 7 (seguridad). Etapas cerradas: 1, 2, 3, 4A, 4B, 5A, 5B, 6A, 6B y 7.
+Corte: 9 de diciembre de 2026. Etapas cerradas: 1, 2, 3, 4A, 4B, 5A, 5B, 6A, 6B, 7 y 8 (ausencias y festivos). La etapa 10 (lanzamiento) sigue en pausa; el avance de producción está en las secciones 12 y 13. La lista completa para salir a clientes está en `docs/CHECKLIST_LANZAMIENTO.md`.
 Se actualiza al cerrar cada etapa. Los detalles de cada punto están en `docs/reportes/etapa-NN.md`.
 
 ## 1. Acciones tuyas (configuración fuera del código)
@@ -120,3 +120,20 @@ Con esto quedan **cubiertos** los pendientes «pantallas de etapa 8 sin recorrer
 ## 11. Perfil del colaborador (8 dic 2026)
 
 `/perfil` ya lee datos reales (colaborador, empresa, sucursal, método de registro con la regla sucursal → empresa, horario vigente y rol) y el botón «Cerrar sesión» funciona. Se eliminó `demo-data.ts` y el aviso de datos de ejemplo. Verificado: typecheck, lint, 248 unitarias, 233 E2E y las mismas consultas con los permisos de un colaborador en la base (RLS). **PENDIENTE**: ver la pantalla con sesión real en el celular; no hay edición de datos propios ni cambio de contraseña desde el perfil (la contraseña se cambia con «Recuperar»).
+
+## 12. Producción y demo (9 dic 2026)
+
+- **`checador-prod` creado** (`zcaqaoebbxlnmffhvtcp`, us-east-1): las 12 migraciones están aplicadas, con pg_cron y el bucket `absence-documents`. Vercel (Production) apunta a prod y `https://checador.nesauratech.com` corre contra `checador-prod`. `checador-dev` queda para desarrollo.
+- **Empresa demo**: «NesAuraTech» en prod (admin, supervisor de una sucursal y un colaborador; horario «nocturno» 09:20–12:00 L–V con 10 min de tolerancia, asignado a los tres; geocerca de 40 m; método GPS + QR). Se usará en el recorrido con el cliente; sus datos son de prueba y se borran antes de clientes reales.
+- **Admin y supervisor como colaboradores**: nueva función `fn_register_self_as_employee` (migración `20261209040401`, prueba 47) y tarjeta en Personal. Navegación corregida: «Mi checador», «Mis ausencias» y regreso al Panel. Validado por el dueño.
+- **Monitoreo**: `/api/health` desplegado (commit `2fd0d17`); el primer intento (`814daeb`) falló en el build de Vercel por `export const dynamic`, incompatible con Cache Components; corregido sin afectar producción. Monitor externo gratuito activo (avisa solo al cambiar de estado).
+- **Respaldos**: el plan de `checador-prod` es el gratuito (sin respaldos automáticos, pausa por inactividad). **Decisión del dueño: pasar a Supabase Pro el 9-dic-2026** (respaldos diarios 7 días; PITR es un complemento de pago aparte). Los PDFs de `absence-documents` **no** entran en los respaldos de la base. **PENDIENTE**: confirmar el plan, restaurar un respaldo en un proyecto temporal y anotar cuánto tarda.
+
+## 13. Pendientes antes de clientes reales (resumen; detalle en `docs/CHECKLIST_LANZAMIENTO.md`)
+
+- Legal: aviso de privacidad y términos (LFPDPPP, ubicación y comprobante médico), planes y precios, canal de soporte.
+- Infraestructura: Supabase Pro + restauración probada, CI con GitHub Actions, región de Vercel, Sentry (pide aprobación).
+- Seguridad: protección de contraseñas filtradas en prod, límite de intentos global, decidir si `/registro` queda abierto, rotar llaves de Resend y Gmail, endurecer DMARC.
+- Validación: Safari/iPhone, varios dispositivos y empresas a la vez, prueba de carga HTTP, E2E con sesión real, plantillas de correo en español en prod, borrar datos de prueba.
+- Funcionalidad: pantalla para adjuntar PDF a una ausencia existente, limpieza de PDFs huérfanos, mensaje de rechazo con distancia.
+- Netlify: forzar HTTPS y definir dominio principal (acción del dueño).

@@ -11,7 +11,7 @@ Sitio: https://checador.nesauratech.com
 ## 2. Configuración inicial (en este orden)
 1. **Sucursales:** crea cada sucursal, su zona horaria y su **geocerca** (punto y radio en el mapa). Elige el método de registro: **GPS**, **QR** o **GPS + QR**. Si una sucursal no define método, usa el de la empresa.
 2. **Horarios:** crea los horarios (hora de entrada y salida, días y tolerancia en minutos). Los turnos nocturnos que cruzan medianoche están soportados.
-3. **Personal:** invita a cada colaborador por correo, asígnale sucursal y horario. Hay un límite de colaboradores según el plan.
+3. **Personal:** invita a cada colaborador por correo, asígnale sucursal y horario. Hay un límite de colaboradores según el plan. Si tú también vas a checar, usa «Registrarme como colaborador» en Personal.
 4. **Roles:** en la ficha de la persona puedes darle rol **Supervisor** (de toda la empresa o solo de una sucursal) o **Administrador**. Siempre debe quedar al menos un administrador.
 5. **Festivos:** los oficiales de México ya vienen cargados; puedes agregar festivos propios por empresa o sucursal.
 
