@@ -988,6 +988,10 @@ export type Database = {
         Returns: undefined
       }
       fn_my_attendance_state: { Args: never; Returns: Json }
+      fn_register_self_as_employee: {
+        Args: { p_branch_id?: string; p_employee_code: string }
+        Returns: string
+      }
       fn_register_attendance: {
         Args: {
           p_accuracy_m?: number

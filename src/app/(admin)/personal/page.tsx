@@ -17,6 +17,7 @@ import {
   Th,
   type Tone,
 } from "@/components/ui";
+import { SelfRegisterCard } from "@/components/team/SelfRegisterCard";
 import { requireManager } from "@/lib/auth/guards";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -104,6 +105,7 @@ async function Staff({ searchParams }: { searchParams: SearchParams }) {
           )
         }
       />
+      {ctx.employee === null && <SelfRegisterCard branches={branches} />}
       <form
         method="get"
         action="/personal"
