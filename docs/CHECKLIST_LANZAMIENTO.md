@@ -34,6 +34,7 @@ Estado: ✅ hecho · ⏳ pendiente · 🔒 bloquea el lanzamiento · 🟡 convie
 - [ ] 🟡 CI con GitHub Actions (lint, typecheck, test, build y `test:db` en cada PR).
 - [ ] 🟡 Región de Vercel cercana a México (hoy Supabase está en us-east-2).
 - [~] 🟡 SMTP (Resend) configurado en `checador-prod` por el usuario. Plantillas de correo en español: por confirmar.
+- [ ] 🔒 Enlaces de confirmar correo y recuperar contraseña que no dependan del navegador (`token_hash` + `verifyOtp`). Hoy fallan con «expiró o ya se usó» si se abren en otro navegador distinto al que los pidió. Invitaciones: sin problema. Probado el 9-dic-2026: en el mismo navegador sí funcionan.
 
 ## 4. Seguridad
 
