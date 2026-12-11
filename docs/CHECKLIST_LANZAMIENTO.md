@@ -54,6 +54,7 @@ Estado: ✅ hecho · ⏳ pendiente · 🔒 bloquea el lanzamiento · 🟡 convie
 - [x] ✅ `/perfil` del colaborador con datos reales (8-dic-2026). Falta verla con sesión real en el celular.
 - [x] 🟡 Entradas fuera de horario en `fn_attendance_report` y en el Excel: ya no cuentan como retardo y llevan la columna «Fuera de horario» (migración `20261209010810`, prueba 46).
 - [x] ✅ Admin y supervisor pueden **registrar su propia asistencia** (9-dic-2026): botón «Registrarme como colaborador» en Personal (`fn_register_self_as_employee`, prueba 47); la navegación muestra «Mi checador» y «Mis ausencias». Validado por el dueño.
+- [ ] 🟡 Propuesta Etapa 11 (comisiones, viaje y personal en campo): documentada en `docs/PENDIENTES.md` sección 14, sin código. Pedida por el cliente piloto; decidir antes de vender a empresas con personal foráneo.
 - [ ] 🟡 Pantalla para que la gestión adjunte un PDF a una ausencia ya creada.
 - [ ] 🟡 Un festivo propio agregado después no descarta las faltas ya generadas de ese día.
 - [ ] 🟡 Mensaje de rechazo con distancia («estás a X m»), si se decide mostrarla.

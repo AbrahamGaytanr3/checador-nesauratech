@@ -138,3 +138,25 @@ Con esto quedan **cubiertos** los pendientes «pantallas de etapa 8 sin recorrer
 - Funcionalidad: pantalla para adjuntar PDF a una ausencia existente, limpieza de PDFs huérfanos, mensaje de rechazo con distancia.
 - Netlify: forzar HTTPS y definir dominio principal (acción del dueño).
 - **Enlaces de correo (9-dic-2026)**: las invitaciones funcionan (llevan la sesión en el enlace). Confirmar correo y recuperar contraseña usan un código PKCE que solo sirve en el **mismo navegador** donde se pidió; si se abre desde otro (p. ej. la app de Gmail), sale «El enlace expiró o ya se usó». Probado por el dueño: con el mismo navegador funciona y la configuración de Auth de `checador-prod` (Site URL y Redirect URLs) está bien. **PENDIENTE antes de clientes reales**: cambiar esas dos plantillas a enlaces con `token_hash` + `verifyOtp` en el servidor (cambio de código y de plantillas en Supabase de prod, requiere aprobación). Mientras tanto, abrir el enlace en el mismo navegador.
+
+## 14. Propuesta Etapa 11: comisiones y personal en campo (11 dic 2026) — **solo propuesta, sin código**
+
+Origen: videollamada del dueño con un cliente piloto (9-dic-2026). El cliente quedó contento con la demo y pidió resolver dos casos: (1) colaboradores que salen a otro estado y deben registrar al **llegar al destino**, y (2) saber **dónde estuvieron mientras viajan**. Poca frecuencia de falta de señal, pero debe contemplarse. **Aprobado por el dueño el 11-dic-2026 como propuesta documentada; no se ha empezado a programar y la Etapa 10 sigue en pausa.**
+
+**Diseño propuesto (opción B + C):**
+- **Comisión asignada**: admin o supervisor (con alcance) crea una comisión: colaborador, fechas, destino (punto en el mapa + radio) y zona horaria. Nueva tabla de comisiones y de puntos de viaje; cambio en `fn_register_attendance` (la función más delicada; migración nueva + pruebas SQL).
+- **Enlace por WhatsApp**: botón «Compartir por WhatsApp» (enlace `wa.me`, sin costo). El enlace solo abre la comisión; hay que iniciar sesión, así que reenviarlo no da acceso. Envío automático con WhatsApp Business API queda para después (costo y aprobación de Meta).
+- **Colaborador**: «Iniciar viaje» y «Registrar llegada». La llegada se valida en el servidor contra el GPS del destino; entrada, descanso y salida también en destino (por confirmar).
+- **Recorrido durante el viaje (PWA)**: puntos de control y «modo viaje» (posición cada 1–5 min **solo con la app abierta y la pantalla encendida**; en iPhone se corta al bloquear). El reporte marca los huecos. **Limitación a comunicar al cliente**: una PWA no garantiza un recorrido continuo; eso requiere app nativa (cambio de stack, tiendas; solo si el cliente lo exige).
+- **Sin internet**: fase 1 = solicitud de registro posterior con motivo, aprobada por supervisor (`fn_correct_attendance`, con auditoría). Fase 2 (solo si lo piden) = registro diferido guardado en el celular y marcado «sin validar» hasta aprobación; cambia la regla «sin cola silenciosa» y necesita aprobación explícita.
+- **Reglas de privacidad propuestas**: rastreo solo entre «Iniciar viaje» y «Llegué», nunca fuera de la comisión ni del horario; indicador visible; el colaborador ve su propio recorrido; solo admin/supervisor con alcance lo consultan y cada consulta se audita; política de retención (propuesta 90 días); aviso de privacidad y consentimiento actualizados; **revisión legal (LFPDPPP) antes de venderlo**.
+
+**Decisiones abiertas** (pendientes de responder):
+1. ¿Basta «recorrido con posibles huecos» o el cliente exige garantía total (app nativa)?
+2. ¿Entrada, descanso y salida se validan siempre en el destino?
+3. ¿Los supervisores crean comisiones solo para su equipo?
+4. ¿La zona horaria se elige al crear la comisión?
+5. Frecuencia de los puntos (1–5 min) y tiempo de retención.
+6. ¿Registran también al salir de casa o solo al llegar? (respuesta del cliente: al llegar)
+7. Quién aprueba los registros sin validar.
+
