@@ -31,7 +31,7 @@ Estado: ✅ hecho · ⏳ pendiente · 🔒 bloquea el lanzamiento · 🟡 convie
 - [ ] 🔒 Planes de pago de Vercel y Supabase (el plan gratuito pausa proyectos inactivos y no incluye respaldos diarios). **Decisión del dueño (9-dic-2026): pasar `checador-prod` a Supabase Pro.** Pendiente de ejecutar.
 - [ ] 🔒 Respaldos activos y **una restauración probada** en un proyecto de pruebas, con el tiempo que tardó.
 - [~] 🟡 Monitoreo: `/api/health` **hecho y desplegado el 9-dic-2026** (200 con `{"status":"ok"}` si la app y la base responden; 503 si no; sin datos sensibles; prueba `tests/unit/health.test.ts`). Monitor externo gratuito creado por el dueño apuntando a `https://checador.nesauratech.com/api/health` (revisa cada 5 min; avisa por correo solo cuando cambia el estado). Falta: registro de errores (p. ej. Sentry; pide aprobación).
-- [ ] 🟡 CI con GitHub Actions (lint, typecheck, test, build y `test:db` en cada PR).
+- [x] 🟡 CI con GitHub Actions (11-dic-2026, `.github/workflows/ci.yml`): en cada PR y push a `main` corre lint, typecheck, test, build, escaneo de secretos y `test:db` en PostgreSQL 15. Primera corrida en verde (commit `a6fcd84`). Sin E2E en CI: no hay staging.
 - [ ] 🟡 Región de Vercel cercana a México (hoy Supabase está en us-east-2).
 - [~] 🟡 SMTP (Resend) configurado en `checador-prod` por el usuario. Plantillas de correo en español: por confirmar.
 - [ ] 🔒 Enlaces de confirmar correo y recuperar contraseña que no dependan del navegador (`token_hash` + `verifyOtp`). Hoy fallan con «expiró o ya se usó» si se abren en otro navegador distinto al que los pidió. Invitaciones: sin problema. Probado el 9-dic-2026: en el mismo navegador sí funcionan.

@@ -59,6 +59,7 @@ Migraciones: siempre nuevas, nunca editar las aplicadas; aplicar primero en stag
 - [ ] RLS verificado en todas las tablas
 - [ ] Backups activos y restauración probada
 - [x] `/api/health` y monitor externo (9-dic-2026)
+- [x] CI en GitHub Actions (lint, tipos, pruebas, build, secretos y pruebas SQL)
 - [ ] Monitoreo de errores (Sentry, requiere aprobación)
 - [ ] Correos llegan desde el dominio propio (no a spam)
 - [ ] Aviso de privacidad y términos publicados
