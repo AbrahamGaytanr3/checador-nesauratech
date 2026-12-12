@@ -162,4 +162,7 @@ Origen: videollamada del dueño con un cliente piloto (9-dic-2026). El cliente q
 
 ## 15. Cierre documental de la Etapa 10 (12 dic 2026)
 
-Reporte: `docs/reportes/despliegue-lanzamiento.md`. Alta del piloto y soporte: `docs/ALTA_EMPRESA_PILOTO.md`. **La etapa queda cerrada en documentación y verificación; no se puede declarar lanzada.** Siguen abiertos (los decide o ejecuta el dueño): texto legal definitivo, planes y precios, canal de soporte, empresa piloto, Pro y restauración probada (cuando el cliente pague), Safari/iPhone, prueba multidispositivo, decisión sobre `/registro`, revocar `EXECUTE` a funciones internas, Sentry (pide aprobación) y staging.
+Reporte: `docs/reportes/despliegue-lanzamiento.md`. Alta del piloto y soporte: `docs/ALTA_EMPRESA_PILOTO.md`. **La etapa queda cerrada en documentación y verificación; no se puede declarar lanzada.** Siguen abiertos (los decide o ejecuta el dueño): texto legal definitivo, planes y precios, canal de soporte, empresa piloto, Pro y restauración probada (cuando el cliente pague), Safari/iPhone, prueba multidispositivo, revocar `EXECUTE` a funciones internas, Sentry (pide aprobación) y staging.
+
+**Registro cerrado (12-dic-2026):** decidido que solo NesAura crea empresas. Código desplegado (`d3b368d`): `/registro` informativo y la portada reenvía a `/bienvenida` las invitaciones enviadas desde el panel de Supabase. **Falta (dueño):** desactivar «Allow new users to sign up» en `checador-prod` y probar una invitación; hasta entonces el registro sigue abierto por la API de Auth. **Limpieza tras la prueba:** restaurar Site URL y Redirect URLs de `checador-dev` (se cambiaron a la vista previa), borrar el usuario de prueba de dev, borrar las 3 variables de Vercel de la rama `cierre-registro` y la rama.
+

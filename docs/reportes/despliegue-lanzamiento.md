@@ -25,7 +25,7 @@ lint: ✅  typecheck: ✅  test: 273/273  test:db: no se corrió en local (no ha
 - **Staging y E2E contra staging** (tareas 1–2): no existen.
 - **Registro de errores** (tarea 7): Sentry no se agregó (pide tu aprobación).
 - **Límites de tasa de Auth y límite de intentos global**: el de la app vive en memoria por instancia; no hay almacén compartido ni firewall.
-- **Decisión de `/registro`** (abierto o solo NesAura): sin decidir.
+- **`/registro` cerrado en la app, no en Supabase**: la API de Auth sigue aceptando registros hasta desactivar «Allow new users to sign up» en `checador-prod` (acción del dueño).
 - **Empresa piloto**: sin definir; la «NesAuraTech» de producción es la empresa demo con datos de prueba.
 - **Soporte**: canal, horario y tiempos por definir; no se inventó ningún contacto.
 - **Pruebas en dispositivo real**: Safari/iPhone, varios dispositivos y empresas a la vez, carga HTTP, E2E con sesión real, GPS en interiores. Solo está validado Android/Chrome (5-dic-2026).
@@ -35,7 +35,7 @@ lint: ✅  typecheck: ✅  test: 273/273  test:db: no se corrió en local (no ha
 ### Riesgos o decisiones que requieren aprobación
 1. ~~¿Se acepta el alta del piloto por el flujo de la app en lugar de una semilla SQL?~~ **Aprobado por el dueño el 12-dic-2026.**
 2. ¿Se acepta salir a piloto **sin restauración probada**? Si sí, no cargues datos reales de un cliente antes de pasar a Pro: un fallo del proyecto gratuito no se puede recuperar.
-3. Definir `/registro`: abierto o solo NesAura crea empresas.
+3. ~~Definir `/registro`~~ **Decidido el 12-dic-2026: solo NesAura crea empresas.** Código desplegado (`d3b368d`). Falta desactivar el registro en Supabase de `checador-prod` y probar una invitación.
 4. Revocar `EXECUTE` a las funciones internas (`app_*`, `tg_*`, `fn_link_invited_user`) o dejarlas como están. Requiere migración nueva y prueba.
 5. Sentry y un staging (ambos con costo o dependencia nueva).
 6. Entregar el texto legal definitivo y planes y precios.
