@@ -1,6 +1,6 @@
 # Checklist antes de publicar con clientes
 
-Corte: 9 de diciembre de 2026. Marca `[x]` al cerrar cada punto. Origen de cada pendiente: `docs/PENDIENTES.md`, `docs/REPORTE_SEGURIDAD.md` y `prompts/10_despliegue_lanzamiento.md`.
+Corte: 12 de diciembre de 2026. Marca `[x]` al cerrar cada punto. Origen de cada pendiente: `docs/PENDIENTES.md`, `docs/REPORTE_SEGURIDAD.md` y `prompts/10_despliegue_lanzamiento.md`.
 Estado: ✅ hecho · ⏳ pendiente · 🔒 bloquea el lanzamiento · 🟡 conviene antes, no bloquea.
 
 ## 1. Legal y cumplimiento (LFPDPPP)
@@ -21,30 +21,31 @@ Estado: ✅ hecho · ⏳ pendiente · 🔒 bloquea el lanzamiento · 🟡 convie
 - [ ] 🟡 Empresa piloto, sucursal y número de usuarios.
 - [ ] 🟡 Canal de soporte (WhatsApp o correo) y tiempos de respuesta.
 - [~] 🟡 Guía rápida para administradores y otra para colaboradores: **borrador** en `docs/GUIA_ADMINISTRADOR.md` y `docs/GUIA_COLABORADOR.md`. Falta agregar capturas, validar el paso de iPhone y definir el contacto de soporte.
+- [x] 🟡 Procedimiento de alta de la empresa piloto, ficha de datos, consultas de verificación (probadas en solo lectura contra la empresa demo el 12-dic-2026) y plan de soporte de 2 semanas como propuesta: `docs/ALTA_EMPRESA_PILOTO.md`. El canal y los tiempos de soporte siguen **por definir** por el dueño.
 - [ ] 🟡 Marca final (logotipo) si se contrata diseño.
 
 ## 3. Infraestructura
 
-- [x] 🔒 Proyecto Supabase de producción separado (`checador-prod`, 9-dic-2026 UTC): 11 migraciones aplicadas, cron y bucket `absence-documents` creados, variables de producción en Vercel apuntando a prod (despliegue READY). `checador-dev` queda para desarrollo.
+- [x] 🔒 Proyecto Supabase de producción separado (`checador-prod`, 9-dic-2026 UTC): 12 migraciones aplicadas (verificado con `list_migrations` el 12-dic-2026), cron y bucket `absence-documents` creados, variables de producción en Vercel apuntando a prod (despliegue READY). `checador-dev` queda para desarrollo.
 - [x] 🔒 SMTP con dominio propio: Resend con `no-reply@nesauratech.com` (dominio verificado, DKIM/SPF; DMARC en `p=none`). Probado el 8-dic-2026: el correo llega desde `no-reply@nesauratech.com`. Pendiente menor: endurecer DMARC y rotar la API key antes del lanzamiento.
 - [x] 🔒 Dominio propio con HTTPS: `https://checador.nesauratech.com` (Vercel; DNS en Cloudflare, CNAME sin proxy). Site URL y Redirect URLs de Supabase y `NEXT_PUBLIC_APP_URL` actualizados el 8-dic-2026.
-- [ ] 🔒 Planes de pago de Vercel y Supabase (el plan gratuito pausa proyectos inactivos y no incluye respaldos diarios). **Decisión del dueño (9-dic-2026): pasar `checador-prod` a Supabase Pro.** Pendiente de ejecutar.
+- [ ] 🔒 Planes de pago de Vercel y Supabase (el plan gratuito pausa proyectos inactivos y no incluye respaldos diarios). **Decisión del dueño (12-dic-2026): pasar `checador-prod` a Supabase Pro cuando el cliente pague.** Hasta entonces no hay respaldos: no cargar datos reales de un cliente antes de ese cambio.
 - [ ] 🔒 Respaldos activos y **una restauración probada** en un proyecto de pruebas, con el tiempo que tardó.
 - [~] 🟡 Monitoreo: `/api/health` **hecho y desplegado el 9-dic-2026** (200 con `{"status":"ok"}` si la app y la base responden; 503 si no; sin datos sensibles; prueba `tests/unit/health.test.ts`). Monitor externo gratuito creado por el dueño apuntando a `https://checador.nesauratech.com/api/health` (revisa cada 5 min; avisa por correo solo cuando cambia el estado). Falta: registro de errores (p. ej. Sentry; pide aprobación).
 - [x] 🟡 CI con GitHub Actions (11-dic-2026, `.github/workflows/ci.yml`): en cada PR y push a `main` corre lint, typecheck, test, build, escaneo de secretos y `test:db` en PostgreSQL 15. Primera corrida en verde (commit `a6fcd84`). Sin E2E en CI: no hay staging.
 - [ ] 🟡 Región de Vercel cercana a México (hoy Supabase está en us-east-2).
-- [~] 🟡 SMTP (Resend) configurado en `checador-prod` por el usuario. Plantillas de correo en español: por confirmar.
+- [~] 🟡 SMTP (Resend) configurado en `checador-prod` por el usuario. Plantilla «Reset your password» en español pegada y probada por el dueño (12-dic-2026). «Confirm sign up»: confirmar que se pegó y probarla con un registro nuevo. Plantilla de invitación: confirmar que está en español.
 - [x] 🔒 Enlaces de confirmar correo y recuperar contraseña que no dependan del navegador (`token_hash` + `verifyOtp`): código desplegado el 12-dic-2026, plantillas «Reset your password» y «Confirm sign up» pegadas en Supabase de `checador-prod` y **probado por el dueño el 12-dic-2026** (recuperar contraseña abriendo el correo y cambiándola con éxito). Invitaciones: sin problema. Pendiente menor: repetir la prueba de «Confirm sign up» con un registro nuevo.
 
 ## 4. Seguridad
 
-- [ ] 🔒 Activar protección de contraseñas filtradas en Supabase Auth (el asesor la marca como desactivada; se activa en el panel de Supabase y suele requerir plan Pro).
+- [ ] 🔒 Activar protección de contraseñas filtradas en Supabase Auth (el asesor de `checador-prod` la sigue marcando como desactivada el 12-dic-2026; se activa en el panel y suele requerir plan Pro, lo que no hemos confirmado).
 - [ ] 🔒 Límite de intentos global (hoy en memoria por instancia): firewall de Vercel o almacén compartido.
 - [ ] 🔒 Decidir si `/registro` queda abierto o solo NesAura crea empresas.
-- [~] 🔒 RLS activo en todas las tablas: **confirmado en `checador-dev` el 8-dic-2026** (16 de 16 tablas con RLS y al menos 1 política; `anon` sin SELECT en ninguna). Repetido en `checador-prod`: 16 de 16 tablas con RLS y `anon` sin permisos.
+- [~] 🔒 RLS activo en todas las tablas: **confirmado en `checador-dev` el 8-dic-2026** (16 de 16 tablas con RLS y al menos 1 política; `anon` sin SELECT en ninguna). Repetido en `checador-prod` y **reverificado el 12-dic-2026**: 16 de 16 tablas con RLS, 24 políticas y `anon` sin SELECT en ninguna tabla.
 - [ ] 🟡 Prueba de seguridad externa o revisión por una segunda persona antes del primer cliente real.
 - [ ] 🟡 CSP con nonces (hoy `'unsafe-inline'`).
-- [ ] 🟡 Revisar avisos del asesor de Supabase: RLS initplan, políticas múltiples, FKs sin índice.
+- [ ] 🟡 Revisar avisos del asesor de Supabase: RLS initplan, políticas múltiples, FKs sin índice. Asesor de seguridad de `checador-prod` (12-dic-2026): 28 funciones `SECURITY DEFINER` ejecutables por `authenticated` (las `fn_*` son la API; se revisó `fn_link_invited_user`: exige sesión y ser admin de la empresa) y la protección de contraseñas filtradas desactivada. **Pendiente decidir** si se revoca `EXECUTE` a las funciones internas (`app_*`, `tg_*`); requiere migración y prueba.
 - [ ] 🟡 Rotar claves antes del lanzamiento y guardarlas en un gestor de contraseñas; la contraseña de aplicación de Gmail incluida.
 - [ ] ✅ Matriz de acceso sin accesos cruzados, secretos fuera del repo, encabezados de seguridad y `npm audit` sin altas (`docs/REPORTE_SEGURIDAD.md`).
 - [ ] 🟡 Revisión de nombres de sucursales visibles para toda la empresa (confirmar que es aceptable).
@@ -80,5 +81,5 @@ Ya validado por el dueño el 5-dic-2026 en Android/Chrome: entrada, descanso y s
 ## 7. Salida a piloto
 
 - [ ] 🔒 Todos los 🔒 de arriba cerrados o con pendiente aprobado por escrito.
-- [ ] 🟡 Plan de soporte de las primeras 2 semanas y forma de reportar fallas.
-- [ ] 🟡 Reporte final de la etapa 10: URL, commit desplegado, resultados de pruebas y pendientes.
+- [~] 🟡 Plan de soporte de las primeras 2 semanas: propuesta en `docs/ALTA_EMPRESA_PILOTO.md` §4. Falta que el dueño defina canal, horario y tiempos.
+- [x] 🟡 Reporte final de la etapa 10: `docs/reportes/despliegue-lanzamiento.md` (12-dic-2026).

@@ -104,10 +104,10 @@ Marca cada casilla solo cuando **tú** lo hayas visto funcionar o hayas visto la
 | Defectos críticos abiertos | 0 | |
 
 ## Salida a piloto (Doc 06 §7)
-- [ ] MVP desplegado en ambiente controlado (HTTPS)
-- [ ] Empresa piloto, sucursal y usuarios de prueba definidos
-- [ ] Aviso de privacidad, términos y políticas revisados (legal)
-- [ ] Pruebas críticas aprobadas, 0 defectos críticos
-- [ ] Respaldo y restauración probados y documentados
-- [ ] Procedimiento de soporte definido
+- [ ] MVP desplegado en ambiente controlado (HTTPS) — estado 12-dic-2026: `https://checador.nesauratech.com` en producción, sin staging; márcalo tú
+- [ ] Empresa piloto, sucursal y usuarios de prueba definidos — estado: **pendiente del dueño**; ficha en `docs/ALTA_EMPRESA_PILOTO.md`
+- [ ] Aviso de privacidad, términos y políticas revisados (legal) — estado: **pendiente**; las páginas existen con texto provisional
+- [ ] Pruebas críticas aprobadas, 0 defectos críticos — estado: 273/273 unitarias, SQL y CI en verde; falta Safari/iPhone y prueba multidispositivo
+- [ ] Respaldo y restauración probados y documentados — estado: **bloqueado hasta pasar a Supabase Pro** (decisión: cuando el cliente pague)
+- [ ] Procedimiento de soporte definido — estado: propuesta en `docs/ALTA_EMPRESA_PILOTO.md` §4; canal y tiempos por definir
 - [ ] Capacitación breve a administradores y colaboradores

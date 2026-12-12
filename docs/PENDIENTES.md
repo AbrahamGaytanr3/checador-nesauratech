@@ -1,6 +1,6 @@
 # Pendientes del proyecto — Checador de Entrada Digital
 
-Corte: 9 de diciembre de 2026. Etapas cerradas: 1, 2, 3, 4A, 4B, 5A, 5B, 6A, 6B, 7 y 8 (ausencias y festivos). La etapa 10 (lanzamiento) sigue en pausa; el avance de producción está en las secciones 12 y 13. La lista completa para salir a clientes está en `docs/CHECKLIST_LANZAMIENTO.md`.
+Corte: 12 de diciembre de 2026. Etapas cerradas: 1, 2, 3, 4A, 4B, 5A, 5B, 6A, 6B, 7 y 8 (ausencias y festivos). La etapa 10 (lanzamiento) sigue en pausa; el avance de producción está en las secciones 12 y 13. La lista completa para salir a clientes está en `docs/CHECKLIST_LANZAMIENTO.md`.
 Se actualiza al cerrar cada etapa. Los detalles de cada punto están en `docs/reportes/etapa-NN.md`.
 
 ## 1. Acciones tuyas (configuración fuera del código)
@@ -127,7 +127,7 @@ Con esto quedan **cubiertos** los pendientes «pantallas de etapa 8 sin recorrer
 - **Empresa demo**: «NesAuraTech» en prod (admin, supervisor de una sucursal y un colaborador; horario «nocturno» 09:20–12:00 L–V con 10 min de tolerancia, asignado a los tres; geocerca de 40 m; método GPS + QR). Se usará en el recorrido con el cliente; sus datos son de prueba y se borran antes de clientes reales.
 - **Admin y supervisor como colaboradores**: nueva función `fn_register_self_as_employee` (migración `20261209040401`, prueba 47) y tarjeta en Personal. Navegación corregida: «Mi checador», «Mis ausencias» y regreso al Panel. Validado por el dueño.
 - **Monitoreo**: `/api/health` desplegado (commit `2fd0d17`); el primer intento (`814daeb`) falló en el build de Vercel por `export const dynamic`, incompatible con Cache Components; corregido sin afectar producción. Monitor externo gratuito activo (avisa solo al cambiar de estado).
-- **Respaldos**: el plan de `checador-prod` es el gratuito (sin respaldos automáticos, pausa por inactividad). **Decisión del dueño: pasar a Supabase Pro el 9-dic-2026** (respaldos diarios 7 días; PITR es un complemento de pago aparte). Los PDFs de `absence-documents` **no** entran en los respaldos de la base. **PENDIENTE**: confirmar el plan, restaurar un respaldo en un proyecto temporal y anotar cuánto tarda.
+- **Respaldos**: el plan de `checador-prod` es el gratuito (sin respaldos automáticos, pausa por inactividad). **Decisión del dueño (cambiada el 12-dic-2026): pasar a Supabase Pro cuando el cliente pague** (respaldos diarios 7 días; PITR es un complemento de pago aparte). Los PDFs de `absence-documents` **no** entran en los respaldos de la base. **PENDIENTE**: confirmar el plan, restaurar un respaldo en un proyecto temporal y anotar cuánto tarda.
 
 ## 13. Pendientes antes de clientes reales (resumen; detalle en `docs/CHECKLIST_LANZAMIENTO.md`)
 
@@ -160,3 +160,6 @@ Origen: videollamada del dueño con un cliente piloto (9-dic-2026). El cliente q
 6. ¿Registran también al salir de casa o solo al llegar? (respuesta del cliente: al llegar)
 7. Quién aprueba los registros sin validar.
 
+## 15. Cierre documental de la Etapa 10 (12 dic 2026)
+
+Reporte: `docs/reportes/despliegue-lanzamiento.md`. Alta del piloto y soporte: `docs/ALTA_EMPRESA_PILOTO.md`. **La etapa queda cerrada en documentación y verificación; no se puede declarar lanzada.** Siguen abiertos (los decide o ejecuta el dueño): texto legal definitivo, planes y precios, canal de soporte, empresa piloto, Pro y restauración probada (cuando el cliente pague), Safari/iPhone, prueba multidispositivo, decisión sobre `/registro`, revocar `EXECUTE` a funciones internas, Sentry (pide aprobación) y staging.

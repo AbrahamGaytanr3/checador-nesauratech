@@ -5,7 +5,7 @@
 | Ambiente | Supabase | Hosting | Uso |
 |---|---|---|---|
 | Desarrollo | Proyecto `checador-dev` (o local con CLI) | `localhost:3000` | Construcción diaria |
-| Pruebas (staging) | Proyecto `checador-staging` | Vercel Preview / `staging.` | Pruebas E2E, demo a clientes |
+| Pruebas (staging) | **No existe todavía** (decisión de costo; hoy `checador-dev` hace de pruebas) | Vercel Preview | Pruebas E2E con sesión real y demo: pendiente |
 | Producción | Proyecto `checador-prod` (región más cercana a México disponible) | Vercel Production / dominio propio | Clientes reales |
 
 Nunca uses datos reales de clientes en desarrollo o pruebas.
@@ -55,13 +55,13 @@ Migraciones: siempre nuevas, nunca editar las aplicadas; aplicar primero en stag
 
 ## 7. Checklist del día del lanzamiento
 
-- [ ] Producción en HTTPS y PWA instalable
-- [ ] RLS verificado en todas las tablas
+- [x] Producción en HTTPS (`https://checador.nesauratech.com`); PWA instalada en Android validada; iPhone pendiente
+- [x] RLS verificado en todas las tablas (16/16 en `checador-prod`, 12-dic-2026)
 - [ ] Backups activos y restauración probada
 - [x] `/api/health` y monitor externo (9-dic-2026)
 - [x] CI en GitHub Actions (lint, tipos, pruebas, build, secretos y pruebas SQL)
 - [ ] Monitoreo de errores (Sentry, requiere aprobación)
-- [ ] Correos llegan desde el dominio propio (no a spam)
+- [x] Correos llegan desde `no-reply@nesauratech.com` (probado 8 y 12-dic-2026); revisar spam con otros proveedores
 - [ ] Aviso de privacidad y términos publicados
 - [ ] Empresa piloto creada y administradores capacitados
 - [ ] Plan de soporte comunicado
