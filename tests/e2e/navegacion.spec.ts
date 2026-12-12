@@ -81,6 +81,14 @@ test("registro: el alta es por invitación y no ofrece formulario de registro", 
   await expect(page.getByRole("link", { name: "Inicia sesión" })).toBeVisible();
 });
 
+test("portada: una invitación que regresa a la raíz con la sesión se reenvía a /bienvenida", async ({
+  page,
+}) => {
+  await page.goto("/#access_token=falso&refresh_token=falso&type=invite");
+  await expect(page).toHaveURL(/\/bienvenida/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bienvenido al checador");
+});
+
 test("aviso de privacidad y términos están marcados como pendientes de revisión legal", async ({
   page,
 }) => {
