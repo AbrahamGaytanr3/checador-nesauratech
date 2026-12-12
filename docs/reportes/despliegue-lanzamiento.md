@@ -33,7 +33,7 @@ lint: ✅  typecheck: ✅  test: 273/273  test:db: no se corrió en local (no ha
 - Tarea 9: no hay «script o semilla» que cree la empresa; el alta usa el flujo real de la app (decisión explicada en `docs/ALTA_EMPRESA_PILOTO.md`).
 
 ### Riesgos o decisiones que requieren aprobación
-1. ¿Se acepta el alta del piloto por el flujo de la app en lugar de una semilla SQL?
+1. ~~¿Se acepta el alta del piloto por el flujo de la app en lugar de una semilla SQL?~~ **Aprobado por el dueño el 12-dic-2026.**
 2. ¿Se acepta salir a piloto **sin restauración probada**? Si sí, no cargues datos reales de un cliente antes de pasar a Pro: un fallo del proyecto gratuito no se puede recuperar.
 3. Definir `/registro`: abierto o solo NesAura crea empresas.
 4. Revocar `EXECUTE` a las funciones internas (`app_*`, `tg_*`, `fn_link_invited_user`) o dejarlas como están. Requiere migración nueva y prueba.

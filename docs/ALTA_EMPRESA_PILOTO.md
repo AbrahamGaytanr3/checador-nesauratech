@@ -2,7 +2,7 @@
 
 Corte: 12 de diciembre de 2026. Sirve para dar de alta a la primera empresa real sin improvisar. No contiene datos de ningún cliente.
 
-> **Decisión de diseño (por aprobar):** el prompt de la Etapa 10 pedía un «script o semilla» para crear la empresa piloto. No se hizo un script que escriba en producción: el alta usa el flujo real de la app (registro → onboarding → invitaciones), que ya está probado, y así se prueba también lo que verá el cliente. Después se corre la **verificación de solo lectura** de la sección 3. Si prefieres una semilla SQL, se hace en una etapa aparte con prueba propia.
+> **Decisión de diseño (aprobada por el dueño el 12-dic-2026):** el prompt de la Etapa 10 pedía un «script o semilla» para crear la empresa piloto. No se hizo un script que escriba en producción: el alta usa el flujo real de la app (registro → onboarding → invitaciones), que ya está probado, y así se prueba también lo que verá el cliente. Después se corre la **verificación de solo lectura** de la sección 3. Si prefieres una semilla SQL, se hace en una etapa aparte con prueba propia.
 
 ## 1. Ficha de datos que hay que reunir antes del alta
 
