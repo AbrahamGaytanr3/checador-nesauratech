@@ -43,7 +43,7 @@ export default function Home() {
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <ButtonLink href="/registro" size="lg">
-            Registrar mi empresa
+            Solicitar alta de mi empresa
           </ButtonLink>
           <ButtonLink href="/login" variant="outline" size="lg">
             Ya tengo cuenta

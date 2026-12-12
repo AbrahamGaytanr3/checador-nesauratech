@@ -14,7 +14,6 @@ import {
   onboardingSchema,
   recoverSchema,
   resetPasswordSchema,
-  signupSchema,
   type FieldErrors,
 } from "@/lib/validation/auth";
 import { destinationFor, loadSessionContext, safeNextPath } from "./context";
@@ -30,7 +29,6 @@ export type FormState = {
 };
 
 const loginLimiter = createRateLimiter(RATE_LIMITS.login);
-const signupLimiter = createRateLimiter(RATE_LIMITS.signup);
 const recoverLimiter = createRateLimiter(RATE_LIMITS.recover);
 
 async function clientIp(): Promise<string> {
@@ -80,77 +78,9 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
   redirect(safeNextPath(raw.next, destinationFor(ctx)));
 }
 
-// ───────────────────────── Registrar empresa ─────────────────────────
-export async function signupAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const raw = formToObject(formData);
-  const parsed = signupSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { status: "error", errors: fieldErrors(parsed.error), values: withoutSecrets(raw) };
-  }
-  const d = parsed.data;
-
-  const limit = signupLimiter(await clientIp());
-  if (!limit.allowed) {
-    return {
-      status: "error",
-      message: retryMessage(limit.retryAfterMs),
-      values: withoutSecrets(raw),
-    };
-  }
-
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.auth.signUp({
-    email: d.email,
-    password: d.password,
-    options: {
-      emailRedirectTo: `${getPublicEnv().NEXT_PUBLIC_APP_URL}/auth/callback?next=/onboarding`,
-      // Se guarda para precargar /onboarding después de confirmar el correo.
-      data: {
-        full_name: d.fullName,
-        pending_company: { name: d.companyName, branch: d.branchName, timezone: d.timezone },
-        terms_accepted_at: new Date().toISOString(),
-      },
-    },
-  });
-
-  if (error) {
-    if (error.code === "weak_password") {
-      return {
-        status: "error",
-        errors: { password: "Esa contraseña es muy débil o aparece en filtraciones. Usa otra." },
-        values: withoutSecrets(raw),
-      };
-    }
-    if (error.status === 429) {
-      return {
-        status: "error",
-        message: "Demasiados intentos. Espera unos minutos.",
-        values: withoutSecrets(raw),
-      };
-    }
-    // "user_already_exists" y similares: mismo mensaje que el éxito para no revelar cuentas.
-    if (error.code === "user_already_exists" || error.code === "email_exists") {
-      return { status: "check-email" };
-    }
-    console.error("[signup]", error.code, error.message);
-    return { status: "error", message: GENERIC_ERROR, values: withoutSecrets(raw) };
-  }
-
-  // Si el proyecto exige confirmar correo, no hay sesión todavía.
-  if (!data.session) return { status: "check-email" };
-
-  // Sin confirmación obligatoria: crea la empresa de inmediato.
-  const { error: rpcError } = await supabase.rpc("fn_create_company", {
-    p_name: d.companyName,
-    p_branch_name: d.branchName,
-    p_timezone: d.timezone,
-  });
-  if (rpcError) {
-    // La cuenta ya existe: que termine el alta en /onboarding.
-    redirect("/onboarding");
-  }
-  redirect("/panel");
-}
+// El registro público de empresas está cerrado (12-dic-2026): NesAura Tech invita al administrador
+// y este crea su empresa en /onboarding. Para reabrirlo, recuperar `signupAction` del historial de git
+// (commit anterior a "Cierra el registro público") y reactivar el registro en Supabase Auth.
 
 // ───────────────────────── Alta de empresa (onboarding) ─────────────────────────
 export async function createCompanyAction(
