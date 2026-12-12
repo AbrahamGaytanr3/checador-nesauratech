@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Briefcase,
   Building2,
   CalendarClock,
   CalendarOff,
@@ -41,6 +42,7 @@ export const adminNav: NavItem[] = [
   { href: "/horarios", label: "Horarios", icon: CalendarClock },
   { href: "/incidencias", label: "Incidencias", icon: ClipboardList },
   { href: "/ausencias", label: "Ausencias", icon: CalendarOff },
+  { href: "/comisiones", label: "Comisiones", icon: Briefcase },
   { href: "/festivos", label: "Festivos", icon: PartyPopper },
   { href: "/reportes", label: "Reportes", icon: BarChart3 },
   { href: "/qr", label: "Pantalla QR", icon: QrCode },

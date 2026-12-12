@@ -19,7 +19,7 @@ Estado: ✅ hecho · ⏳ pendiente · 🔒 bloquea el lanzamiento · 🟡 convie
 - [ ] 🔒 Planes y precios (el límite de colaboradores por plan ya se aplica al invitar).
 - [ ] 🟡 Forma de cobro y de alta de clientes (registro abierto o solo por NesAura).
 - [ ] 🟡 Empresa piloto, sucursal y número de usuarios.
-- [ ] 🟡 Canal de soporte (WhatsApp o correo) y tiempos de respuesta.
+- [ ] 🟡 Canal de soporte y tiempos de respuesta. **Canal y horario definidos el 12-dic-2026** (Soporte_nesauratech@gmail.com, lunes a viernes de 8:00 a 18:00, excepto festivos; ya en las guías). Falta: tiempos de respuesta y mostrarlo en la app.
 - [~] 🟡 Guía rápida para administradores y otra para colaboradores: **borrador** en `docs/GUIA_ADMINISTRADOR.md` y `docs/GUIA_COLABORADOR.md`. Falta agregar capturas, validar el paso de iPhone y definir el contacto de soporte.
 - [x] 🟡 Procedimiento de alta de la empresa piloto, ficha de datos, consultas de verificación (probadas en solo lectura contra la empresa demo el 12-dic-2026) y plan de soporte de 2 semanas como propuesta: `docs/ALTA_EMPRESA_PILOTO.md`. El canal y los tiempos de soporte siguen **por definir** por el dueño.
 - [ ] 🟡 Marca final (logotipo) si se contrata diseño.

@@ -103,3 +103,12 @@ Devuelve además `off_schedule`: la entrada del día local quedó fuera de la ve
 
 
 > **Reporte de asistencia (8 dic 2026):** `fn_attendance_report` devuelve `off_schedule` y solo calcula retardo si la entrada cae en la ventana del horario `[inicio − 4 h, fin)`, igual que `fn_daily_attendance`. El Excel/CSV de asistencia diaria agrega la columna «Fuera de horario».
+
+### Comisiones (migración `20261212110000_commissions.sql`, prueba 48)
+
+- **Tabla `commissions`** (solo lectura para el cliente, RLS; se escribe con `fn_*`): colaborador, destino (`destination_name`, `dest_lat`, `dest_lng`, `radius_m` 10–5000), `timezone`, fechas inclusivas (`starts_on`–`ends_on`, máximo 121 días), `status` (`active | cancelled`; «programada / en curso / terminada» se derivan de las fechas), `notes`, y quién/cuándo/por qué se canceló (motivo ≥ 10 caracteres). Restricción `commissions_no_overlap` (`EXCLUDE USING gist`): un colaborador no puede tener dos comisiones activas que se traslapen (`23P01` → `commission_overlap`). Auditoría con `tg_audit`. Llave foránea compuesta `(employee_id, company_id)`.
+- **`attendance_events.commission_id`** (nulo si el registro no fue en comisión), con llave compuesta `(commission_id, company_id)`.
+- **Funciones**: `fn_create_commission(...)` y `fn_cancel_commission(p_id, p_reason)` (admin, o supervisor con alcance sobre el colaborador vía `app_can_supervise_employee`; errores `forbidden`, `employee_inactive`, `invalid_destination | invalid_coordinates | invalid_radius | invalid_timezone | invalid_dates`, `commission_overlap`, `reason_required`, `already_cancelled`). `app_active_commission(empleado, instante)` es interna (sin EXECUTE para la API).
+- **`fn_register_attendance`** (re-creada con el mismo cuerpo más la rama de comisión): con una comisión vigente (fecha local en la zona de la comisión) el método efectivo es **solo GPS**, la geocerca es el destino con su radio, la zona horaria es la de la comisión, no se exige QR y el evento guarda `commission_id`. Los retardos se siguen calculando con la zona de la sucursal (el horario es de la sucursal). Sin comisión vigente el comportamiento es idéntico al anterior (los códigos de respuesta no cambian; la respuesta aceptada agrega `commission_id`).
+- **`fn_my_attendance_state`**: agrega `commission` (id, destino, coordenadas, radio, zona, fechas, `arrived`) o `null`; con comisión, `method` es `gps` y `timezone` la de la comisión.
+

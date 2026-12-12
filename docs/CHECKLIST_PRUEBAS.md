@@ -109,5 +109,5 @@ Marca cada casilla solo cuando **tú** lo hayas visto funcionar o hayas visto la
 - [ ] Aviso de privacidad, términos y políticas revisados (legal) — estado: **pendiente**; las páginas existen con texto provisional
 - [ ] Pruebas críticas aprobadas, 0 defectos críticos — estado: 273/273 unitarias, SQL y CI en verde; falta Safari/iPhone y prueba multidispositivo
 - [ ] Respaldo y restauración probados y documentados — estado: **bloqueado hasta pasar a Supabase Pro** (decisión: cuando el cliente pague)
-- [ ] Procedimiento de soporte definido — estado: propuesta en `docs/ALTA_EMPRESA_PILOTO.md` §4; canal y tiempos por definir
+- [ ] Procedimiento de soporte definido — estado: propuesta en `docs/ALTA_EMPRESA_PILOTO.md` §4; canal y horario definidos el 12-dic-2026 (Soporte_nesauratech@gmail.com, lunes a viernes de 8:00 a 18:00 sin festivos); tiempos de respuesta por definir
 - [ ] Capacitación breve a administradores y colaboradores

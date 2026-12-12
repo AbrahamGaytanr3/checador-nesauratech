@@ -20,7 +20,8 @@ declare
     "audit_logs":         ["select"],
     "subscriptions":      ["select"],
     "absences":           ["select"],
-    "branch_holidays":    ["select"]
+    "branch_holidays":    ["select"],
+    "commissions":        ["select"]
   }';
   v_op text;
   v_has boolean;

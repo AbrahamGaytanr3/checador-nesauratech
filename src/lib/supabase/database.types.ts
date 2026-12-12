@@ -66,6 +66,7 @@ export type Database = {
         Row: {
           accuracy_m: number | null
           branch_id: string
+          commission_id: string | null
           company_id: string
           created_at: string
           created_by: string | null
@@ -90,6 +91,7 @@ export type Database = {
         Insert: {
           accuracy_m?: number | null
           branch_id: string
+          commission_id?: string | null
           company_id: string
           created_at?: string
           created_by?: string | null
@@ -114,6 +116,7 @@ export type Database = {
         Update: {
           accuracy_m?: number | null
           branch_id?: string
+          commission_id?: string | null
           company_id?: string
           created_at?: string
           created_by?: string | null
@@ -242,6 +245,82 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "companies"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      commissions: {
+        Row: {
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          dest_lat: number
+          dest_lng: number
+          destination_name: string
+          employee_id: string
+          ends_on: string
+          id: string
+          notes: string | null
+          radius_m: number
+          starts_on: string
+          status: Database["public"]["Enums"]["commission_status"]
+          timezone: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          dest_lat: number
+          dest_lng: number
+          destination_name: string
+          employee_id: string
+          ends_on: string
+          id?: string
+          notes?: string | null
+          radius_m: number
+          starts_on: string
+          status?: Database["public"]["Enums"]["commission_status"]
+          timezone: string
+        }
+        Update: {
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          dest_lat?: number
+          dest_lng?: number
+          destination_name?: string
+          employee_id?: string
+          ends_on?: string
+          id?: string
+          notes?: string | null
+          radius_m?: number
+          starts_on?: string
+          status?: Database["public"]["Enums"]["commission_status"]
+          timezone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commissions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commissions_employee_id_company_id_fkey"
+            columns: ["employee_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id", "company_id"]
           },
         ]
       }
@@ -815,6 +894,24 @@ export type Database = {
       app_is_admin: { Args: { p_company: string }; Returns: boolean }
       app_my_employee_id: { Args: never; Returns: string }
       app_user_company_id: { Args: never; Returns: string }
+      fn_create_commission: {
+        Args: {
+          p_dest_lat: number
+          p_dest_lng: number
+          p_destination_name: string
+          p_employee_id: string
+          p_ends_on: string
+          p_notes?: string
+          p_radius_m: number
+          p_starts_on: string
+          p_timezone: string
+        }
+        Returns: string
+      }
+      fn_cancel_commission: {
+        Args: { p_id: string; p_reason: string }
+        Returns: string
+      }
       fn_correct_attendance: {
         Args: {
           p_action: string
@@ -1044,6 +1141,7 @@ export type Database = {
         | "break_end"
         | "check_out"
       attendance_method: "gps" | "qr" | "gps_qr" | "manual"
+      commission_status: "active" | "cancelled"
       incident_status: "open" | "resolved" | "dismissed"
       record_status: "active" | "inactive"
       registration_method: "gps" | "qr" | "gps_qr"
@@ -1185,6 +1283,7 @@ export const Constants = {
         "check_out",
       ],
       attendance_method: ["gps", "qr", "gps_qr", "manual"],
+      commission_status: ["active", "cancelled"],
       incident_status: ["open", "resolved", "dismissed"],
       record_status: ["active", "inactive"],
       registration_method: ["gps", "qr", "gps_qr"],

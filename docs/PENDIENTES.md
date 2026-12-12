@@ -131,7 +131,7 @@ Con esto quedan **cubiertos** los pendientes «pantallas de etapa 8 sin recorrer
 
 ## 13. Pendientes antes de clientes reales (resumen; detalle en `docs/CHECKLIST_LANZAMIENTO.md`)
 
-- Legal: aviso de privacidad y términos (LFPDPPP, ubicación y comprobante médico), planes y precios, canal de soporte.
+- Legal: aviso de privacidad y términos (LFPDPPP, ubicación y comprobante médico), planes y precios. Soporte: canal y horario definidos el 12-dic-2026 (Soporte_nesauratech@gmail.com, lunes a viernes de 8:00 a 18:00, excepto festivos); faltan tiempos de respuesta y mostrarlo en la app.
 - Infraestructura: Supabase Pro + restauración probada, CI con GitHub Actions, región de Vercel, Sentry (programado en la rama `sentry-errores`, **en pausa hasta tener mínimo 2 empresas reales**; ver sección 16).
 - Seguridad: protección de contraseñas filtradas en prod, límite de intentos global, decidir si `/registro` queda abierto, rotar llaves de Resend y Gmail, endurecer DMARC.
 - Validación: Safari/iPhone, varios dispositivos y empresas a la vez, prueba de carga HTTP, E2E con sesión real, plantillas de correo en español en prod, borrar datos de prueba.
@@ -139,9 +139,9 @@ Con esto quedan **cubiertos** los pendientes «pantallas de etapa 8 sin recorrer
 - Netlify: forzar HTTPS y definir dominio principal (acción del dueño).
 - **Enlaces de correo (9-dic-2026)**: las invitaciones funcionan (llevan la sesión en el enlace). Confirmar correo y recuperar contraseña usan un código PKCE que solo sirve en el **mismo navegador** donde se pidió; si se abre desde otro (p. ej. la app de Gmail), sale «El enlace expiró o ya se usó». Probado por el dueño: con el mismo navegador funciona y la configuración de Auth de `checador-prod` (Site URL y Redirect URLs) está bien. **Código listo el 12-dic-2026** (página `/confirmar` + `POST /auth/confirm` con `verifyOtp`; el token se verifica al pulsar el botón, no al abrir el enlace, para que los escáneres de correo no lo gasten; pruebas `tests/unit/auth-confirm.test.ts`). **CERRADO el 12-dic-2026**: el dueño pegó las plantillas `recovery.html` y `confirmation.html` en Supabase de `checador-prod` y probó «Recuperar contraseña» abriendo el correo: el correo se ve bien y permitió cambiar la contraseña. Queda como verificación menor repetir la prueba de «Confirm sign up» con un registro nuevo. Los correos ya enviados con el enlace anterior siguen funcionando en el mismo navegador (`/auth/callback` se conserva).
 
-## 14. Etapa 11: comisiones y personal en campo (11 dic 2026) — **spec escrita, sin código**
+## 14. Etapa 11: comisiones y personal en campo (11 dic 2026) — **primera entrega programada en rama `etapa-11-comisiones`; en `checador-dev`, NO en producción**
 
-**12-dic-2026 — decisiones del dueño:** primera entrega = comisión + llegada validada, **sin rastreo**; recorrido (segunda entrega) con huecos posibles, sin app nativa; entrada, descanso y salida siempre validados contra el destino; admin crea para cualquiera y supervisor solo para su equipo; zona horaria elegida al crear la comisión; se registra al llegar. Spec en `prompts/12_comisiones_personal_campo.md`. **A confirmar antes de programar** (reglas A, B y C de esa spec): la llegada es la primera entrada validada en el destino, no se exige el QR de la sucursal durante la comisión, y mientras dure la comisión no se registra en la sucursal habitual. Las decisiones abiertas 1–4 de abajo quedaron respondidas; las 5 y 7 solo aplican a la segunda entrega.
+**12-dic-2026 — decisiones del dueño:** primera entrega = comisión + llegada validada, **sin rastreo**; recorrido (segunda entrega) con huecos posibles, sin app nativa; entrada, descanso y salida siempre validados contra el destino; admin crea para cualquiera y supervisor solo para su equipo; zona horaria elegida al crear la comisión; se registra al llegar. Spec en `prompts/12_comisiones_personal_campo.md`. **Reglas A, B y C confirmadas por el dueño el 12-dic-2026**: la llegada es la primera entrada validada en el destino, no se exige el QR de la sucursal durante la comisión, y mientras dure la comisión no se registra en la sucursal habitual. Las decisiones abiertas 1–4 de abajo quedaron respondidas; las 5 y 7 solo aplican a la segunda entrega.
 
 Origen: videollamada del dueño con un cliente piloto (9-dic-2026). El cliente quedó contento con la demo y pidió resolver dos casos: (1) colaboradores que salen a otro estado y deben registrar al **llegar al destino**, y (2) saber **dónde estuvieron mientras viajan**. Poca frecuencia de falta de señal, pero debe contemplarse. **Aprobado por el dueño el 11-dic-2026 como propuesta documentada; no se ha empezado a programar y la Etapa 10 sigue en pausa.**
 
@@ -161,6 +161,8 @@ Origen: videollamada del dueño con un cliente piloto (9-dic-2026). El cliente q
 5. Frecuencia de los puntos (1–5 min) y tiempo de retención.
 6. ¿Registran también al salir de casa o solo al llegar? (respuesta del cliente: al llegar)
 7. Quién aprueba los registros sin validar.
+
+**Estado de la primera entrega (12-dic-2026)** — reporte en `docs/reportes/etapa-11.md`. Hecho: migración `20261212110000_commissions.sql` aplicada **solo en `checador-dev`**, pruebas SQL 48a–48k (`supabase/tests/13_commissions_tests.sql`), pantalla `/comisiones` (crear, cancelar con motivo, compartir por WhatsApp) y tarjeta en Inicio. **PENDIENTE**: aplicar la migración en `checador-prod` y unir la rama (requieren aprobación del dueño); reportes y Excel todavía **no** marcan los registros hechos en comisión (hay que re-crear `fn_attendance_report`); recorrido, puntos de control, modo viaje y registro diferido sin conexión (segunda entrega, sin empezar); no se recorrió la pantalla con un usuario real (este entorno no inicia sesión).
 
 ## 15. Cierre documental de la Etapa 10 (12 dic 2026)
 
