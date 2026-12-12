@@ -25,7 +25,7 @@ lint: ✅  typecheck: ✅  test: 273/273  test:db: no se corrió en local (no ha
 - **Staging y E2E contra staging** (tareas 1–2): no existen.
 - **Registro de errores** (tarea 7): Sentry no se agregó (pide tu aprobación).
 - **Límites de tasa de Auth y límite de intentos global**: el de la app vive en memoria por instancia; no hay almacén compartido ni firewall.
-- **`/registro` cerrado en la app y en Supabase** (`disable_signup: true` en dev y prod, verificado el 12-dic-2026). **Falta** probar una invitación con el registro ya desactivado.
+- **`/registro` cerrado en la app y en Supabase** (`disable_signup: true` en dev y prod, verificado el 12-dic-2026). Invitación probada con el registro ya desactivado en dev y en prod (registros de Auth, 12-dic-2026).
 - **Empresa piloto**: sin definir; la «NesAuraTech» de producción es la empresa demo con datos de prueba.
 - **Soporte**: canal, horario y tiempos por definir; no se inventó ningún contacto.
 - **Pruebas en dispositivo real**: Safari/iPhone, varios dispositivos y empresas a la vez, carga HTTP, E2E con sesión real, GPS en interiores. Solo está validado Android/Chrome (5-dic-2026).
