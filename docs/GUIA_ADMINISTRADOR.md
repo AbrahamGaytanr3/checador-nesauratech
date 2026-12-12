@@ -1,6 +1,6 @@
 # Manual del administrador y supervisor — Checador Digital NesAura
 
-> **BORRADOR** (12 dic 2026). Incluye la **Etapa 11 (comisiones)**, que está en validación y todavía no está en producción: la sección 6 aplica cuando se publique. Faltan capturas de pantalla y validar en iPhone.
+> Versión del 12 de diciembre de 2026. Las capturas de las pantallas con sesión iniciada (panel, comisiones, reportes) se agregan después. Falta validar la instalación en iPhone.
 
 Sitio: https://checador.nesauratech.com
 
@@ -47,7 +47,7 @@ En la lista de Personal, la columna **Cuenta** muestra: *Sin invitar*, *Invitado
 - **Reportes:** elige el periodo (**máximo 92 días**), sucursal o persona y pulsa «Generar». Descarga **Excel** (tres hojas: asistencia diaria con la columna «Fuera de horario», resumen y ausencias y festivos) o **CSV**. Si el reporte supera el límite de filas, avisa que está incompleto: acota el periodo.
 - **Auditoría** (solo administrador): quién cambió qué y cuándo. Los registros no se pueden editar ni borrar.
 
-## 6. Comisiones (personal que trabaja fuera de su sucursal) — Etapa 11
+## 6. Comisiones (personal que trabaja fuera de su sucursal)
 Una **comisión** asigna a un colaborador un **destino** (punto en el mapa y radio), una **zona horaria** y unas **fechas**. Sirve para quien viaja a otra ciudad o estado y debe registrar **al llegar**.
 
 ### Reglas (confirmadas)
@@ -95,4 +95,10 @@ La lista muestra a cada colaborador, destino, fechas y estado: **Programada**, *
 - Cuando alguien reporta que no le llega un correo (invitación o contraseña), revisa spam y reenvía la invitación; los enlaces de contraseña deben abrirse en el mismo navegador donde se pidieron.
 
 ## 8. Soporte
-Contacto de soporte: **PENDIENTE de definir** (WhatsApp o correo y horario).
+Si tienes un problema que no puedes resolver con este manual o con tu equipo, escribe a **Soporte_nesauratech@gmail.com**.
+
+**Horario de atención:** de lunes a viernes, de 8:00 a. m. a 6:00 p. m., excepto días festivos.
+
+Al escribir, incluye tu nombre, tu empresa, qué estabas haciendo y, si puedes, una captura de pantalla del mensaje que viste.
+
+Para los colaboradores: ellos escriben al mismo correo o te consultan a ti primero, según como lo organice tu empresa.

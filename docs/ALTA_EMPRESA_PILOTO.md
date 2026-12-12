@@ -78,8 +78,8 @@ Todo lo marcado «por definir» lo decide el dueño; no se inventó ningún cont
 
 | Tema | Propuesta |
 |---|---|
-| Canal de soporte | **Por definir** (WhatsApp o correo). Debe aparecer en la app y en las guías |
-| Horario y tiempos de respuesta | **Por definir** |
+| Canal de soporte | **Soporte_nesauratech@gmail.com** (definido por el dueño el 12-dic-2026). Ya aparece en las guías; **PENDIENTE**: que aparezca también en la app |
+| Horario y tiempos de respuesta | Lunes a viernes de 8:00 a 18:00, excepto días festivos (definido por el dueño el 12-dic-2026). Tiempos de respuesta: **por definir** |
 | Día 1 | Acompañar el primer registro de cada colaborador; confirmar que llegaron las invitaciones |
 | Días 2–5 | Revisar cada mañana el panel: rechazos, jornadas abiertas e incidencias |
 | Semana 2 | Revisar rechazos frecuentes (`outside_geofence`, `gps_low_accuracy`, `qr_*`) en `attendance_attempts` y ajustar radio, precisión o vigencia del QR con el cliente |

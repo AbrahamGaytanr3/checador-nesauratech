@@ -131,7 +131,7 @@ Con esto quedan **cubiertos** los pendientes «pantallas de etapa 8 sin recorrer
 
 ## 13. Pendientes antes de clientes reales (resumen; detalle en `docs/CHECKLIST_LANZAMIENTO.md`)
 
-- Legal: aviso de privacidad y términos (LFPDPPP, ubicación y comprobante médico), planes y precios, canal de soporte.
+- Legal: aviso de privacidad y términos (LFPDPPP, ubicación y comprobante médico), planes y precios. Soporte: canal y horario definidos el 12-dic-2026 (Soporte_nesauratech@gmail.com, lunes a viernes de 8:00 a 18:00, excepto festivos); faltan tiempos de respuesta y mostrarlo en la app.
 - Infraestructura: Supabase Pro + restauración probada, CI con GitHub Actions, región de Vercel, Sentry (programado en la rama `sentry-errores`, **en pausa hasta tener mínimo 2 empresas reales**; ver sección 16).
 - Seguridad: protección de contraseñas filtradas en prod, límite de intentos global, decidir si `/registro` queda abierto, rotar llaves de Resend y Gmail, endurecer DMARC.
 - Validación: Safari/iPhone, varios dispositivos y empresas a la vez, prueba de carga HTTP, E2E con sesión real, plantillas de correo en español en prod, borrar datos de prueba.

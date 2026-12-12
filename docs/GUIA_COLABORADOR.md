@@ -1,6 +1,6 @@
 # Manual del colaborador — Checador Digital NesAura
 
-> **BORRADOR** (12 dic 2026). Incluye la **Etapa 11 (comisiones)**, que está en validación y todavía no está en producción: la sección 5 aplica cuando se publique. Faltan capturas de pantalla y validar en iPhone.
+> Versión del 12 de diciembre de 2026. Incluye capturas de las pantallas de acceso; las de la app ya con sesión iniciada se agregan después. Falta validar la instalación en iPhone.
 
 Sitio: https://checador.nesauratech.com
 
@@ -21,11 +21,18 @@ En el Checador Digital **nadie se registra solo**: tu administrador te invita.
 
 Si entras a «Registro» desde el sitio, verás que el alta es por invitación: no hay formulario para crear una cuenta por tu cuenta.
 
+![Pantalla «Registro por invitación»](capturas/manual/registro-por-invitacion.png)
+
 ### Iniciar sesión otra vez
-Abre el sitio, escribe tu **correo** y tu **contraseña** y pulsa «Iniciar sesión». Si tu cuenta fue desactivada, la app te lo dirá; habla con tu administrador.
+Abre el sitio, escribe tu **correo** y tu **contraseña** y pulsa «Entrar». Si tu cuenta fue desactivada, la app te lo dirá; habla con tu administrador.
+
+![Pantalla de acceso](capturas/manual/acceso.png)
 
 ### Si olvidaste tu contraseña
-1. En la pantalla de acceso pulsa «¿Olvidaste tu contraseña?» y escribe tu correo.
+1. En la pantalla de acceso pulsa «¿Olvidaste tu contraseña?», escribe tu correo y pulsa «Enviar enlace».
+
+![Pantalla «Recuperar contraseña»](capturas/manual/recuperar-contrasena.png)
+
 2. Abre el correo que te llega y pulsa el enlace. **Ábrelo en el mismo navegador donde lo pediste**: si lo abres desde otro (por ejemplo, desde la app de Gmail), puede decir «El enlace expiró o ya se usó».
 3. En la pantalla «Elige tu nueva contraseña» pulsa el botón para continuar y escribe la nueva (mínimo 10 caracteres).
 
@@ -93,4 +100,8 @@ Si tu empresa te dio un rol de supervisor o administrador **y** quieres checar, 
 La app usa tu **ubicación** (y la cámara si hay QR) solo para validar tu registro. Si adjuntas una incapacidad, el PDF es un dato de salud y se guarda de forma privada. Consulta el aviso de privacidad de tu empresa. *(Texto definitivo pendiente de revisión legal.)*
 
 ## 9. Soporte
-Contacto de soporte: **PENDIENTE de definir** (WhatsApp o correo y horario).
+Si tienes un problema que no puedes resolver con este manual, escribe a **Soporte_nesauratech@gmail.com**.
+
+**Horario de atención:** de lunes a viernes, de 8:00 a. m. a 6:00 p. m., excepto días festivos.
+
+Al escribir, incluye tu nombre, tu empresa, qué estabas haciendo y, si puedes, una captura de pantalla del mensaje que viste.
