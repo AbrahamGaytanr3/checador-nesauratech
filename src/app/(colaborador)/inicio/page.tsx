@@ -1,6 +1,7 @@
 import { Clock, Coffee, LogIn, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { rangeText } from "@/components/commissions/CommissionBits";
 import { CheckInPanel } from "@/components/checador/CheckInPanel";
 import { LiveClock } from "@/components/checador/LiveClock";
 import { CollaboratorHeader } from "@/components/layout/CollaboratorHeader";
@@ -63,6 +64,13 @@ async function Checador() {
       </CollaboratorHeader>
 
       <div className="-mt-6 flex flex-col gap-4 px-4">
+        {s.commission && (
+          <Alert tone="info" title={`Comisión: ${s.commission.destination_name}`}>
+            Del {rangeText(s.commission.starts_on, s.commission.ends_on)}. Registra tu asistencia estando en el destino
+            (a menos de {s.commission.radius_m} m). {s.commission.arrived ? "Tu llegada ya quedó registrada." : "Aún no registras tu llegada."}
+          </Alert>
+        )}
+
         <Card className="flex flex-col items-center gap-4">
           <Badge tone={ui.tone} icon={<ui.icon aria-hidden="true" className="size-3.5" />}>
             Estado: {ui.label}
