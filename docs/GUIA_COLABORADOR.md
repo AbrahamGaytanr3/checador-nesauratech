@@ -1,6 +1,6 @@
 # Manual del colaborador — Checador Digital NesAura
 
-> Versión del 12 de diciembre de 2026. Incluye capturas de las pantallas de acceso; las de la app ya con sesión iniciada se agregan después. Falta validar la instalación en iPhone.
+> Versión del 12 de diciembre de 2026. Las capturas de acceso son reales. Las de la app con sesión iniciada son **ilustraciones con datos de ejemplo** (empresa y personas ficticias, marcadas con una franja amarilla); se sustituirán por capturas reales. Falta validar la instalación en iPhone.
 
 Sitio: https://checador.nesauratech.com
 
@@ -60,12 +60,18 @@ En **Inicio** verás tu nombre, tu sucursal, el reloj y tu **estado** («Sin jor
 
 Debajo del botón ves tu **método de registro** (GPS, QR o GPS + QR) y tu **último movimiento**.
 
+![Inicio con jornada abierta: Iniciar descanso y Registrar salida](capturas/manual/ejemplo/colaborador-inicio-trabajando.png)
+
+![Inicio sin jornada abierta: Registrar entrada](capturas/manual/ejemplo/colaborador-inicio-registrar-entrada.png)
+
 La hora que se guarda es la del **servidor**, en la zona horaria de tu sucursal; no depende de la hora de tu celular. Si tocas el botón dos veces seguidas, solo se registra una vez.
 
 ## 5. Si te mandan en comisión (trabajo fuera de tu sucursal)
 Una **comisión** es un periodo en que tu empresa te asigna trabajar en otro lugar (por ejemplo, una obra o un cliente en otra ciudad). Tu supervisor o administrador la crea; a veces te comparte los datos por WhatsApp.
 
 **Cómo lo verás:** en **Inicio** aparece una tarjeta azul «Comisión: [destino]» con las fechas, a cuántos metros debes estar del destino y si tu llegada ya quedó registrada.
+
+![Inicio con la tarjeta de comisión](capturas/manual/ejemplo/colaborador-inicio-comision.png)
 
 **Qué cambia mientras dure la comisión:**
 - Entrada, descanso y salida se validan **en el destino de la comisión**, no en tu sucursal. Al llegar, tu **primera entrada** dentro del destino es tu **llegada**; no hay otro botón.
@@ -94,10 +100,16 @@ Si no tienes señal al llegar, la app no guarda nada en silencio: muestra un err
 - **Ausencias:** pulsa «Solicitar ausencia» y elige **Vacación**, **Permiso con goce**, **Permiso sin goce** o **Incapacidad**. Indica las fechas (máximo 121 días, desde 30 días atrás) y un motivo de al menos 5 caracteres. Para una incapacidad puedes adjuntar un **PDF** (máximo 5 MB; solo lo ven tú y tu supervisor). Tu supervisor la **aprueba o rechaza** y verás el estado ahí mismo. **Hasta que la apruebe, el día cuenta como un día normal de trabajo.** Puedes cancelar una solicitud pendiente.
 - **Perfil:** tus datos, sucursal, método de registro, horario, rol y **Cerrar sesión**.
 
+![Historial](capturas/manual/ejemplo/colaborador-historial.png)
+
+![Ausencias](capturas/manual/ejemplo/colaborador-ausencias.png)
+
+![Perfil](capturas/manual/ejemplo/colaborador-perfil.png)
+
 Si tu empresa te dio un rol de supervisor o administrador **y** quieres checar, tu administrador usa «Registrarme como colaborador» en Personal; ahí verás también «Mi checador» y «Mis ausencias».
 
 ## 8. Tus datos
-La app usa tu **ubicación** (y la cámara si hay QR) solo para validar tu registro. Si adjuntas una incapacidad, el PDF es un dato de salud y se guarda de forma privada. Consulta el aviso de privacidad de tu empresa. *(Texto definitivo pendiente de revisión legal.)*
+La app usa tu **ubicación** (y la cámara si hay QR) solo para validar tu registro. Si adjuntas una incapacidad, el PDF es un dato de salud y se guarda de forma privada. Consulta el Aviso de Privacidad en https://checador.nesauratech.com/privacidad y los Términos y Condiciones en https://checador.nesauratech.com/terminos.
 
 ## 9. Soporte
 Si tienes un problema que no puedes resolver con este manual, escribe a **soporte.nesauratech@gmail.com**.

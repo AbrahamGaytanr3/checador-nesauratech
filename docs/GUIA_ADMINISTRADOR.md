@@ -1,6 +1,6 @@
 # Manual del administrador y supervisor — Checador Digital NesAura
 
-> Versión del 12 de diciembre de 2026. Las capturas de las pantallas con sesión iniciada (panel, comisiones, reportes) se agregan después. Falta validar la instalación en iPhone.
+> Versión del 12 de diciembre de 2026. Las capturas de la app son **ilustraciones con datos de ejemplo** (empresa y personas ficticias, marcadas con una franja amarilla); se sustituirán por capturas reales. Falta validar la instalación en iPhone.
 
 Sitio: https://checador.nesauratech.com
 
@@ -14,6 +14,8 @@ Sitio: https://checador.nesauratech.com
 | Sucursales, Horarios, Configuración y Auditoría | — | Horarios y Sucursales en consulta; **sin** Configuración ni Auditoría | ✅ |
 
 El **alcance** de un supervisor es toda la empresa o solo una sucursal; se define en la ficha de la persona. Cada empresa solo ve sus propios datos.
+
+![Panel de control de un supervisor de la sucursal Matriz León](capturas/manual/ejemplo/supervisor-panel.png)
 
 ## 2. Alta de la empresa (por invitación)
 En el Checador Digital **no hay registro público**: NesAura Tech da de alta cada empresa.
@@ -36,15 +38,37 @@ Si alguien entra a «Registro» en el sitio, verá que el alta es por invitació
 
 En la lista de Personal, la columna **Cuenta** muestra: *Sin invitar*, *Invitado*, *Activo* o *Desactivado*. Dar de baja a alguien es **lógico**: no se borra ningún registro de asistencia.
 
+![Personal](capturas/manual/ejemplo/admin-personal.png)
+
+![Agregar colaborador](capturas/manual/ejemplo/admin-personal-nuevo.png)
+
+![Sucursales](capturas/manual/ejemplo/admin-sucursales.png)
+
+![Horarios](capturas/manual/ejemplo/admin-horarios.png)
+
+![Configuración](capturas/manual/ejemplo/admin-configuracion.png)
+
+![Festivos](capturas/manual/ejemplo/admin-festivos.png)
+
 ## 4. Operación diaria
+
+![Panel de control del administrador](capturas/manual/ejemplo/admin-panel.png)
 - **Panel:** elige sucursal y día. Muestra quién ya entró, quién está en descanso, **retardos**, jornadas abiertas, quién **no ha registrado** (solo si tenía horario y no hay festivo ni ausencia aprobada) y las entradas **fuera de horario** (se marcan, pero no cuentan como retardo). Incluye la gráfica de asistencia de la semana. Se actualiza solo.
 - **Pantalla QR** (si usas QR): instala una tableta o PC fija en la entrada, con internet y corriente. Inicia sesión con una cuenta de **supervisor de esa sucursal**, abre «Pantalla QR», elige la sucursal y pulsa **Modo pantalla completa**; desactiva el apagado automático de pantalla. El código **cambia solo**. Si sospechas que alguien lo fotografió, pulsa **Revocar código actual**.
+
+![Pantalla QR](capturas/manual/ejemplo/admin-pantalla-qr.png)
 - **Incidencias:** los **retardos**, las **faltas (sin entrada)** y las jornadas **sin salida** se generan solas. Pulsa **Atender** para resolver o descartar con una nota (mínimo 5 caracteres).
+
+![Incidencias](capturas/manual/ejemplo/admin-incidencias.png)
 - **Correcciones:** en la ficha del colaborador puedes **Anular** un registro o **Agregar registro manual** (hora local de la sucursal, no futura). Siempre con un **motivo de al menos 10 caracteres**. **Nunca se borra nada**: el registro anulado queda marcado y todo queda en **Auditoría**.
 - **Ausencias:** aprueba o rechaza las solicitudes (vacaciones, permisos con o sin goce, incapacidades) o **regístralas directamente** (también falta injustificada), con PDF opcional para incapacidad. Un día con ausencia aprobada o festivo **no genera falta**. No puedes resolver tu propia solicitud.
 
+![Ausencias](capturas/manual/ejemplo/admin-ausencias.png)
+
 ## 5. Reportes y auditoría
 - **Reportes:** elige el periodo (**máximo 92 días**), sucursal o persona y pulsa «Generar». Descarga **Excel** (tres hojas: asistencia diaria con la columna «Fuera de horario», resumen y ausencias y festivos) o **CSV**. Si el reporte supera el límite de filas, avisa que está incompleto: acota el periodo.
+
+![Reportes](capturas/manual/ejemplo/admin-reportes.png)
 - **Auditoría** (solo administrador): quién cambió qué y cuándo. Los registros no se pueden editar ni borrar.
 
 ## 6. Comisiones (personal que trabaja fuera de su sucursal)
@@ -69,8 +93,12 @@ Una **comisión** asigna a un colaborador un **destino** (punto en el mapa y rad
 
 Una comisión **no se edita**: si algo está mal, **cancélala** y crea otra.
 
+![Formulario Nueva comisión](capturas/manual/ejemplo/admin-comisiones-nueva.png)
+
 ### Seguimiento
 La lista muestra a cada colaborador, destino, fechas y estado: **Programada**, **En curso**, **Terminada** o **Cancelada**. En las que ya empezaron verás **«Llegada registrada»** o **«Sin llegada»**. Usa el filtro «Mostrar» para ver vigentes, terminadas o canceladas.
+
+![Lista de comisiones](capturas/manual/ejemplo/admin-comisiones.png)
 
 ### Compartir por WhatsApp
 **Compartir por WhatsApp** abre WhatsApp con un mensaje listo: colaborador, destino, fechas, enlace al mapa y la dirección de la app. **Solo comparte texto; no envía nada solo y el enlace no da acceso** (hay que iniciar sesión).
