@@ -132,7 +132,7 @@ Con esto quedan **cubiertos** los pendientes «pantallas de etapa 8 sin recorrer
 ## 13. Pendientes antes de clientes reales (resumen; detalle en `docs/CHECKLIST_LANZAMIENTO.md`)
 
 - Legal: aviso de privacidad y términos (LFPDPPP, ubicación y comprobante médico), planes y precios, canal de soporte.
-- Infraestructura: Supabase Pro + restauración probada, CI con GitHub Actions, región de Vercel, Sentry (pide aprobación).
+- Infraestructura: Supabase Pro + restauración probada, CI con GitHub Actions, región de Vercel, Sentry (aprobado el 12-dic-2026, programado en la rama `sentry-errores`; falta cuenta, DSN en Vercel y despliegue aprobado).
 - Seguridad: protección de contraseñas filtradas en prod, límite de intentos global, decidir si `/registro` queda abierto, rotar llaves de Resend y Gmail, endurecer DMARC.
 - Validación: Safari/iPhone, varios dispositivos y empresas a la vez, prueba de carga HTTP, E2E con sesión real, plantillas de correo en español en prod, borrar datos de prueba.
 - Funcionalidad: pantalla para adjuntar PDF a una ausencia existente, limpieza de PDFs huérfanos, mensaje de rechazo con distancia.
@@ -166,3 +166,15 @@ Reporte: `docs/reportes/despliegue-lanzamiento.md`. Alta del piloto y soporte: `
 
 **Producción vacía (12-dic-2026):** por orden del dueño se borró la empresa demo «NesAuraTech» y los 3 usuarios de `checador-prod` (la sección 12 describe esa demo, que ya no existe). Verificado: todas las tablas en 0, RLS y triggers intactos, 12 migraciones, `/api/health` en `ok`. Copia previa entregada al dueño (fuera del repositorio). **Pendiente (dueño):** borrar el PDF de ausencia que quedó en Storage → `absence-documents`. El primer acceso será la invitación del piloto desde Authentication → Users → Invite user.\n\n**Registro cerrado (12-dic-2026):** decidido que solo NesAura crea empresas. Código desplegado (`d3b368d`): `/registro` informativo y la portada reenvía a `/bienvenida` las invitaciones enviadas desde el panel de Supabase. **Verificado (12-dic-2026):** `disable_signup` es `true` en `checador-dev` y en `checador-prod`; CI verde para `d3b368d` y `3c2e773`; la rama remota `cierre-registro` ya no existe. **Invitación probada con el registro cerrado (12-dic-2026):** en dev (09:45 UTC) y en prod (09:35 UTC) la invitación del panel respondió 200 y el usuario aceptó y entró, según los registros de Auth; con `disable_signup: true` confirmado. El usuario de prueba quedó en `checador-prod` (confirmado, sin empresa): borrarlo antes de clientes reales. **Limpieza:** las 3 variables de Preview de la rama `cierre-registro` ya están borradas en Vercel (verificado el 12-dic-2026; las 4 de Production siguen intactas y `/api/health` responde `ok`). **Pendiente (dueño):** restaurar Site URL y Redirect URLs de `checador-dev` (se cambiaron a la vista previa); no se puede verificar desde aquí.
 
+
+## 16. Sentry — monitoreo de errores (12 dic 2026)
+
+**Aprobado por el dueño; programado en la rama `sentry-errores`, sin desplegar.** Dependencia nueva: `@sentry/nextjs` 11.27.0 (compatible con Next.js 16).
+
+- **Alcance**: solo captura de errores (navegador, servidor y edge) y pantalla de error global. Sin rastreo de rendimiento, sin grabación de pantalla, sin migas de clics ni de consola.
+- **Privacidad**: en Sentry v11 lo no indicado **se recolecta todo**, por eso `dataCollection` va apagado de forma explícita (sin usuario/IP, cookies, encabezados, cuerpos ni parámetros de URL) y cada evento pasa por `src/lib/monitoring/scrub.ts` (correos, tokens y coordenadas ocultos; URL sin consulta ni `#...`). Archivos: `src/instrumentation-client.ts`, `src/instrumentation.ts`, `src/sentry.server.config.ts`, `src/sentry.edge.config.ts`, `src/app/global-error.tsx`, `src/lib/monitoring/`.
+- **Sin DSN no hace nada** (`enabled: false`). CSP: `connect-src` permite `*.ingest.sentry.io`, `*.ingest.us.sentry.io` y `*.ingest.de.sentry.io`.
+- **Verificado**: lint, typecheck, 292 pruebas (14 nuevas del filtro), `npm run build` con y sin DSN, y un error real con datos personales enviado a un receptor local: llegó con `[correo]`, `[coordenadas]`, `[token]` y sin cookies, encabezados, IP, usuario ni nombre de servidor.
+- **PENDIENTE (no verificado)**: el error en un navegador real hacia Sentry de verdad (necesita cuenta y DSN), mapas de código (necesitan `SENTRY_AUTH_TOKEN`) y los límites del plan gratuito de Sentry. Sin mapas de código los errores del navegador salen minificados.
+- **Despliegue**: pendiente de aprobación del dueño. Con las variables vacías en Vercel el despliegue es inofensivo.
+- **Hallazgo aparte (ya existía, no lo causa Sentry)**: `npm audit --omit=dev` ahora reporta 2 altas y 6 moderadas, todas por `exceljs` (aviso nuevo de `unzipper`, «Zip Slip»). La app solo **genera** Excel, no abre archivos `.zip` de terceros, así que la exposición parece baja, pero hay que revisarlo y actualizar `docs/REPORTE_SEGURIDAD.md` (hoy dice «0 altas»).

@@ -33,7 +33,7 @@ subtitle: "NesAura Tech · Versión borrador 1 · 12 de diciembre de 2026"
 
 **Cookies y almacenamiento en el navegador:** solo las necesarias para mantener la sesión iniciada y un archivo de apoyo de la aplicación instalable (pantalla sin conexión e íconos).
 
-**Proveedores que intervienen** (para el apartado de transferencias y encargados): Supabase (base de datos, autenticación y archivos; el proyecto de producción está en la región us-east-1, Estados Unidos), Vercel (alojamiento de la aplicación web; región por confirmar), Resend (envío de correos de invitación y recuperación de contraseña) y Cloudflare (DNS del dominio). Si se agrega un servicio de monitoreo de errores (p. ej. Sentry) hay que incluirlo aquí.
+**Proveedores que intervienen** (para el apartado de transferencias y encargados): Supabase (base de datos, autenticación y archivos; el proyecto de producción está en la región us-east-1, Estados Unidos), Vercel (alojamiento de la aplicación web; región por confirmar), Resend (envío de correos de invitación y recuperación de contraseña) y Cloudflare (DNS del dominio). **Sentry** (monitoreo de errores, Estados Unidos) está programado pero **aún no activo en producción**: cuando se active recibirá solo el error técnico (mensaje con correos, coordenadas y tokens ocultos, página sin parámetros, navegador y sistema); sin usuario, IP, cookies, encabezados ni contenido de las peticiones. Debe estar en el aviso desde el día en que se active.
 
 # B. Aviso de privacidad integral (propuesta de redacción)
 

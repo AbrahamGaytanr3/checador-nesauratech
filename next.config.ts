@@ -1,11 +1,12 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const isProd = process.env.NODE_ENV === "production";
 
 /**
  * CSP (etapa 7). Next.js inyecta scripts en línea para hidratar; sin nonces por petición
  * hace falta 'unsafe-inline' en script-src (riesgo aceptado y documentado en docs/REPORTE_SEGURIDAD.md).
- * Supabase (REST/Auth/Realtime) va en connect-src; la cámara del lector QR usa blob:/data:.
+ * Supabase (REST/Auth/Realtime) y Sentry (solo envío de errores) van en connect-src; la cámara del lector QR usa blob:/data:.
  * En desarrollo se omite: React Refresh necesita eval.
  */
 const csp = [
@@ -14,7 +15,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io",
   "media-src 'self' blob:",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
@@ -65,4 +66,16 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Sentry (solo errores). Los mapas de código se suben únicamente si existe SENTRY_AUTH_TOKEN
+// (variable secreta, solo servidor); sin ella el build funciona igual y solo se pierde la
+// lectura de líneas originales en los errores.
+const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
+
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: sentryAuthToken,
+  silent: true,
+  telemetry: false,
+  sourcemaps: { disable: !sentryAuthToken },
+});
