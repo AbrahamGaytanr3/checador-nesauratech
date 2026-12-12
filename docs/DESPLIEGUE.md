@@ -60,7 +60,7 @@ Migraciones: siempre nuevas, nunca editar las aplicadas; aplicar primero en stag
 - [ ] Backups activos y restauración probada
 - [x] `/api/health` y monitor externo (9-dic-2026)
 - [x] CI en GitHub Actions (lint, tipos, pruebas, build, secretos y pruebas SQL)
-- [ ] Monitoreo de errores (Sentry, requiere aprobación)
+- [ ] Monitoreo de errores (Sentry): programado en la rama `sentry-errores` (PR #1), **en pausa hasta tener mínimo 2 empresas reales** (decisión del dueño, 12-dic-2026)
 - [x] Correos llegan desde `no-reply@nesauratech.com` (probado 8 y 12-dic-2026); revisar spam con otros proveedores
 - [ ] Aviso de privacidad y términos publicados
 - [ ] Empresa piloto creada y administradores capacitados
