@@ -34,7 +34,7 @@ Estado: ✅ hecho · ⏳ pendiente · 🔒 bloquea el lanzamiento · 🟡 convie
 - [x] 🟡 CI con GitHub Actions (11-dic-2026, `.github/workflows/ci.yml`): en cada PR y push a `main` corre lint, typecheck, test, build, escaneo de secretos y `test:db` en PostgreSQL 15. Primera corrida en verde (commit `a6fcd84`). Sin E2E en CI: no hay staging.
 - [ ] 🟡 Región de Vercel cercana a México (hoy Supabase está en us-east-2).
 - [~] 🟡 SMTP (Resend) configurado en `checador-prod` por el usuario. Plantillas de correo en español: por confirmar.
-- [~] 🔒 Enlaces de confirmar correo y recuperar contraseña que no dependan del navegador (`token_hash` + `verifyOtp`): **código desplegado el 12-dic-2026; falta pegar las dos plantillas en Supabase de prod y probar desde la app de Gmail**. Hoy fallan con «expiró o ya se usó» si se abren en otro navegador distinto al que los pidió. Invitaciones: sin problema. Probado el 9-dic-2026: en el mismo navegador sí funcionan.
+- [x] 🔒 Enlaces de confirmar correo y recuperar contraseña que no dependan del navegador (`token_hash` + `verifyOtp`): código desplegado el 12-dic-2026, plantillas «Reset your password» y «Confirm sign up» pegadas en Supabase de `checador-prod` y **probado por el dueño el 12-dic-2026** (recuperar contraseña abriendo el correo y cambiándola con éxito). Invitaciones: sin problema. Pendiente menor: repetir la prueba de «Confirm sign up» con un registro nuevo.
 
 ## 4. Seguridad
 
