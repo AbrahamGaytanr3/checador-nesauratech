@@ -95,7 +95,7 @@ La lista muestra a cada colaborador, destino, fechas y estado: **Programada**, *
 - Cuando alguien reporta que no le llega un correo (invitación o contraseña), revisa spam y reenvía la invitación; los enlaces de contraseña deben abrirse en el mismo navegador donde se pidieron.
 
 ## 8. Soporte
-Si tienes un problema que no puedes resolver con este manual o con tu equipo, escribe a **Soporte_nesauratech@gmail.com**.
+Si tienes un problema que no puedes resolver con este manual o con tu equipo, escribe a **soporte.nesauratech@gmail.com**.
 
 **Horario de atención:** de lunes a viernes, de 8:00 a. m. a 6:00 p. m., excepto días festivos.
 

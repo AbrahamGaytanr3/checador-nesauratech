@@ -100,7 +100,7 @@ Si tu empresa te dio un rol de supervisor o administrador **y** quieres checar, 
 La app usa tu **ubicación** (y la cámara si hay QR) solo para validar tu registro. Si adjuntas una incapacidad, el PDF es un dato de salud y se guarda de forma privada. Consulta el aviso de privacidad de tu empresa. *(Texto definitivo pendiente de revisión legal.)*
 
 ## 9. Soporte
-Si tienes un problema que no puedes resolver con este manual, escribe a **Soporte_nesauratech@gmail.com**.
+Si tienes un problema que no puedes resolver con este manual, escribe a **soporte.nesauratech@gmail.com**.
 
 **Horario de atención:** de lunes a viernes, de 8:00 a. m. a 6:00 p. m., excepto días festivos.
 
