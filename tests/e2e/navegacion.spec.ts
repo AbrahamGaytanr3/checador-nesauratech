@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // Pantallas públicas (Doc 04 §2): ruta → título h1 esperado
 const publicas: Array<[string, string | RegExp]> = [
   ["/login", "Iniciar sesión"],
-  ["/registro", "Registrar mi empresa"],
+  ["/registro", "Registro por invitación"],
   ["/recuperar", "Recuperar contraseña"],
   ["/privacidad", "Aviso de privacidad"],
   ["/terminos", "Términos del servicio"],
@@ -73,18 +73,20 @@ test("login: explica por qué se cerró la sesión de una cuenta desactivada", a
   await expect(page.getByText(/Tu cuenta está desactivada/)).toBeVisible();
 });
 
-test("registro: exige contraseña de 10 caracteres y aceptar el aviso", async ({ page }) => {
+test("registro: el alta es por invitación y no ofrece formulario de registro", async ({ page }) => {
   await page.goto("/registro");
-  await page.getByLabel("Nombre completo").fill("Ana Martínez");
-  await page.getByLabel("Correo electrónico").fill("ana@ejemplo.mx");
-  await page.getByLabel("Contraseña").fill("corta");
-  await page.getByLabel("Nombre de la empresa").fill("Panadería Sol");
-  await page.getByRole("button", { name: "Crear cuenta" }).click();
-  await expect(page.getByText("La contraseña debe tener al menos 10 caracteres.")).toBeVisible();
-  await expect(page.getByText(/Debes aceptar el aviso de privacidad/)).toBeVisible();
-  // Conserva lo escrito (excepto la contraseña).
-  await expect(page.getByLabel("Nombre de la empresa")).toHaveValue("Panadería Sol");
-  await expect(page.getByLabel("Contraseña")).toHaveValue("");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Registro por invitación");
+  await expect(page.getByRole("button", { name: "Crear cuenta" })).toHaveCount(0);
+  await expect(page.getByLabel("Contraseña")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Inicia sesión" })).toBeVisible();
+});
+
+test("portada: una invitación que regresa a la raíz con la sesión se reenvía a /bienvenida", async ({
+  page,
+}) => {
+  await page.goto("/#access_token=falso&refresh_token=falso&type=invite");
+  await expect(page).toHaveURL(/\/bienvenida/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bienvenido al checador");
 });
 
 test("aviso de privacidad y términos están marcados como pendientes de revisión legal", async ({

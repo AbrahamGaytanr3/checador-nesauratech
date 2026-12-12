@@ -1,4 +1,5 @@
 import { Clock, MapPin, QrCode, ShieldCheck } from "lucide-react";
+import { InviteHashRedirect } from "@/components/auth/InviteHashRedirect";
 import { Brand } from "@/components/layout/Brand";
 import { ButtonLink, Card } from "@/components/ui";
 
@@ -28,6 +29,7 @@ const features = [
 export default function Home() {
   return (
     <div className="from-primary-light to-canvas min-h-dvh bg-gradient-to-b">
+      <InviteHashRedirect />
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
         <Brand />
         <ButtonLink href="/login" variant="ghost" size="sm">
@@ -43,7 +45,7 @@ export default function Home() {
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <ButtonLink href="/registro" size="lg">
-            Registrar mi empresa
+            Solicitar alta de mi empresa
           </ButtonLink>
           <ButtonLink href="/login" variant="outline" size="lg">
             Ya tengo cuenta

@@ -28,8 +28,8 @@ Se llena con el cliente. Sin estos datos no se empieza.
 ## 2. Pasos del alta (en este orden)
 
 1. **Antes de empezar, confirmar** que están cerrados los puntos 🔒 de `docs/CHECKLIST_LANZAMIENTO.md` o que tienes aprobados por escrito los que queden abiertos. En particular: aviso de privacidad y términos definitivos, y qué pasa con `/registro` (abierto o solo NesAura).
-2. Registro de la empresa en `https://checador.nesauratech.com/registro` con el correo del administrador. Confirmar el correo (el enlace funciona desde cualquier navegador desde el 12-dic-2026).
-3. Onboarding: nombre, primera sucursal y zona horaria.
+2. **Invitación al administrador** (el registro público está cerrado, decisión del 12-dic-2026): en Supabase de `checador-prod` → Authentication → Users → **Invite user**, con el correo del administrador del cliente. El enlace funciona desde cualquier navegador y vence en 24 horas.
+3. El administrador acepta la invitación, crea su contraseña y completa el onboarding: nombre de la empresa, primera sucursal y zona horaria. Queda como administrador.
 4. **Sucursales**: crear cada una, con geocerca y método de registro.
 5. **Horarios**: crear los de la ficha.
 6. **Personal**: invitar uno por uno, asignando sucursal y horario. Si el administrador también checa, usar «Registrarme como colaborador».

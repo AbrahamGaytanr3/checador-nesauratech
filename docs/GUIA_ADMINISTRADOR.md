@@ -5,8 +5,8 @@
 Sitio: https://checador.nesauratech.com
 
 ## 1. Alta de la empresa
-1. Entra a **Registro**, captura los datos de la empresa y de la primera sucursal (con su zona horaria) y confirma tu correo.
-2. Quien crea la empresa queda como **administrador**.
+1. NesAura Tech te envía una **invitación por correo**. Ábrela, crea tu contraseña e inicia sesión.
+2. Captura los datos de la empresa y de la primera sucursal (con su zona horaria). Quien crea la empresa queda como **administrador**.
 
 ## 2. Configuración inicial (en este orden)
 1. **Sucursales:** crea cada sucursal, su zona horaria y su **geocerca** (punto y radio en el mapa). Elige el método de registro: **GPS**, **QR** o **GPS + QR**. Si una sucursal no define método, usa el de la empresa.

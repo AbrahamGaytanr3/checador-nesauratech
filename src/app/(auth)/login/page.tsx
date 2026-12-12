@@ -20,7 +20,7 @@ export default function LoginPage() {
         <p className="text-ink-muted">
           ¿Tu empresa aún no usa el checador?{" "}
           <Link href="/registro" className="text-primary font-medium hover:underline">
-            Regístrala
+            Solicita tu alta
           </Link>
         </p>
       </div>
