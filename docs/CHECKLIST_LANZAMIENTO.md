@@ -77,7 +77,7 @@ Ya validado por el dueño el 5-dic-2026 en Android/Chrome: entrada, descanso y s
 - [ ] 🟡 Linterna y pantalla encendida del lector QR en la tablet de recepción.
 - [ ] 🟡 GPS con poca precisión, en interiores y fuera de la geocerca.
 - [ ] 🟡 Sin conexión: el mensaje de error aparece y no se guarda nada en silencio.
-- [ ] 🟡 Datos de prueba borrados en producción. **Nota 9-dic-2026:** la empresa «NesAuraTech» de `checador-prod` se usa como **empresa demo** para el recorrido con el cliente; no se borra hasta después de la demo (admin, supervisor y 1 colaborador, 1 horario, 1 geocerca de 40 m, método GPS + QR).
+- [x] 🟡 Datos de prueba borrados en producción. **Hecho el 12-dic-2026 por orden del dueño**: se borraron la empresa demo «NesAuraTech» (2 sucursales, 3 colaboradores, 12 registros de asistencia, 9 intentos, 9 incidencias, 3 ausencias, 27 QR, 29 de auditoría) y los 3 usuarios, en una sola operación con verificación (todas las tablas en 0, RLS y triggers intactos, 12 migraciones). Copia previa entregada al dueño en `respaldo-checador-prod-2026-12-12.json` (no está en el repositorio). **Falta (dueño):** borrar a mano el PDF de ausencia que sigue en Storage → `absence-documents`. Ya no existe empresa demo: el piloto se da de alta desde cero por invitación.
 
 ## 7. Salida a piloto
 
