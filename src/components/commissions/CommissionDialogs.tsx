@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, CalendarDays, ExternalLink, LocateFixed, MessageCircle, Plus } from "lucide-react";
+import { Ban, CalendarDays, ExternalLink, LocateFixed, MapPin, MessageCircle, Plus, Search } from "lucide-react";
 import { useRef, useState } from "react";
 import { TimezoneSelect } from "@/components/auth/TimezoneSelect";
 import { ActionDialog } from "@/components/ops/ActionDialog";
@@ -11,7 +11,10 @@ import {
   updateCommissionDatesAction,
 } from "@/lib/commissions/actions";
 import type { FormState } from "@/lib/auth/actions";
+import { parseCoordinates, suggestDestinationName } from "@/lib/commissions/geo";
 import { shareMessage } from "./CommissionBits";
+
+type Hit = { label: string; lat: string; lng: string };
 
 const textareaClass =
   "border-line bg-surface text-ink aria-[invalid=true]:border-danger block w-full rounded-xl border px-3 py-2 text-base";
@@ -23,6 +26,69 @@ function DestinationFields({ state, defaultTimezone }: { state: Pick<FormState, 
   const [coords, setCoords] = useState({ lat: state.values?.destLat ?? "", lng: state.values?.destLng ?? "" });
   const [locating, setLocating] = useState(false);
   const [geoMessage, setGeoMessage] = useState<string | null>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [searchMessage, setSearchMessage] = useState<string | null>(null);
+  const [hits, setHits] = useState<Hit[]>([]);
+
+  function applyPoint(lat: string, lng: string, label?: string) {
+    if (latRef.current) latRef.current.value = lat;
+    if (lngRef.current) lngRef.current.value = lng;
+    setCoords({ lat, lng });
+    setHits([]);
+    // Solo sugiere el nombre si la persona aún no escribió uno.
+    if (label && nameRef.current && !nameRef.current.value.trim()) {
+      const suggested = suggestDestinationName(label);
+      if (suggested.length >= 3) nameRef.current.value = suggested;
+    }
+  }
+
+  async function searchPlace() {
+    setSearchMessage(null);
+    setHits([]);
+    const text = query.trim();
+    if (text.length < 3) {
+      setSearchMessage("Escribe una dirección, un lugar, un enlace de Google Maps o las coordenadas.");
+      return;
+    }
+    // Enlaces y coordenadas se leen aquí mismo, sin red.
+    const parsed = parseCoordinates(text);
+    if (parsed.kind === "point") {
+      applyPoint(parsed.point.lat, parsed.point.lng);
+      setSearchMessage("Ubicación tomada del enlace o las coordenadas. Revísala en el mapa antes de guardar.");
+      return;
+    }
+    if (parsed.kind === "short_link") {
+      setSearchMessage(
+        "Ese es un enlace corto de Google Maps y no se puede leer. Ábrelo, copia el enlace largo de la barra del navegador, o escribe la dirección.",
+      );
+      return;
+    }
+    setSearching(true);
+    try {
+      const res = await fetch("/api/geocode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: text }),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; message?: string; results?: Hit[] } | null;
+      if (!res.ok || !data?.ok) {
+        setSearchMessage(data?.message ?? "No se pudo buscar la dirección. Intenta de nuevo o pega las coordenadas.");
+      } else if (!data.results?.length) {
+        setSearchMessage("No encontramos esa dirección. Prueba con calle, colonia y ciudad, o pega el enlace de Google Maps.");
+      } else {
+        setHits(data.results);
+        setSearchMessage(
+          data.results.length === 1 ? "Encontramos 1 resultado. Tócalo para usarlo." : "Elige el resultado correcto.",
+        );
+      }
+    } catch {
+      setSearchMessage("Sin conexión. Revisa tu internet o pega las coordenadas.");
+    } finally {
+      setSearching(false);
+    }
+  }
 
   function useCurrentLocation() {
     if (!("geolocation" in navigator)) {
@@ -60,8 +126,59 @@ function DestinationFields({ state, defaultTimezone }: { state: Pick<FormState, 
 
   return (
     <>
+      <div className="border-line bg-canvas space-y-2 rounded-xl border p-3">
+        <Field
+          label="Buscar el destino"
+          hint="Escribe la dirección o el lugar, o pega un enlace de Google Maps o las coordenadas."
+        >
+          {(p) => (
+            <Input
+              {...p}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void searchPlace();
+                }
+              }}
+              placeholder="Ej. Av. Insurgentes Sur 1602, CDMX"
+              maxLength={300}
+              autoComplete="off"
+            />
+          )}
+        </Field>
+        <Button type="button" size="sm" onClick={() => void searchPlace()} loading={searching} icon={<Search aria-hidden="true" className="size-4" />}>
+          Buscar
+        </Button>
+        {searchMessage && (
+          <p role="status" className="text-ink-muted text-sm">
+            {searchMessage}
+          </p>
+        )}
+        {hits.length > 0 && (
+          <ul className="space-y-1.5">
+            {hits.map((h) => (
+              <li key={`${h.lat},${h.lng}`}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    applyPoint(h.lat, h.lng, h.label);
+                    setSearchMessage(`Ubicación elegida: ${h.label}. Revísala en el mapa antes de guardar.`);
+                  }}
+                  className="border-line bg-surface hover:bg-primary-light flex min-h-11 w-full items-start gap-2 rounded-lg border px-3 py-2 text-left text-sm"
+                >
+                  <MapPin aria-hidden="true" className="text-primary mt-0.5 size-4 shrink-0" />
+                  <span>{h.label}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="text-ink-muted text-xs">Búsqueda con datos de © OpenStreetMap contributors.</p>
+      </div>
       <Field label="Nombre del destino" hint="Por ejemplo: Obra Tijuana, Cliente Querétaro." error={state.errors?.destinationName}>
-        {(p) => <Input name="destinationName" required minLength={3} maxLength={80} defaultValue={state.values?.destinationName} {...p} />}
+        {(p) => <Input ref={nameRef} name="destinationName" required minLength={3} maxLength={80} defaultValue={state.values?.destinationName} {...p} />}
       </Field>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Latitud" error={state.errors?.destLat}>

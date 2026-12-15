@@ -190,3 +190,5 @@ El dueño entregó el paquete legal v2 (aviso de privacidad, términos y contrat
 - **Abiertos para el dueño:** el plazo de «menos de 12 horas» para suprimir los datos al cancelar **lo ejecuta NesAura a mano** (no hay borrado automático en la app); jurisdicción del contrato (`[CIUDAD Y ESTADO]`); IVA y fechas de pago por cliente; el sitio `nesauratech.com/privacidad` no se actualizó (el Aviso apunta ahora a `checador.nesauratech.com/privacidad`).
 - **Si cambia el sistema, hay que actualizar los textos:** activar Sentry u otra analítica, la segunda entrega de comisiones (recorrido: dejaría de ser cierto «sin rastreo continuo») o cambiar de proveedor/región.
 - Los manuales siguen en la rama de la etapa 11; al unirla, enlazar «Tus datos» al aviso publicado.
+
+- [ ] Decidir si se agrega OpenStreetMap (búsqueda de direcciones de comisiones) a la lista de proveedores del Aviso de privacidad (sección 7). No se envían datos de colaboradores: solo el texto de la dirección que escribe el admin/supervisor.

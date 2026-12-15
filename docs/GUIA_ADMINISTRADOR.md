@@ -86,7 +86,7 @@ Una **comisión** asigna a un colaborador un **destino** (punto en el mapa y rad
 1. Entra a **Comisiones** y pulsa **Nueva comisión**.
 2. Elige el **colaborador**.
 3. Escribe el **nombre del destino** (3 a 80 caracteres; por ejemplo «Obra Tijuana»).
-4. Captura **latitud y longitud** del destino, o pulsa **Usar mi ubicación actual** si estás ahí; «Ver en mapa» te deja comprobar el punto.
+4. Indica **dónde es el destino**, como te quede más fácil: escribe la **dirección o el lugar** en «Buscar el destino» y pulsa **Buscar** (elige el resultado correcto de la lista); **pega un enlace largo de Google Maps** o las **coordenadas** («19.4326, -99.1332»); o pulsa **Usar mi ubicación actual** si estás ahí. Se llenan solos latitud y longitud, y el nombre se sugiere si lo dejaste vacío. Revisa siempre el punto con «Ver en mapa».
 5. Define el **radio** (10 a 5000 m; propuesto: 150 m). Estar dentro de ese radio, más la tolerancia de la empresa, permite registrar.
 6. Elige la **zona horaria del destino** y las fechas **Del** y **Al (incluido)**. Puedes agregar notas.
 7. Pulsa **Crear comisión**. Desde su fecha de inicio, el colaborador registra en el destino.
@@ -117,7 +117,7 @@ La lista muestra a cada colaborador, destino, fechas y estado: **Programada**, *
 ### Limitaciones actuales
 - Los **reportes y el Excel** marcan las jornadas cuya **entrada** se registró en comisión (columna «En comisión» con el destino y «Días en comisión» en el resumen). Si una jornada empieza en la sucursal y termina ya en comisión, no se marca.
 - **No hay recorrido** del viaje, puntos de control ni registro sin conexión (segunda entrega, sin empezar).
-- No hay selector de punto en mapa: se escriben las coordenadas o se toma la ubicación actual.
+- No hay selector de punto en un mapa dibujado: el destino se busca por dirección, se pega un enlace largo de Google Maps o las coordenadas, o se toma la ubicación actual. Los enlaces cortos (maps.app.goo.gl) no se pueden leer: abre el enlace y copia el largo, o escribe la dirección. La búsqueda por dirección cubre México y usa datos de © OpenStreetMap contributors; si no encuentra tu dirección, prueba con calle, colonia y ciudad, o pega el enlace.
 
 ## 7. Seguridad y buenas prácticas
 - Usa contraseñas únicas (mínimo 10 caracteres) y no compartas tu cuenta de administrador.

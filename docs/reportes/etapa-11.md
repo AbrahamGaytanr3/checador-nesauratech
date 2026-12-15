@@ -33,3 +33,12 @@ lint: ✅  typecheck: ✅  test: 291/291  test:db: todas las pruebas pasan (69 a
 
 Pedido tras la prueba del dueño en dev. **Hecho en repo:** migración `20261215080000_commission_edit_dates.sql` (`fn_update_commission_dates`, columnas `edited_by`, `edited_at`, `edit_reason`), pruebas SQL `supabase/tests/15_commission_edit_tests.sql` (casos 50a–50g), botón «Editar fechas» en Comisiones para admin y supervisor con alcance, y guías actualizadas.
 **PENDIENTE:** el turno especial por comisión (decidido por el dueño, pero toca los horarios que usan reportes e incidencias: falta definir el diseño con él). La migración está **aplicada en `checador-dev`** el 15-dic-2026 (`20261215075756 commission_edit_dates`; verificado: `anon` sin EXECUTE, `authenticated` con EXECUTE, 3 columnas nuevas) y **sin aplicar en producción**.
+
+
+## Buscar el destino de la comisión (15-dic-2026)
+
+- Formulario «Nueva comisión»: caja «Buscar el destino» con botón **Buscar**. Acepta dirección o lugar (búsqueda en OpenStreetMap/Nominatim, solo México), enlace largo de Google Maps u OpenStreetMap, o coordenadas. Al elegir un resultado se llenan latitud y longitud y se sugiere el nombre si estaba vacío (nunca pisa el que ya escribió la persona).
+- Servidor: `POST /api/geocode` (`src/lib/geocode/handler.ts`). Exige sesión y rol admin/supervisor, valida la consulta con Zod, identifica la aplicación ante Nominatim (User-Agent con contacto), limita a 20 búsquedas/min por usuario y 1/s global por instancia, guarda caché 10 min en memoria. El navegador no llama a OpenStreetMap: la CSP no cambia.
+- Sin migraciones ni cambios de base de datos. Sin dependencias nuevas.
+- Verificado: pruebas unitarias del lector de coordenadas, del manejador (roles, límites, caché, errores) y del formulario. **PENDIENTE:** no se pudo probar contra el servicio real de Nominatim desde el entorno de desarrollo (red restringida); validar en la vista previa de Dev con una dirección real. El formato de respuesta usado (`jsonv2`: `lat`, `lon`, `display_name`) es el documentado por Nominatim.
+- Nota legal: la dirección que escribe el admin viaja a OpenStreetMap vía nuestro servidor; falta decidir si se agrega a la lista de proveedores del Aviso de privacidad (ver `docs/PENDIENTES.md`).
