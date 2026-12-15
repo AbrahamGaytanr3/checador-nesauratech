@@ -19,6 +19,11 @@ export function SelfRegisterCard({ branches }: { branches: BranchOption[] }) {
             Tu cuenta aún no tiene registro de colaborador. Créalo para poder checar entrada y salida
             y solicitar ausencias. Tu rol no cambia.
           </CardDescription>
+          <p className="text-ink-muted mt-2 text-sm">
+            Para checar necesitas un celular con GPS (y la cámara si la sucursal pide QR). Desde una
+            computadora no podrás registrar entrada ni salida. Si solo administras, no hace falta
+            que te registres.
+          </p>
         </div>
         <FormStatus state={state} />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -12,6 +12,7 @@ import {
   formToObject,
   loginSchema,
   onboardingSchema,
+  profileNameSchema,
   recoverSchema,
   resetPasswordSchema,
   type FieldErrors,
@@ -98,6 +99,13 @@ export async function createCompanyAction(
   if (ctx.company) redirect(destinationFor(ctx));
 
   const supabase = await createSupabaseServerClient();
+  // El nombre del administrador se guarda en su perfil (antes tomaba la parte del correo).
+  const { error: nameError } = await supabase
+    .from("profiles")
+    .update({ full_name: parsed.data.fullName })
+    .eq("id", ctx.userId);
+  if (nameError) console.error("[onboarding:name]", nameError.code, nameError.message);
+
   const { error } = await supabase.rpc("fn_create_company", {
     p_name: parsed.data.companyName,
     p_branch_name: parsed.data.branchName,
@@ -221,6 +229,36 @@ export async function updateCompanyAction(
 
   refresh();
   return { status: "success", message: "Cambios guardados.", values: raw };
+}
+
+// ───────────────────────── Mi nombre (perfil) ─────────────────────────
+export async function updateProfileNameAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const raw = formToObject(formData);
+  const parsed = profileNameSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { status: "error", errors: fieldErrors(parsed.error), values: raw };
+  }
+
+  const ctx = await getSessionContext();
+  if (!ctx) redirect("/login");
+
+  const supabase = await createSupabaseServerClient();
+  // RLS (profiles_update_self): solo la propia fila, y solo la columna full_name.
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ full_name: parsed.data.fullName })
+    .eq("id", ctx.userId)
+    .select("id");
+  if (error || !data || data.length === 0) {
+    if (error) console.error("[profile:name]", error.code, error.message);
+    return { status: "error", message: GENERIC_ERROR, values: raw };
+  }
+
+  refresh();
+  return { status: "success", message: "Nombre guardado.", values: raw };
 }
 
 // ───────────────────────── Cerrar sesión ─────────────────────────
