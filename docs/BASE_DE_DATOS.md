@@ -114,3 +114,9 @@ Devuelve además `off_schedule`: la entrada del día local quedó fuera de la ve
 - **`fn_register_attendance`** (re-creada con el mismo cuerpo más la rama de comisión): con una comisión vigente (fecha local en la zona de la comisión) el método efectivo es **solo GPS**, la geocerca es el destino con su radio, la zona horaria es la de la comisión, no se exige QR y el evento guarda `commission_id`. Los retardos se siguen calculando con la zona de la sucursal (el horario es de la sucursal). Sin comisión vigente el comportamiento es idéntico al anterior (los códigos de respuesta no cambian; la respuesta aceptada agrega `commission_id`).
 - **`fn_my_attendance_state`**: agrega `commission` (id, destino, coordenadas, radio, zona, fechas, `arrived`) o `null`; con comisión, `method` es `gps` y `timezone` la de la comisión.
 
+
+
+## Turno especial de comisión (migración 20261215090000)
+- `schedules.is_special boolean` (oculto en Horarios) y `commissions.shift jsonb` (`schedule_id`, `assignment_id`, `created_ids`, `snapshot`, `from`, `from_start`).
+- `fn_set_commission_shift(p_id, p_start_time, p_end_time, p_break_minutes, p_tolerance_minutes, p_days)` y `fn_clear_commission_shift(p_id)`: SECURITY DEFINER, solo quien supervisa al colaborador; errores `invalid_shift`, `no_shift`, `commission_cancelled`, `commission_finished`, `original_schedule_inactive`, `shift_conflict`.
+- `fn_cancel_commission` y `fn_update_commission_dates` ahora quitan/reaplican el turno. Auxiliares internos `app_commission_shift_from/apply/revert/reapply` (sin EXECUTE para clientes).

@@ -40,7 +40,7 @@ export async function EmployeeOpsSections(props: Props) {
       .order("effective_from", { ascending: false }),
     supabase
       .from("schedules")
-      .select("id, name, branch_id, start_time, end_time, days_of_week, active")
+      .select("id, name, branch_id, start_time, end_time, days_of_week, active, is_special")
       .order("name"),
     supabase
       .from("attendance_events")
@@ -68,7 +68,7 @@ export async function EmployeeOpsSections(props: Props) {
   const schedules = schedulesRes.data ?? [];
   const scheduleMap = new Map(schedules.map((s) => [s.id, s]));
   const assignable = schedules
-    .filter((s) => s.active && (!s.branch_id || s.branch_id === branchId))
+    .filter((s) => s.active && !s.is_special && (!s.branch_id || s.branch_id === branchId))
     .map((s) => ({ id: s.id, label: `${s.name} · ${hhmm(s.start_time)}–${hhmm(s.end_time)} · ${daysLabel(s.days_of_week)}` }));
   const assignments = assignRes.data ?? [];
   const events = eventsRes.data ?? [];

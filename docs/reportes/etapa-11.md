@@ -32,7 +32,7 @@ lint: ✅  typecheck: ✅  test: 291/291  test:db: todas las pruebas pasan (69 a
 ## Editar comisión en curso (15-dic-2026) — parte 1: fechas
 
 Pedido tras la prueba del dueño en dev. **Hecho en repo:** migración `20261215080000_commission_edit_dates.sql` (`fn_update_commission_dates`, columnas `edited_by`, `edited_at`, `edit_reason`), pruebas SQL `supabase/tests/15_commission_edit_tests.sql` (casos 50a–50g), botón «Editar fechas» en Comisiones para admin y supervisor con alcance, y guías actualizadas.
-**PENDIENTE:** el turno especial por comisión (decidido por el dueño, pero toca los horarios que usan reportes e incidencias: falta definir el diseño con él). La migración está **aplicada en `checador-dev`** el 15-dic-2026 (`20261215075756 commission_edit_dates`; verificado: `anon` sin EXECUTE, `authenticated` con EXECUTE, 3 columnas nuevas) y **sin aplicar en producción**.
+El turno especial por comisión se resolvió el 15-dic-2026 (ver la sección siguiente). La migración está **aplicada en `checador-dev`** el 15-dic-2026 (`20261215075756 commission_edit_dates`; verificado: `anon` sin EXECUTE, `authenticated` con EXECUTE, 3 columnas nuevas) y **sin aplicar en producción**.
 
 
 ## Buscar el destino de la comisión (15-dic-2026)
@@ -42,3 +42,13 @@ Pedido tras la prueba del dueño en dev. **Hecho en repo:** migración `20261215
 - Sin migraciones ni cambios de base de datos. Sin dependencias nuevas.
 - Verificado: pruebas unitarias del lector de coordenadas, del manejador (roles, límites, caché, errores) y del formulario. **PENDIENTE:** no se pudo probar contra el servicio real de Nominatim desde el entorno de desarrollo (red restringida); validar en la vista previa de Dev con una dirección real. El formato de respuesta usado (`jsonv2`: `lat`, `lon`, `display_name`) es el documentado por Nominatim.
 - Nota legal: la dirección que escribe el admin viaja a OpenStreetMap vía nuestro servidor; falta decidir si se agrega a la lista de proveedores del Aviso de privacidad (ver `docs/PENDIENTES.md`).
+
+
+## Turno especial de la comisión (15-dic-2026) — opción A
+
+- Decisión del dueño: **opción A**. El turno especial es un horario normal (`schedules.is_special = true`, oculto en Horarios) asignado al colaborador solo durante las fechas de la comisión vía `employee_schedules`; reportes, incidencias y ausencias lo leen sin cambios. Los días de trabajo los elige quien lo configura (resuelve la duda de los fines de semana).
+- Migración `20261215090000_commission_shift.sql`: columnas `schedules.is_special` y `commissions.shift` (jsonb con lo necesario para restaurar), funciones `fn_set_commission_shift` y `fn_clear_commission_shift`, y reemplazo de `fn_cancel_commission` y `fn_update_commission_dates` (cancelar quita el turno; editar fechas lo reaplica). Los auxiliares `app_commission_shift_*` son internos (sin EXECUTE para clientes).
+- Funcionamiento: al aplicar, las asignaciones del colaborador que se traslapan con la comisión se **recortan** (antes · especial · después) y se guarda una copia para **restaurarlas** al quitar el turno, cancelar la comisión o cambiar fechas. En una comisión ya en curso rige desde hoy (los días pasados conservan su horario).
+- Pantalla: casilla en «Nueva comisión» y botones «Turno especial / Cambiar turno / Quitar turno» en Comisiones; el turno se ve bajo el destino. Si el turno falla al crear la comisión, la comisión se conserva y se avisa para reintentar desde la lista.
+- Verificado: pruebas SQL 51a–51n (`supabase/tests/16_commission_shift_tests.sql`), pruebas unitarias de validación y de interfaz. **Aplicada en `checador-dev`; sin aplicar en producción** (requiere aprobación).
+- Límites conocidos: (1) si el administrador cambia a mano las asignaciones del colaborador durante la comisión, al restaurar puede haber conflicto y se muestra un aviso para revisarlas en su ficha; (2) al cancelar o quitar un turno de una comisión ya empezada, los días pasados de la comisión se calculan de nuevo con el horario original; (3) si el horario actual del colaborador está desactivado, no se puede poner el turno hasta reactivarlo o asignar otro.

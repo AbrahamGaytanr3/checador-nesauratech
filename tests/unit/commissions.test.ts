@@ -171,3 +171,40 @@ describe("mensajes de edición de comisión", () => {
     expect(commissionErrorMessage({ message: "commission_overlap" })).toContain("traslapa");
   });
 });
+
+describe("turno especial de la comisión", () => {
+  const base = { commissionId: id, startTime: "08:00", endTime: "17:00", breakMinutes: "30", toleranceMinutes: "10", days: ["1", "2", "3"] };
+
+  it("acepta un turno válido, ordena y quita días repetidos", async () => {
+    const { commissionShiftSchema } = await import("@/lib/validation/commissions");
+    const r = commissionShiftSchema.safeParse({ ...base, days: ["3", "1", "3"] });
+    expect(r.success).toBe(true);
+    if (r.success) {
+      expect(r.data.days).toEqual([1, 3]);
+      expect(r.data.breakMinutes).toBe(30);
+    }
+  });
+
+  it("rechaza entrada = salida, formatos y rangos inválidos y días vacíos", async () => {
+    const { commissionShiftSchema } = await import("@/lib/validation/commissions");
+    expect(commissionShiftSchema.safeParse({ ...base, endTime: "08:00" }).success).toBe(false);
+    expect(commissionShiftSchema.safeParse({ ...base, startTime: "8:00" }).success).toBe(false);
+    expect(commissionShiftSchema.safeParse({ ...base, breakMinutes: "241" }).success).toBe(false);
+    expect(commissionShiftSchema.safeParse({ ...base, toleranceMinutes: "121" }).success).toBe(false);
+    expect(commissionShiftSchema.safeParse({ ...base, days: [] }).success).toBe(false);
+    expect(commissionShiftSchema.safeParse({ ...base, days: ["8"] }).success).toBe(false);
+  });
+
+  it("acepta turnos nocturnos (salida antes que la entrada)", async () => {
+    const { commissionShiftSchema } = await import("@/lib/validation/commissions");
+    expect(commissionShiftSchema.safeParse({ ...base, startTime: "22:00", endTime: "06:00" }).success).toBe(true);
+  });
+
+  it("traduce los errores del servidor al español", () => {
+    for (const code of ["invalid_shift", "no_shift", "original_schedule_inactive", "shift_conflict"]) {
+      const msg = commissionErrorMessage({ message: code });
+      expect(msg).not.toMatch(/No pudimos guardar/);
+      expect(msg).not.toContain(code);
+    }
+  });
+});

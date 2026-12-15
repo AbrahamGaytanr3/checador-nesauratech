@@ -80,3 +80,50 @@ export const updateCommissionDatesSchema = z
     path: ["endsOn"],
     error: "La fecha final debe ser igual o posterior a la inicial (máximo 121 días).",
   });
+
+// ───────────────────────── Turno especial (opción A) ─────────────────────────
+// Es un horario normal que rige solo durante la comisión. El servidor (fn_set_commission_shift) valida de nuevo.
+const timeHHMM = (label: string) =>
+  z
+    .string()
+    .trim()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: `${label}: usa el formato HH:MM.` });
+
+export const shiftFieldsSchema = z
+  .object({
+    startTime: timeHHMM("Entrada"),
+    endTime: timeHHMM("Salida"),
+    breakMinutes: z.coerce
+      .number({ error: "Escribe los minutos de descanso." })
+      .int({ error: "Usa minutos enteros." })
+      .min(0, { error: "Descanso: mínimo 0 minutos." })
+      .max(240, { error: "Descanso: máximo 240 minutos." }),
+    toleranceMinutes: z.coerce
+      .number({ error: "Escribe la tolerancia." })
+      .int({ error: "Usa minutos enteros." })
+      .min(0, { error: "Tolerancia: mínimo 0 minutos." })
+      .max(120, { error: "Tolerancia: máximo 120 minutos." }),
+    days: z
+      .array(z.coerce.number().int().min(1).max(7))
+      .min(1, { error: "Elige al menos un día." })
+      .transform((d) => [...new Set(d)].sort((a, b) => a - b)),
+  })
+  .refine((s) => s.startTime !== s.endTime, {
+    path: ["endTime"],
+    error: "La salida no puede ser a la misma hora que la entrada.",
+  });
+export type ShiftFields = z.infer<typeof shiftFieldsSchema>;
+
+export const commissionShiftSchema = z
+  .object({ commissionId: uuid })
+  .and(shiftFieldsSchema);
+
+export const clearCommissionShiftSchema = z.object({ commissionId: uuid });
+
+export const SHIFT_DEFAULTS = {
+  startTime: "09:00",
+  endTime: "18:00",
+  breakMinutes: "60",
+  toleranceMinutes: "10",
+  days: [1, 2, 3, 4, 5],
+} as const;

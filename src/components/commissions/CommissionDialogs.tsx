@@ -1,15 +1,19 @@
 "use client";
 
-import { Ban, CalendarDays, ExternalLink, LocateFixed, MapPin, MessageCircle, Plus, Search } from "lucide-react";
+import { Ban, CalendarDays, Clock, ExternalLink, LocateFixed, MapPin, MessageCircle, Plus, RotateCcw, Search } from "lucide-react";
 import { useRef, useState } from "react";
 import { TimezoneSelect } from "@/components/auth/TimezoneSelect";
 import { ActionDialog } from "@/components/ops/ActionDialog";
 import { Alert, Button, Field, Input, Select } from "@/components/ui";
 import {
   cancelCommissionAction,
+  clearCommissionShiftAction,
   createCommissionAction,
+  setCommissionShiftAction,
   updateCommissionDatesAction,
 } from "@/lib/commissions/actions";
+import { SHIFT_DEFAULTS } from "@/lib/validation/commissions";
+import { DAY_LABELS } from "@/lib/validation/ops";
 import type { FormState } from "@/lib/auth/actions";
 import { parseCoordinates, suggestDestinationName } from "@/lib/commissions/geo";
 import { shareMessage } from "./CommissionBits";
@@ -235,6 +239,118 @@ function DestinationFields({ state, defaultTimezone }: { state: Pick<FormState, 
   );
 }
 
+export type ShiftValues = {
+  startTime: string;
+  endTime: string;
+  breakMinutes: string;
+  toleranceMinutes: string;
+  days: number[];
+};
+
+/** Entrada/salida, descanso, tolerancia y días del turno especial (mismos campos que un horario). */
+function ShiftFields({ state, current }: { state: Pick<FormState, "errors" | "values">; current?: ShiftValues }) {
+  const base: ShiftValues = current ?? { ...SHIFT_DEFAULTS, days: [...SHIFT_DEFAULTS.days] };
+  const v = state.values;
+  const checked = v?.days !== undefined ? v.days.split(",").filter(Boolean).map(Number) : base.days;
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Entrada" error={state.errors?.startTime}>
+          {(p) => <Input type="time" name="startTime" required defaultValue={v?.startTime ?? base.startTime} {...p} />}
+        </Field>
+        <Field label="Salida" hint="Si es antes que la entrada, termina al día siguiente." error={state.errors?.endTime}>
+          {(p) => <Input type="time" name="endTime" required defaultValue={v?.endTime ?? base.endTime} {...p} />}
+        </Field>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Descanso (min)" error={state.errors?.breakMinutes}>
+          {(p) => <Input type="number" name="breakMinutes" min={0} max={240} required defaultValue={v?.breakMinutes ?? base.breakMinutes} {...p} />}
+        </Field>
+        <Field label="Tolerancia (min)" hint="Después cuenta como retardo." error={state.errors?.toleranceMinutes}>
+          {(p) => <Input type="number" name="toleranceMinutes" min={0} max={120} required defaultValue={v?.toleranceMinutes ?? base.toleranceMinutes} {...p} />}
+        </Field>
+      </div>
+      <fieldset>
+        <legend className="text-ink mb-1 block text-sm font-medium">Días que trabaja en la comisión</legend>
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(DAY_LABELS).map(([num, label]) => (
+            <label
+              key={num}
+              className="border-line has-checked:border-primary has-checked:bg-primary-light flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 text-sm"
+            >
+              <input type="checkbox" name="days" value={num} defaultChecked={checked.includes(Number(num))} />
+              {label}
+            </label>
+          ))}
+        </div>
+        {state.errors?.days && <p className="text-danger mt-1 text-xs font-medium">{state.errors.days}</p>}
+      </fieldset>
+    </div>
+  );
+}
+
+/** Casilla «Turno especial» del formulario de nueva comisión: muestra los campos solo si se marca. */
+function ShiftSection({ state }: { state: Pick<FormState, "errors" | "values"> }) {
+  const [on, setOn] = useState(state.values?.useShift === "on");
+  return (
+    <div className="border-line space-y-3 rounded-xl border p-3">
+      <label className="flex min-h-11 cursor-pointer items-start gap-2 text-sm font-medium">
+        <input type="checkbox" name="useShift" className="mt-1" checked={on} onChange={(e) => setOn(e.target.checked)} />
+        <span>
+          Usar un turno especial durante la comisión
+          <span className="text-ink-muted block text-xs font-normal">
+            Si no lo marcas, conserva su horario normal. Al terminar la comisión vuelve a su horario de siempre.
+          </span>
+        </span>
+      </label>
+      {on && <ShiftFields state={state} />}
+    </div>
+  );
+}
+
+export function EditCommissionShiftDialog({
+  commissionId,
+  summary,
+  current,
+}: {
+  commissionId: string;
+  summary: string;
+  current: ShiftValues | null;
+}) {
+  return (
+    <ActionDialog
+      triggerLabel={current ? "Cambiar turno" : "Turno especial"}
+      triggerVariant="outline"
+      triggerIcon={<Clock aria-hidden="true" className="size-4" />}
+      title={current ? "Cambiar el turno especial" : "Turno especial de la comisión"}
+      description={`${summary}. Rige durante las fechas de la comisión y después el colaborador vuelve a su horario normal. Si la comisión ya empezó, aplica desde hoy: los días pasados conservan el horario que tenían.`}
+      action={setCommissionShiftAction}
+      hidden={{ commissionId }}
+      submitLabel="Guardar turno"
+    >
+      {(state) => <ShiftFields state={state} current={current ?? undefined} />}
+    </ActionDialog>
+  );
+}
+
+export function ClearCommissionShiftDialog({ commissionId, summary }: { commissionId: string; summary: string }) {
+  return (
+    <ActionDialog
+      triggerLabel="Quitar turno"
+      triggerVariant="ghost"
+      triggerIcon={<RotateCcw aria-hidden="true" className="size-4" />}
+      title="Quitar el turno especial"
+      description={`${summary}. El colaborador vuelve a su horario normal durante toda la comisión.`}
+      action={clearCommissionShiftAction}
+      hidden={{ commissionId }}
+      submitLabel="Quitar turno"
+      submitVariant="danger"
+    >
+      {() => <p className="text-ink-muted text-sm">Las asistencias ya registradas no cambian.</p>}
+    </ActionDialog>
+  );
+}
+
 export function CreateCommissionDialog({
   employees,
   today,
@@ -280,6 +396,7 @@ export function CreateCommissionDialog({
               {(p) => <Input type="date" name="endsOn" required defaultValue={state.values?.endsOn ?? today} {...p} />}
             </Field>
           </div>
+          <ShiftSection state={state} />
           <Field label="Notas (opcional)" error={state.errors?.notes}>
             {(p) => <textarea name="notes" maxLength={500} rows={2} defaultValue={state.values?.notes} className={textareaClass} {...p} />}
           </Field>

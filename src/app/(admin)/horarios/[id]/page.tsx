@@ -25,6 +25,7 @@ async function ScheduleDetail({ id, aviso }: { id: string; aviso?: string }) {
       .from("schedules")
       .select("id, name, branch_id, start_time, end_time, break_minutes, tolerance_minutes, days_of_week, crosses_midnight, active")
       .eq("id", id)
+      .eq("is_special", false)
       .maybeSingle(),
     supabase.from("branches").select("id, name, status").order("name"),
     supabase

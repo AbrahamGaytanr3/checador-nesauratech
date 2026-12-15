@@ -267,6 +267,7 @@ export type Database = {
           id: string
           notes: string | null
           radius_m: number
+          shift: Json | null
           starts_on: string
           status: Database["public"]["Enums"]["commission_status"]
           timezone: string
@@ -290,6 +291,7 @@ export type Database = {
           id?: string
           notes?: string | null
           radius_m: number
+          shift?: Json | null
           starts_on: string
           status?: Database["public"]["Enums"]["commission_status"]
           timezone: string
@@ -312,6 +314,7 @@ export type Database = {
           id?: string
           notes?: string | null
           radius_m?: number
+          shift?: Json | null
           starts_on?: string
           status?: Database["public"]["Enums"]["commission_status"]
           timezone?: string
@@ -737,6 +740,7 @@ export type Database = {
           days_of_week: number[]
           end_time: string
           id: string
+          is_special: boolean
           name: string
           start_time: string
           tolerance_minutes: number
@@ -752,6 +756,7 @@ export type Database = {
           days_of_week?: number[]
           end_time: string
           id?: string
+          is_special?: boolean
           name: string
           start_time: string
           tolerance_minutes?: number
@@ -767,6 +772,7 @@ export type Database = {
           days_of_week?: number[]
           end_time?: string
           id?: string
+          is_special?: boolean
           name?: string
           start_time?: string
           tolerance_minutes?: number
@@ -919,6 +925,21 @@ export type Database = {
       }
       fn_cancel_commission: {
         Args: { p_id: string; p_reason: string }
+        Returns: string
+      }
+      fn_set_commission_shift: {
+        Args: {
+          p_break_minutes: number
+          p_days: number[]
+          p_end_time: string
+          p_id: string
+          p_start_time: string
+          p_tolerance_minutes: number
+        }
+        Returns: string
+      }
+      fn_clear_commission_shift: {
+        Args: { p_id: string }
         Returns: string
       }
       fn_update_commission_dates: {

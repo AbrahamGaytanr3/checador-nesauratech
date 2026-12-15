@@ -11,7 +11,10 @@ import {
 } from "@/components/commissions/CommissionBits";
 import {
   CancelCommissionDialog,
+  ClearCommissionShiftDialog,
   EditCommissionDatesDialog,
+  EditCommissionShiftDialog,
+  type ShiftValues,
   CreateCommissionDialog,
   ShareCommissionButton,
 } from "@/components/commissions/CommissionDialogs";
@@ -19,6 +22,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Badge, Button, EmptyState, Label, Select, Spinner, Table, Td, Th } from "@/components/ui";
 import { requireManager } from "@/lib/auth/guards";
 import { todayKey } from "@/lib/ops/time";
+import { daysLabel } from "@/lib/validation/ops";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Comisiones" };
@@ -47,7 +51,7 @@ async function CommissionList({ sp }: { sp: SearchParams }) {
     supabase
       .from("commissions")
       .select(
-        "id, employee_id, destination_name, dest_lat, dest_lng, radius_m, timezone, starts_on, ends_on, status, notes, cancel_reason",
+        "id, employee_id, destination_name, dest_lat, dest_lng, radius_m, timezone, starts_on, ends_on, status, notes, cancel_reason, shift",
       )
       .order("starts_on", { ascending: false })
       .limit(LIMIT),
@@ -64,6 +68,18 @@ async function CommissionList({ sp }: { sp: SearchParams }) {
     if (estado === "canceladas") return r.phase === "cancelled";
     return true;
   });
+
+  // Turno especial de cada comisión (horario oculto en Horarios): se lee por su id guardado en `shift`.
+  const shiftOf = (shift: unknown): string | null =>
+    shift && typeof shift === "object" && "schedule_id" in shift ? String((shift as { schedule_id: unknown }).schedule_id) : null;
+  const shiftIds = [...new Set(filtered.map((r) => shiftOf(r.shift)).filter((x): x is string => x !== null))];
+  const { data: shiftSchedules } = shiftIds.length
+    ? await supabase
+        .from("schedules")
+        .select("id, start_time, end_time, break_minutes, tolerance_minutes, days_of_week")
+        .in("id", shiftIds)
+    : { data: [] as never[] };
+  const shiftMap = new Map((shiftSchedules ?? []).map((x) => [x.id, x]));
 
   // ¿Ya llegó? = existe un check_in aceptado en esa comisión (regla A).
   const ids = filtered.map((r) => r.id);
@@ -135,6 +151,16 @@ async function CommissionList({ sp }: { sp: SearchParams }) {
                 const e = empMap.get(c.employee_id);
                 const summary = `${c.destination_name} del ${rangeText(c.starts_on, c.ends_on)}${e ? ` · ${e.full_name}` : ""}`;
                 const live = c.phase === "scheduled" || c.phase === "in_progress";
+                const sh = shiftMap.get(shiftOf(c.shift) ?? "");
+                const shiftValues: ShiftValues | null = sh
+                  ? {
+                      startTime: sh.start_time.slice(0, 5),
+                      endTime: sh.end_time.slice(0, 5),
+                      breakMinutes: String(sh.break_minutes),
+                      toleranceMinutes: String(sh.tolerance_minutes),
+                      days: sh.days_of_week,
+                    }
+                  : null;
                 return (
                   <tr key={c.id}>
                     <Td>
@@ -155,6 +181,11 @@ async function CommissionList({ sp }: { sp: SearchParams }) {
                         {c.destination_name}
                       </span>
                       <p className="text-ink-muted text-xs">Radio {c.radius_m} m · {c.timezone}</p>
+                      {shiftValues && (
+                        <p className="text-ink-muted text-xs">
+                          Turno especial: {shiftValues.startTime}–{shiftValues.endTime} · {daysLabel(shiftValues.days)}
+                        </p>
+                      )}
                       {c.notes && <p className="text-ink-muted text-xs">{c.notes}</p>}
                       {c.cancel_reason && <p className="text-ink-muted text-xs">Cancelada: {c.cancel_reason}</p>}
                     </Td>
@@ -190,6 +221,8 @@ async function CommissionList({ sp }: { sp: SearchParams }) {
                             started={c.phase === "in_progress"}
                           />
                         )}
+                        {live && <EditCommissionShiftDialog commissionId={c.id} summary={summary} current={shiftValues} />}
+                        {live && shiftValues && <ClearCommissionShiftDialog commissionId={c.id} summary={summary} />}
                         {live && <CancelCommissionDialog commissionId={c.id} summary={summary} />}
                       </div>
                     </Td>

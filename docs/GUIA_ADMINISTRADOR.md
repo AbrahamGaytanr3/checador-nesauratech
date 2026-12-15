@@ -106,6 +106,9 @@ La lista muestra a cada colaborador, destino, fechas y estado: **Programada**, *
 ### Editar fechas
 **Editar fechas** (en comisiones vigentes o programadas) permite **extender o acortar** los días. Pide un **motivo de al menos 10 caracteres**, que queda en la auditoría junto con quién y cuándo lo cambió. Reglas: los días que **ya tienen registros** no se pueden quitar; no se puede mover el inicio al pasado ni dejar la comisión terminada; y no puede traslaparse con otra comisión vigente del mismo colaborador. Una comisión cancelada o terminada ya no se edita.
 
+### Turno especial
+Al crear la comisión puedes marcar **«Usar un turno especial durante la comisión»** y escribir entrada, salida, descanso, tolerancia y **los días que trabaja** (por ejemplo, incluir o no el sábado). También puedes ponerlo, **cambiarlo o quitarlo** después con los botones **Turno especial / Cambiar turno / Quitar turno** de la lista. El turno rige **solo durante las fechas de la comisión**; al terminar, el colaborador vuelve a su horario de siempre. Reportes, incidencias y ausencias lo usan igual que cualquier horario. Si la comisión **ya empezó**, el turno aplica **desde hoy** y los días pasados conservan el horario que tenían. Si cambias las fechas de la comisión, el turno se ajusta solo; si la cancelas o quitas el turno, el horario anterior se restaura. El turno especial **no aparece en Horarios** (se administra desde Comisiones). Si el horario actual del colaborador está desactivado, primero reactívalo o asígnale otro.
+
 ### Cancelar
 **Cancelar** pide un **motivo de al menos 10 caracteres** y queda en la auditoría. El colaborador vuelve a registrar en su sucursal. **Los registros ya hechos en la comisión se conservan.**
 

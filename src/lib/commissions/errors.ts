@@ -21,6 +21,16 @@ export function commissionErrorMessage(error: DbError): string {
   if (msg.includes("dates_exclude_events")) {
     return "Ya hay registros en esos días de la comisión. Las fechas nuevas deben incluirlos.";
   }
+  if (msg.includes("invalid_shift")) {
+    return "Revisa el turno: entrada y salida distintas, descanso de 0 a 240 min, tolerancia de 0 a 120 min y al menos un día.";
+  }
+  if (msg.includes("no_shift")) return "Esta comisión no tiene turno especial.";
+  if (msg.includes("original_schedule_inactive")) {
+    return "El horario actual del colaborador está desactivado. Reactívalo o asígnale otro antes de poner un turno especial.";
+  }
+  if (msg.includes("shift_conflict")) {
+    return "Los horarios del colaborador cambiaron durante la comisión y no se pueden ajustar solos. Revisa sus horarios en su ficha.";
+  }
   if (msg.includes("already_cancelled")) return "Esa comisión ya estaba cancelada.";
   if (msg.includes("forbidden") || error.code === "42501") return "No tienes permiso sobre este colaborador o comisión.";
   return "No pudimos guardar los cambios. Intenta de nuevo en un momento.";
