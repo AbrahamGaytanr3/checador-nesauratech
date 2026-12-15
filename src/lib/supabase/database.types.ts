@@ -688,11 +688,65 @@ export type Database = {
           },
         ]
       }
+      qr_displays: {
+        Row: {
+          branch_id: string
+          company_id: string
+          created_at: string
+          created_by: string | null
+          device_token_hash: string | null
+          id: string
+          last_seen_at: string | null
+          name: string
+          paired_at: string | null
+          pairing_code_hash: string | null
+          pairing_expires_at: string | null
+          revoked_at: string | null
+        }
+        Insert: {
+          branch_id: string
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          device_token_hash?: string | null
+          id?: string
+          last_seen_at?: string | null
+          name: string
+          paired_at?: string | null
+          pairing_code_hash?: string | null
+          pairing_expires_at?: string | null
+          revoked_at?: string | null
+        }
+        Update: {
+          branch_id?: string
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          device_token_hash?: string | null
+          id?: string
+          last_seen_at?: string | null
+          name?: string
+          paired_at?: string | null
+          pairing_code_hash?: string | null
+          pairing_expires_at?: string | null
+          revoked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "qr_displays_branch_id_company_id_fkey"
+            columns: ["branch_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "company_id"]
+          },
+        ]
+      }
       qr_tokens: {
         Row: {
           branch_id: string
           company_id: string
           created_at: string
+          display_id: string | null
           expires_at: string
           id: string
           issued_by: string | null
@@ -703,6 +757,7 @@ export type Database = {
           branch_id: string
           company_id: string
           created_at?: string
+          display_id?: string | null
           expires_at: string
           id?: string
           issued_by?: string | null
@@ -713,6 +768,7 @@ export type Database = {
           branch_id?: string
           company_id?: string
           created_at?: string
+          display_id?: string | null
           expires_at?: string
           id?: string
           issued_by?: string | null
@@ -726,6 +782,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "branches"
             referencedColumns: ["id", "company_id"]
+          },
+          {
+            foreignKeyName: "qr_tokens_display_id_fkey"
+            columns: ["display_id"]
+            isOneToOne: false
+            referencedRelation: "qr_displays"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1104,6 +1167,34 @@ export type Database = {
       }
       fn_detect_missing_check_ins: { Args: { p_days?: number }; Returns: number }
       fn_detect_open_shifts: { Args: { p_hours?: number }; Returns: number }
+      fn_create_qr_display: {
+        Args: { p_branch_id: string; p_name: string }
+        Returns: {
+          code_expires_at: string
+          display_id: string
+          pairing_code: string
+        }[]
+      }
+      fn_display_issue_qr: {
+        Args: { p_device_token: string }
+        Returns: {
+          branch_name: string
+          display_name: string
+          expires_at: string
+          qr_id: string
+          token: string
+          tz: string
+        }[]
+      }
+      fn_pair_qr_display: {
+        Args: { p_code: string }
+        Returns: {
+          branch_name: string
+          device_token: string
+          display_name: string
+        }[]
+      }
+      fn_revoke_qr_display: { Args: { p_display_id: string }; Returns: undefined }
       fn_issue_qr: {
         Args: { p_branch_id: string }
         Returns: {

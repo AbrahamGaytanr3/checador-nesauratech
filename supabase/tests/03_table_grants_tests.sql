@@ -21,7 +21,8 @@ declare
     "subscriptions":      ["select"],
     "absences":           ["select"],
     "branch_holidays":    ["select"],
-    "commissions":        ["select"]
+    "commissions":        ["select"],
+    "qr_displays":        ["select"]
   }';
   v_op text;
   v_has boolean;

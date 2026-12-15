@@ -13,7 +13,8 @@ Migración: `supabase/migrations/20261127000001_init_schema.sql` · Pruebas: `su
 | `employees` | Colaboradores, vínculo opcional a cuenta, baja lógica | Admin (sin borrado) |
 | `schedules`, `employee_schedules` | Horarios, tolerancias, días, turnos nocturnos (`crosses_midnight`) | Admin |
 | `geofences` | Círculos autorizados por sucursal (centro + radio) | Admin |
-| `qr_tokens` | Hash SHA-256 de QR dinámicos, expiración y revocación | Solo `fn_issue_qr` / `fn_revoke_qr` |
+| `qr_tokens` | Hash SHA-256 de QR dinámicos, expiración y revocación (`display_id` = pantalla que lo emitió) | Solo `fn_issue_qr` / `fn_revoke_qr` / `fn_display_issue_qr` |
+| `qr_displays` | Pantallas QR vinculadas (tabletas de recepción): hash del código de vinculación y de la credencial | Solo `fn_create_qr_display` / `fn_pair_qr_display` / `fn_revoke_qr_display` |
 | `attendance_events` | Eventos de asistencia aceptados o anulados (histórico) | Solo funciones |
 | `attendance_attempts` | Intentos rechazados (sin coordenadas) | Solo funciones |
 | `incidents` | Retardos, correcciones, faltantes | Funciones; supervisor/admin actualizan estado y nota |
@@ -90,6 +91,14 @@ Máquina de estados:
 - **Solo cuentan las ausencias aprobadas.** `fn_employee_day_info(colaborador, día)` devuelve el festivo (prioridad) o la ausencia aprobada. `fn_detect_missing_check_ins` (re-creada) ya no genera faltas en días cubiertos.
 - **Comprobante de incapacidad** (dato de salud): bucket privado `absence-documents` (5 MB, solo PDF), ruta `<company_id>/<employee_id>/<uuid>.pdf`. Políticas de storage solo para `select` e `insert` (sin update ni delete): lo ven el propio colaborador y la gestión con alcance (`app_can_access_absence_doc`).
 - **Reportes** (se re-crearon, columnas nuevas): `fn_attendance_report` agrega `special_day`/`special_label` (jornada trabajada en festivo o ausencia); `fn_attendance_summary` agrega días de vacación, permiso con/sin goce, incapacidad, falta injustificada, festivo y días trabajados en día especial, y ahora lista a todos los colaboradores activos (con ceros). Nueva `fn_absence_report(desde, hasta, sucursal?, colaborador?)`: una fila por colaborador y día especial; omite los días de descanso del horario salvo que haya trabajado.
+
+### Pantallas QR vinculadas (migración `20261215100000_qr_displays.sql`, prueba 52 en `supabase/tests/17_qr_displays_tests.sql`)
+
+- Una tableta de recepción no usa sesión de persona. Admin/supervisor con alcance genera un **código de vinculación** (`fn_create_qr_display(p_branch_id, p_name)` → `{display_id, pairing_code, code_expires_at}`; 10 caracteres sin 0/O/1/I = 50 bits, vale 15 min, de un solo uso, se devuelve una sola vez). Máximo 10 pantallas activas por sucursal; al crear se limpian los códigos vencidos o revocados que nadie canjeó.
+- `fn_pair_qr_display(p_code)` (**ejecutable por `anon`**): canjea el código y devuelve la credencial (64 hex, solo su hash SHA-256 queda guardado). Vencido, usado, revocado, inexistente o sucursal inactiva responden igual: `invalid_code`.
+- `fn_display_issue_qr(p_device_token)` (**ejecutable por `anon`**): emite un QR de la sucursal de la pantalla con la vigencia de la empresa (`issued_by` nulo, `display_id` de la pantalla). `invalid_device` = credencial desconocida o revocada; `forbidden` = sucursal o empresa desactivada.
+- `fn_revoke_qr_display(p_display_id)`: invalida la credencial y revoca los QR vigentes que esa pantalla emitió. Todo se audita en `audit_logs` sin hashes ni secretos.
+- La app guarda la credencial en una **cookie httpOnly** (`qr_display`, `sameSite=strict`, ruta `/api/qr/display`, 400 días): la página nunca la ve. El canje tiene límite de 8 intentos por IP cada 5 minutos (en memoria de cada instancia) además de los 50 bits del código.
 
 ## Pendiente de definir antes de producción
 
