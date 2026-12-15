@@ -51,6 +51,8 @@ export const RATE_LIMITS = {
   recover: { limit: 5, windowMs: 15 * 60_000 },
   /** Por usuario: una persona registra 4 movimientos al día; 6/min deja margen para reintentos. */
   attendance: { limit: 6, windowMs: 60_000 },
+  /** Canje de códigos de vinculación (sin sesión): por IP. El código tiene 50 bits y vence en 15 min. */
+  qrPair: { limit: 8, windowMs: 5 * 60_000 },
 } satisfies Record<string, RateLimitRule>;
 
 export function retryMessage(retryAfterMs: number): string {

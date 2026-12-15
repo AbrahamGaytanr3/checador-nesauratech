@@ -215,8 +215,8 @@ export function CheckInPanel({ method, allowedActions, deps }: CheckInPanelProps
   return (
     <div className="flex flex-col items-center gap-4 text-center">
       {usesQr && phase.name === "idle" && (
-        <p className="text-ink-muted flex items-center gap-1 text-sm">
-          <QrCode aria-hidden="true" className="size-4" />
+        <p className="text-ink-muted text-sm">
+          <QrCode aria-hidden="true" className="mr-1 inline size-4 align-text-bottom" />
           {method === "gps_qr"
             ? "Se verificará tu ubicación y luego escanearás el QR de la sucursal."
             : "Al pulsar se abrirá la cámara para escanear el QR de la sucursal."}

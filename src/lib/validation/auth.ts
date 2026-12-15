@@ -73,9 +73,14 @@ export const resetPasswordSchema = z
   });
 
 export const onboardingSchema = z.object({
+  fullName: trimmed("tu nombre", 2, 160),
   companyName: trimmed("el nombre de la empresa", 2, 120),
   branchName: trimmed("el nombre de la primera sucursal", 2, 120),
   timezone,
+});
+
+export const profileNameSchema = z.object({
+  fullName: trimmed("tu nombre", 2, 160),
 });
 
 export const companySettingsSchema = z.object({

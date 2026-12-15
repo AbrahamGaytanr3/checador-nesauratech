@@ -10,12 +10,12 @@ Requisito: etapas 1–8 y 10 cerradas. Origen: videollamada del dueño con el cl
 5. **Zona horaria**: se elige al crear la comisión (por defecto, la de la sucursal del colaborador).
 6. El colaborador registra **al llegar** al destino (no al salir de casa).
 
-## Reglas de negocio propuestas — A CONFIRMAR con el dueño antes de programar
+## Reglas de negocio — CONFIRMADAS por el dueño el 12-dic-2026 (A, B y C)
 A. **La llegada es la primera entrada validada en el destino.** No hay evento nuevo de «llegada»: el `check_in` registrado dentro de la geocerca de la comisión es la llegada, y la comisión guarda `arrived_at` (se calcula de ese evento).
 B. **Durante los días de la comisión no se exige el QR de la sucursal**: el método efectivo es solo GPS contra el destino (el QR es de la sucursal y el colaborador no está ahí).
 C. **Mientras la comisión esté vigente (entre su fecha de inicio y fin, en la zona horaria de la comisión), el colaborador no registra en su sucursal habitual**: toda marcación se valida contra el destino. Si necesita volver a la sucursal antes de que termine, la gestión cancela o acorta la comisión.
 
-## Modelo propuesto (migración nueva; nada de lo existente se edita)
+## Modelo (implementado en `supabase/migrations/20261212110000_commissions.sql`; el estado guardado es solo `active`/`cancelled` y las fases «programada / en curso / terminada» se derivan de las fechas)
 - Tabla `commissions`: `id`, `company_id`, `employee_id`, `destination_name`, `dest_lat`, `dest_lng`, `radius_m`, `timezone`, `starts_on`, `ends_on`, `status` (`scheduled`, `active`, `completed`, `cancelled` — derivado de fechas salvo `cancelled`), `notes`, `created_by`, `cancelled_by`, `cancel_reason`, `created_at`. Llaves foráneas compuestas `(id, company_id)`, sin traslape de fechas por colaborador.
 - `attendance_events.commission_id` (nulo si no es de una comisión) para que el reporte distinga los registros.
 - Funciones nuevas `SECURITY DEFINER`: `fn_create_commission(...)`, `fn_cancel_commission(p_id, p_reason)` (motivo ≥ 10 caracteres). Auditoría con el mismo disparador que el resto de tablas.

@@ -14,6 +14,7 @@ export const PROTECTED_PREFIXES = [
   "/configuracion",
   "/incidencias",
   "/ausencias",
+  "/comisiones",
   "/festivos",
   "/permisos",
   "/auditoria",

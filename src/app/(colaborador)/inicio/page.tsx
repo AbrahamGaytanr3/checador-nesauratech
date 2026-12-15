@@ -1,6 +1,7 @@
 import { Clock, Coffee, LogIn, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { mapUrl, rangeText } from "@/components/commissions/CommissionBits";
 import { CheckInPanel } from "@/components/checador/CheckInPanel";
 import { LiveClock } from "@/components/checador/LiveClock";
 import { CollaboratorHeader } from "@/components/layout/CollaboratorHeader";
@@ -47,6 +48,20 @@ async function Checador() {
 
   const s = parsed.data;
   const ui = stateUi[s.state];
+
+  // Comisión programada (aún no vigente): la función del servidor solo devuelve la vigente.
+  // RLS: el colaborador solo lee sus propias comisiones.
+  const today = localDateKey(s.server_now, s.timezone);
+  const { data: upcomingRows } = s.commission
+    ? { data: null }
+    : await supabase
+        .from("commissions")
+        .select("destination_name, dest_lat, dest_lng, radius_m, starts_on, ends_on")
+        .eq("status", "active")
+        .gt("starts_on", today)
+        .order("starts_on", { ascending: true })
+        .limit(1);
+  const upcoming = upcomingRows?.[0] ?? null;
   const last = s.last_event;
   const lastIsToday = last && localDateKey(last.server_timestamp, s.timezone) === localDateKey(s.server_now, s.timezone);
 
@@ -63,6 +78,28 @@ async function Checador() {
       </CollaboratorHeader>
 
       <div className="-mt-6 flex flex-col gap-4 px-4">
+        {s.commission && (
+          <Alert tone="info" title={`Comisión: ${s.commission.destination_name}`}>
+            Del {rangeText(s.commission.starts_on, s.commission.ends_on)}. Registra tu asistencia estando en el destino
+            (a menos de {s.commission.radius_m} m). {s.commission.arrived ? "Tu llegada ya quedó registrada." : "Aún no registras tu llegada."}
+          </Alert>
+        )}
+
+        {upcoming && (
+          <Alert tone="info" title={`Próxima comisión: ${upcoming.destination_name}`}>
+            Del {rangeText(upcoming.starts_on, upcoming.ends_on)}. Desde el primer día registrarás tu asistencia
+            en el destino (a menos de {upcoming.radius_m} m) y no en tu sucursal.{" "}
+            <a
+              href={mapUrl(Number(upcoming.dest_lat), Number(upcoming.dest_lng))}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary font-medium underline"
+            >
+              Ver destino en el mapa
+            </a>
+          </Alert>
+        )}
+
         <Card className="flex flex-col items-center gap-4">
           <Badge tone={ui.tone} icon={<ui.icon aria-hidden="true" className="size-3.5" />}>
             Estado: {ui.label}

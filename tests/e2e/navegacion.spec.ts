@@ -45,6 +45,7 @@ const protegidas = [
   "/configuracion",
   "/incidencias",
   "/ausencias",
+  "/comisiones",
   "/festivos",
   "/permisos",
   "/reportes",

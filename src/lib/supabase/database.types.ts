@@ -66,6 +66,7 @@ export type Database = {
         Row: {
           accuracy_m: number | null
           branch_id: string
+          commission_id: string | null
           company_id: string
           created_at: string
           created_by: string | null
@@ -90,6 +91,7 @@ export type Database = {
         Insert: {
           accuracy_m?: number | null
           branch_id: string
+          commission_id?: string | null
           company_id: string
           created_at?: string
           created_by?: string | null
@@ -114,6 +116,7 @@ export type Database = {
         Update: {
           accuracy_m?: number | null
           branch_id?: string
+          commission_id?: string | null
           company_id?: string
           created_at?: string
           created_by?: string | null
@@ -242,6 +245,94 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "companies"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      commissions: {
+        Row: {
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          dest_lat: number
+          dest_lng: number
+          destination_name: string
+          edit_reason: string | null
+          edited_at: string | null
+          edited_by: string | null
+          employee_id: string
+          ends_on: string
+          id: string
+          notes: string | null
+          radius_m: number
+          shift: Json | null
+          starts_on: string
+          status: Database["public"]["Enums"]["commission_status"]
+          timezone: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          dest_lat: number
+          dest_lng: number
+          destination_name: string
+          edit_reason?: string | null
+          edited_at?: string | null
+          edited_by?: string | null
+          employee_id: string
+          ends_on: string
+          id?: string
+          notes?: string | null
+          radius_m: number
+          shift?: Json | null
+          starts_on: string
+          status?: Database["public"]["Enums"]["commission_status"]
+          timezone: string
+        }
+        Update: {
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          dest_lat?: number
+          dest_lng?: number
+          destination_name?: string
+          edit_reason?: string | null
+          edited_at?: string | null
+          edited_by?: string | null
+          employee_id?: string
+          ends_on?: string
+          id?: string
+          notes?: string | null
+          radius_m?: number
+          shift?: Json | null
+          starts_on?: string
+          status?: Database["public"]["Enums"]["commission_status"]
+          timezone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "commissions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commissions_employee_id_company_id_fkey"
+            columns: ["employee_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id", "company_id"]
           },
         ]
       }
@@ -597,11 +688,65 @@ export type Database = {
           },
         ]
       }
+      qr_displays: {
+        Row: {
+          branch_id: string
+          company_id: string
+          created_at: string
+          created_by: string | null
+          device_token_hash: string | null
+          id: string
+          last_seen_at: string | null
+          name: string
+          paired_at: string | null
+          pairing_code_hash: string | null
+          pairing_expires_at: string | null
+          revoked_at: string | null
+        }
+        Insert: {
+          branch_id: string
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          device_token_hash?: string | null
+          id?: string
+          last_seen_at?: string | null
+          name: string
+          paired_at?: string | null
+          pairing_code_hash?: string | null
+          pairing_expires_at?: string | null
+          revoked_at?: string | null
+        }
+        Update: {
+          branch_id?: string
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          device_token_hash?: string | null
+          id?: string
+          last_seen_at?: string | null
+          name?: string
+          paired_at?: string | null
+          pairing_code_hash?: string | null
+          pairing_expires_at?: string | null
+          revoked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "qr_displays_branch_id_company_id_fkey"
+            columns: ["branch_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id", "company_id"]
+          },
+        ]
+      }
       qr_tokens: {
         Row: {
           branch_id: string
           company_id: string
           created_at: string
+          display_id: string | null
           expires_at: string
           id: string
           issued_by: string | null
@@ -612,6 +757,7 @@ export type Database = {
           branch_id: string
           company_id: string
           created_at?: string
+          display_id?: string | null
           expires_at: string
           id?: string
           issued_by?: string | null
@@ -622,6 +768,7 @@ export type Database = {
           branch_id?: string
           company_id?: string
           created_at?: string
+          display_id?: string | null
           expires_at?: string
           id?: string
           issued_by?: string | null
@@ -636,6 +783,13 @@ export type Database = {
             referencedRelation: "branches"
             referencedColumns: ["id", "company_id"]
           },
+          {
+            foreignKeyName: "qr_tokens_display_id_fkey"
+            columns: ["display_id"]
+            isOneToOne: false
+            referencedRelation: "qr_displays"
+            referencedColumns: ["id"]
+          },
         ]
       }
       schedules: {
@@ -649,6 +803,7 @@ export type Database = {
           days_of_week: number[]
           end_time: string
           id: string
+          is_special: boolean
           name: string
           start_time: string
           tolerance_minutes: number
@@ -664,6 +819,7 @@ export type Database = {
           days_of_week?: number[]
           end_time: string
           id?: string
+          is_special?: boolean
           name: string
           start_time: string
           tolerance_minutes?: number
@@ -679,6 +835,7 @@ export type Database = {
           days_of_week?: number[]
           end_time?: string
           id?: string
+          is_special?: boolean
           name?: string
           start_time?: string
           tolerance_minutes?: number
@@ -815,6 +972,43 @@ export type Database = {
       app_is_admin: { Args: { p_company: string }; Returns: boolean }
       app_my_employee_id: { Args: never; Returns: string }
       app_user_company_id: { Args: never; Returns: string }
+      fn_create_commission: {
+        Args: {
+          p_dest_lat: number
+          p_dest_lng: number
+          p_destination_name: string
+          p_employee_id: string
+          p_ends_on: string
+          p_notes?: string
+          p_radius_m: number
+          p_starts_on: string
+          p_timezone: string
+        }
+        Returns: string
+      }
+      fn_cancel_commission: {
+        Args: { p_id: string; p_reason: string }
+        Returns: string
+      }
+      fn_set_commission_shift: {
+        Args: {
+          p_break_minutes: number
+          p_days: number[]
+          p_end_time: string
+          p_id: string
+          p_start_time: string
+          p_tolerance_minutes: number
+        }
+        Returns: string
+      }
+      fn_clear_commission_shift: {
+        Args: { p_id: string }
+        Returns: string
+      }
+      fn_update_commission_dates: {
+        Args: { p_ends_on: string; p_id: string; p_reason: string; p_starts_on: string }
+        Returns: string
+      }
       fn_correct_attendance: {
         Args: {
           p_action: string
@@ -916,6 +1110,8 @@ export type Database = {
           special_day: string | null
           special_label: string | null
           off_schedule: boolean
+          commission_id: string | null
+          commission_destination: string | null
         }[]
       }
       fn_attendance_summary: {
@@ -937,6 +1133,7 @@ export type Database = {
           unjustified_days: number
           holiday_days: number
           worked_special_days: number
+          commission_days: number
         }[]
       }
       fn_daily_attendance: {
@@ -970,6 +1167,34 @@ export type Database = {
       }
       fn_detect_missing_check_ins: { Args: { p_days?: number }; Returns: number }
       fn_detect_open_shifts: { Args: { p_hours?: number }; Returns: number }
+      fn_create_qr_display: {
+        Args: { p_branch_id: string; p_name: string }
+        Returns: {
+          code_expires_at: string
+          display_id: string
+          pairing_code: string
+        }[]
+      }
+      fn_display_issue_qr: {
+        Args: { p_device_token: string }
+        Returns: {
+          branch_name: string
+          display_name: string
+          expires_at: string
+          qr_id: string
+          token: string
+          tz: string
+        }[]
+      }
+      fn_pair_qr_display: {
+        Args: { p_code: string }
+        Returns: {
+          branch_name: string
+          device_token: string
+          display_name: string
+        }[]
+      }
+      fn_revoke_qr_display: { Args: { p_display_id: string }; Returns: undefined }
       fn_issue_qr: {
         Args: { p_branch_id: string }
         Returns: {
@@ -1044,6 +1269,7 @@ export type Database = {
         | "break_end"
         | "check_out"
       attendance_method: "gps" | "qr" | "gps_qr" | "manual"
+      commission_status: "active" | "cancelled"
       incident_status: "open" | "resolved" | "dismissed"
       record_status: "active" | "inactive"
       registration_method: "gps" | "qr" | "gps_qr"
@@ -1185,6 +1411,7 @@ export const Constants = {
         "check_out",
       ],
       attendance_method: ["gps", "qr", "gps_qr", "manual"],
+      commission_status: ["active", "cancelled"],
       incident_status: ["open", "resolved", "dismissed"],
       record_status: ["active", "inactive"],
       registration_method: ["gps", "qr", "gps_qr"],

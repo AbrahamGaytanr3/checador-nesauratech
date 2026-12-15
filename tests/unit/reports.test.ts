@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { exportParamsSchema, reportFiltersSchema, resolveRange } from "@/lib/reports/filters";
-import { absencesTable, dailyTable, formatMinutes, summaryTable, toCsv, type ShiftRow } from "@/lib/reports/tables";
+import { absencesTable, commissionText, dailyTable, formatMinutes, summaryTable, toCsv, type ShiftRow } from "@/lib/reports/tables";
 
 describe("resolveRange", () => {
   // 2026-12-02 es miércoles
@@ -68,6 +68,8 @@ describe("tablas", () => {
     special_day: null,
     special_label: null,
     off_schedule: false,
+    commission_id: null,
+    commission_destination: null,
   };
 
   it("turno nocturno: la jornada es del día de la entrada y marca las horas del día siguiente", () => {
@@ -108,6 +110,7 @@ describe("ausencias y festivos en reportes", () => {
     work_date: "2026-12-25", check_in_at: "2026-12-25T14:00:00Z", break_start_at: null, break_end_at: null,
     check_out_at: "2026-12-25T22:00:00Z", break_minutes: 0, worked_minutes: 480, late_minutes: 0, is_late: false,
     state: "complete", method: "gps", corrections: 0, special_day: "holiday", special_label: "Navidad", off_schedule: false,
+    commission_id: null, commission_destination: null,
   };
 
   it("el diario marca el trabajo en día especial y deja vacío el día normal", () => {
@@ -122,10 +125,10 @@ describe("ausencias y festivos en reportes", () => {
     const t = summaryTable([{
       employee_code: "N-001", full_name: "Colab Uno", branch_name: "A1", days_worked: 2, late_count: 0,
       late_minutes_total: 0, incomplete_count: 0, worked_minutes: 720, vacation_days: 2, paid_leave_days: 1,
-      unpaid_leave_days: 0, medical_leave_days: 3, unjustified_days: 1, holiday_days: 1, worked_special_days: 1,
+      unpaid_leave_days: 0, medical_leave_days: 3, unjustified_days: 1, holiday_days: 1, worked_special_days: 1, commission_days: 0,
     }]);
     expect(t.rows[0]!.length).toBe(t.columns.length);
-    expect(t.rows[0]!.slice(-7)).toEqual(["2", "1", "0", "3", "1", "1", "1"]);
+    expect(t.rows[0]!.slice(-8, -1)).toEqual(["2", "1", "0", "3", "1", "1", "1"]);
   });
 
   it("la hoja de ausencias traduce los tipos y marca si trabajó", () => {
@@ -145,6 +148,7 @@ describe("columna Fuera de horario", () => {
     work_date: "2026-12-07", check_in_at: "2026-12-07T19:54:00Z", break_start_at: null, break_end_at: null,
     check_out_at: null, break_minutes: 0, worked_minutes: null, late_minutes: null, is_late: false,
     state: "incomplete", method: "gps", corrections: 0, special_day: null, special_label: null,
+    commission_id: null, commission_destination: null,
   };
   it("marca «Sí» solo cuando la entrada fue fuera de horario", () => {
     const t = dailyTable([{ ...base, off_schedule: true }, { ...base, off_schedule: false }]);
@@ -152,5 +156,48 @@ describe("columna Fuera de horario", () => {
     expect(idx).toBeGreaterThan(-1);
     expect(t.rows[0]![idx]).toBe("Sí");
     expect(t.rows[1]![idx]).toBe("");
+  });
+});
+
+describe("marca de comisión en los reportes", () => {
+  const shift: ShiftRow = {
+    employee_code: "K-001", full_name: "En comisión", branch_name: "S1", timezone: "America/Tijuana",
+    work_date: "2026-12-14", check_in_at: "2026-12-14T16:30:00Z", break_start_at: null, break_end_at: null,
+    check_out_at: "2026-12-15T00:00:00Z", break_minutes: 0, worked_minutes: 450, late_minutes: 30, is_late: true,
+    state: "complete", method: "gps", corrections: 0, special_day: null, special_label: null, off_schedule: false,
+    commission_id: "c1", commission_destination: "Obra Tijuana",
+  };
+
+  it("commissionText: vacío en jornada normal, con destino y sin destino legible", () => {
+    expect(commissionText(null, null)).toBe("");
+    expect(commissionText("c1", "Obra Tijuana")).toBe("Comisión: Obra Tijuana");
+    expect(commissionText("c1", null)).toBe("Comisión");
+  });
+
+  it("el diario lleva la columna «En comisión» al final y deja vacío lo normal", () => {
+    const t = dailyTable([shift, { ...shift, commission_id: null, commission_destination: null }]);
+    const idx = t.columns.findIndex((c) => c.header === "En comisión");
+    expect(idx).toBe(t.columns.length - 1);
+    expect(t.rows[0]![idx]).toBe("Comisión: Obra Tijuana");
+    expect(t.rows[1]![idx]).toBe("");
+    expect(t.rows.every((r) => r.length === t.columns.length)).toBe(true);
+  });
+
+  it("el resumen muestra los días en comisión", () => {
+    const t = summaryTable([{
+      employee_code: "K-001", full_name: "En comisión", branch_name: "S1", days_worked: 2, late_count: 1,
+      late_minutes_total: 30, incomplete_count: 0, worked_minutes: 930, vacation_days: 0, paid_leave_days: 0,
+      unpaid_leave_days: 0, medical_leave_days: 0, unjustified_days: 0, holiday_days: 0, worked_special_days: 0,
+      commission_days: 1,
+    }]);
+    const idx = t.columns.findIndex((c) => c.header === "Días en comisión");
+    expect(idx).toBe(t.columns.length - 1);
+    expect(t.rows[0]![idx]).toBe("1");
+    expect(t.rows[0]!.length).toBe(t.columns.length);
+  });
+
+  it("el CSV conserva el destino aunque tenga comas o comillas", () => {
+    const t = dailyTable([{ ...shift, commission_destination: 'Planta "Norte", Mexicali' }]);
+    expect(toCsv(t)).toContain('"Comisión: Planta ""Norte"", Mexicali"');
   });
 });

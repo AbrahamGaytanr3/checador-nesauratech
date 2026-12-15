@@ -56,6 +56,8 @@ const registerAcceptedSchema = z.object({
   timezone: z.string().min(1),
   local_time: z.string().optional(),
   method: z.enum(["gps", "qr", "gps_qr", "manual"]).optional(),
+  /** Comisión en la que se hizo el registro (null/ausente si fue en la sucursal). */
+  commission_id: z.uuid().nullish(),
   message: z.string().min(1),
 });
 
@@ -72,6 +74,21 @@ export const registerAttendanceResponseSchema = z.discriminatedUnion("ok", [
 ]);
 export type RegisterAttendanceResponse = z.infer<typeof registerAttendanceResponseSchema>;
 
+/** Comisión vigente del colaborador: mientras dure, todo registro se valida contra este destino. */
+export const activeCommissionSchema = z.object({
+  id: z.uuid(),
+  destination_name: z.string().min(1),
+  dest_lat: z.number(),
+  dest_lng: z.number(),
+  radius_m: z.number(),
+  timezone: z.string().min(1),
+  starts_on: z.string().min(1),
+  ends_on: z.string().min(1),
+  /** true cuando ya hay una entrada validada en el destino (regla A: la llegada es el primer check_in). */
+  arrived: z.boolean(),
+});
+export type ActiveCommission = z.infer<typeof activeCommissionSchema>;
+
 export const myAttendanceStateSchema = z.discriminatedUnion("ok", [
   z.object({
     ok: z.literal(true),
@@ -86,6 +103,7 @@ export const myAttendanceStateSchema = z.discriminatedUnion("ok", [
     last_event: z
       .object({ event_type: attendanceEventTypeSchema, server_timestamp: timestampSchema })
       .nullable(),
+    commission: activeCommissionSchema.nullish(),
     server_now: timestampSchema,
   }),
   z.object({ ok: z.literal(false), code: z.literal("no_employee") }),

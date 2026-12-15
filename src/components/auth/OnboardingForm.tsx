@@ -10,13 +10,18 @@ import { TimezoneSelect } from "./TimezoneSelect";
 export function OnboardingForm({
   prefill,
 }: {
-  prefill: { companyName?: string; branchName?: string; timezone?: string };
+  prefill: { fullName?: string; companyName?: string; branchName?: string; timezone?: string };
 }) {
   const [state, formAction, pending] = useActionState(createCompanyAction, initialFormState);
   const v = { ...prefill, ...state.values };
   return (
     <form action={formAction} className="flex flex-col gap-4" noValidate>
       <FormStatus state={state} />
+      <Field label="Tu nombre completo" hint="Así aparecerás como administrador." error={state.errors?.fullName}>
+        {(p) => (
+          <Input name="fullName" autoComplete="name" required defaultValue={v.fullName} {...p} />
+        )}
+      </Field>
       <Field label="Nombre de la empresa" error={state.errors?.companyName}>
         {(p) => (
           <Input

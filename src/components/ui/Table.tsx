@@ -1,7 +1,11 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "./cn";
 
-/** Tabla con desplazamiento horizontal en pantallas pequeñas y título accesible. */
+/**
+ * Tabla con desplazamiento horizontal en pantallas pequeñas y título accesible.
+ * `relative` es necesario: el texto solo para lectores de pantalla (`sr-only`, posición absoluta)
+ * debe quedar dentro del contenedor; si no, ensancha toda la página en el celular.
+ */
 export function Table({
   caption,
   className,
@@ -14,7 +18,7 @@ export function Table({
   return (
     <div
       className={cn(
-        "border-line bg-surface max-w-full min-w-0 overflow-x-auto rounded-2xl border",
+        "border-line bg-surface relative max-w-full min-w-0 overflow-x-auto rounded-2xl border",
         className,
       )}
     >
