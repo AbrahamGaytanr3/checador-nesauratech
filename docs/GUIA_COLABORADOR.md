@@ -1,6 +1,6 @@
 # Manual del colaborador — Checador Digital NesAura
 
-> Versión del 12 de diciembre de 2026. Las capturas de acceso son reales. Las de la app con sesión iniciada son **ilustraciones con datos de ejemplo** (empresa y personas ficticias, marcadas con una franja amarilla); se sustituirán por capturas reales. Falta validar la instalación en iPhone.
+> Versión del 12 de diciembre de 2026. Las capturas de acceso y las tomadas en un celular real (escaneo del QR, confirmación de descanso, comisión e historial) son reales, con nombres y direcciones difuminados. Las que llevan una franja amarilla son **ilustraciones con datos de ejemplo** (empresa y personas ficticias) y se sustituirán por capturas reales. Falta validar la instalación en iPhone.
 
 Sitio: https://checador.nesauratech.com
 
@@ -64,6 +64,10 @@ Debajo del botón ves tu **método de registro** (GPS, QR o GPS + QR) y tu **úl
 
 ![Inicio sin jornada abierta: Registrar entrada](capturas/manual/ejemplo/colaborador-inicio-registrar-entrada.png)
 
+![Escaneo del QR de la sucursal para iniciar el descanso](capturas/manual/real/colaborador-escaneo-qr.png)
+
+![Confirmación de inicio de descanso](capturas/manual/real/colaborador-descanso-registrado.png)
+
 La hora que se guarda es la del **servidor**, en la zona horaria de tu sucursal; no depende de la hora de tu celular. Si tocas el botón dos veces seguidas, solo se registra una vez.
 
 ## 5. Si te mandan en comisión (trabajo fuera de tu sucursal)
@@ -71,7 +75,7 @@ Una **comisión** es un periodo en que tu empresa te asigna trabajar en otro lug
 
 **Cómo lo verás:** en **Inicio** aparece una tarjeta azul «Comisión: [destino]» con las fechas, a cuántos metros debes estar del destino y si tu llegada ya quedó registrada.
 
-![Inicio con la tarjeta de comisión](capturas/manual/ejemplo/colaborador-inicio-comision.png)
+![Inicio con la tarjeta de comisión](capturas/manual/real/colaborador-inicio-comision.png)
 
 **Qué cambia mientras dure la comisión:**
 - Entrada, descanso y salida se validan **en el destino de la comisión**, no en tu sucursal. Al llegar, tu **primera entrada** dentro del destino es tu **llegada**; no hay otro botón.
@@ -100,7 +104,7 @@ Si no tienes señal al llegar, la app no guarda nada en silencio: muestra un err
 - **Ausencias:** pulsa «Solicitar ausencia» y elige **Vacación**, **Permiso con goce**, **Permiso sin goce** o **Incapacidad**. Indica las fechas (máximo 121 días, desde 30 días atrás) y un motivo de al menos 5 caracteres. Para una incapacidad puedes adjuntar un **PDF** (máximo 5 MB; solo lo ven tú y tu supervisor). Tu supervisor la **aprueba o rechaza** y verás el estado ahí mismo. **Hasta que la apruebe, el día cuenta como un día normal de trabajo.** Puedes cancelar una solicitud pendiente.
 - **Perfil:** tus datos, sucursal, método de registro, horario, rol y **Cerrar sesión**.
 
-![Historial](capturas/manual/ejemplo/colaborador-historial.png)
+![Historial](capturas/manual/real/colaborador-historial.png)
 
 ![Ausencias](capturas/manual/ejemplo/colaborador-ausencias.png)
 

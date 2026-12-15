@@ -58,7 +58,7 @@ Una **comisión** asigna a un colaborador un **destino** (punto en el mapa y rad
 6. Elige la **zona horaria del destino** y las fechas **Del** y **Al (incluido)**. Puedes agregar notas.
 7. Pulsa **Crear comisión**. Desde su fecha de inicio, el colaborador registra en el destino.
 
-Una comisión **no se edita**: si algo está mal, **cancélala** y crea otra.
+Después de crearla puedes **editar las fechas** y **cambiar o quitar el turno especial**; si el destino o el colaborador están mal, **cancélala** y crea otra.
 
 
 ### Seguimiento

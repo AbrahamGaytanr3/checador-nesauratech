@@ -1,6 +1,6 @@
 # Manual del administrador y supervisor — Checador Digital NesAura
 
-> Versión del 12 de diciembre de 2026. Las capturas de la app son **ilustraciones con datos de ejemplo** (empresa y personas ficticias, marcadas con una franja amarilla); se sustituirán por capturas reales. Falta validar la instalación en iPhone.
+> Versión del 12 de diciembre de 2026. Las capturas de panel, sucursales, horarios, incidencias, ausencias, festivos, comisiones y pantalla QR son reales, con nombres, direcciones y códigos QR difuminados. Las que llevan una franja amarilla (personal, configuración, reportes y vista de supervisor) son **ilustraciones con datos de ejemplo** (empresa y personas ficticias) y se sustituirán por capturas reales. Falta validar la instalación en iPhone.
 
 Sitio: https://checador.nesauratech.com
 
@@ -42,28 +42,28 @@ En la lista de Personal, la columna **Cuenta** muestra: *Sin invitar*, *Invitado
 
 ![Agregar colaborador](capturas/manual/ejemplo/admin-personal-nuevo.png)
 
-![Sucursales](capturas/manual/ejemplo/admin-sucursales.png)
+![Sucursales](capturas/manual/real/admin-sucursales.png)
 
-![Horarios](capturas/manual/ejemplo/admin-horarios.png)
+![Horarios](capturas/manual/real/admin-horarios.png)
 
 ![Configuración](capturas/manual/ejemplo/admin-configuracion.png)
 
-![Festivos](capturas/manual/ejemplo/admin-festivos.png)
+![Festivos](capturas/manual/real/admin-festivos.png)
 
 ## 4. Operación diaria
 
-![Panel de control del administrador](capturas/manual/ejemplo/admin-panel.png)
+![Panel de control del administrador](capturas/manual/real/admin-panel.png)
 - **Panel:** elige sucursal y día. Muestra quién ya entró, quién está en descanso, **retardos**, jornadas abiertas, quién **no ha registrado** (solo si tenía horario y no hay festivo ni ausencia aprobada) y las entradas **fuera de horario** (se marcan, pero no cuentan como retardo). Incluye la gráfica de asistencia de la semana. Se actualiza solo.
 - **Pantalla QR** (si usas QR): vincula la tableta de recepción **sin iniciar sesión en ella**. En «Pantalla QR» pulsa **Vincular una pantalla**, elige la sucursal, ponle un nombre y se muestra un **código de 10 caracteres** (vale 15 minutos y se usa una sola vez). En la tableta abre `/pantalla-qr`, escribe el código y pulsa **Pantalla completa**; desactiva el apagado automático de pantalla. El código QR **cambia solo** y la tableta solo puede pedir el QR de su sucursal. Si se pierde o la cambias, **revócala** en la lista: deja de funcionar y sus códigos vigentes se invalidan. Puedes vincular hasta 10 pantallas por sucursal. (Mostrar el QR desde tu propia sesión, con «Modo pantalla completa», sigue disponible.)
 
-![Pantalla QR](capturas/manual/ejemplo/admin-pantalla-qr.png)
+![Pantalla QR](capturas/manual/real/admin-pantalla-qr.png)
 - **Incidencias:** los **retardos**, las **faltas (sin entrada)** y las jornadas **sin salida** se generan solas. Pulsa **Atender** para resolver o descartar con una nota (mínimo 5 caracteres).
 
-![Incidencias](capturas/manual/ejemplo/admin-incidencias.png)
+![Incidencias](capturas/manual/real/admin-incidencias.png)
 - **Correcciones:** en la ficha del colaborador puedes **Anular** un registro o **Agregar registro manual** (hora local de la sucursal, no futura). Siempre con un **motivo de al menos 10 caracteres**. **Nunca se borra nada**: el registro anulado queda marcado y todo queda en **Auditoría**.
 - **Ausencias:** aprueba o rechaza las solicitudes (vacaciones, permisos con o sin goce, incapacidades) o **regístralas directamente** (también falta injustificada), con PDF opcional para incapacidad. Un día con ausencia aprobada o festivo **no genera falta**. No puedes resolver tu propia solicitud.
 
-![Ausencias](capturas/manual/ejemplo/admin-ausencias.png)
+![Ausencias](capturas/manual/real/admin-ausencias.png)
 
 ## 5. Reportes y auditoría
 - **Reportes:** elige el periodo (**máximo 92 días**), sucursal o persona y pulsa «Generar». Descarga **Excel** (tres hojas: asistencia diaria con las columnas «Fuera de horario» y «En comisión», resumen con los días en comisión, y ausencias y festivos) o **CSV**. Si el reporte supera el límite de filas, avisa que está incompleto: acota el periodo.
@@ -91,14 +91,14 @@ Una **comisión** asigna a un colaborador un **destino** (punto en el mapa y rad
 6. Elige la **zona horaria del destino** y las fechas **Del** y **Al (incluido)**. Puedes agregar notas.
 7. Pulsa **Crear comisión**. Desde su fecha de inicio, el colaborador registra en el destino.
 
-Una comisión **no se edita**: si algo está mal, **cancélala** y crea otra.
+Después de crearla puedes **editar las fechas** y **cambiar o quitar el turno especial**; si el destino o el colaborador están mal, **cancélala** y crea otra.
 
-![Formulario Nueva comisión](capturas/manual/ejemplo/admin-comisiones-nueva.png)
+![Formulario Nueva comisión](capturas/manual/real/admin-comisiones-nueva.png)
 
 ### Seguimiento
 La lista muestra a cada colaborador, destino, fechas y estado: **Programada**, **En curso**, **Terminada** o **Cancelada**. En las que ya empezaron verás **«Llegada registrada»** o **«Sin llegada»**. Usa el filtro «Mostrar» para ver vigentes, terminadas o canceladas.
 
-![Lista de comisiones](capturas/manual/ejemplo/admin-comisiones.png)
+![Lista de comisiones](capturas/manual/real/admin-comisiones.png)
 
 ### Compartir por WhatsApp
 **Compartir por WhatsApp** abre WhatsApp con un mensaje listo: colaborador, destino, fechas, enlace al mapa y la dirección de la app. **Solo comparte texto; no envía nada solo y el enlace no da acceso** (hay que iniciar sesión).
@@ -106,8 +106,14 @@ La lista muestra a cada colaborador, destino, fechas y estado: **Programada**, *
 ### Editar fechas
 **Editar fechas** (en comisiones vigentes o programadas) permite **extender o acortar** los días. Pide un **motivo de al menos 10 caracteres**, que queda en la auditoría junto con quién y cuándo lo cambió. Reglas: los días que **ya tienen registros** no se pueden quitar; no se puede mover el inicio al pasado ni dejar la comisión terminada; y no puede traslaparse con otra comisión vigente del mismo colaborador. Una comisión cancelada o terminada ya no se edita.
 
+![Editar fechas de la comisión](capturas/manual/real/admin-comisiones-editar-fechas.png)
+
 ### Turno especial
 Al crear la comisión puedes marcar **«Usar un turno especial durante la comisión»** y escribir entrada, salida, descanso, tolerancia y **los días que trabaja** (por ejemplo, incluir o no el sábado). También puedes ponerlo, **cambiarlo o quitarlo** después con los botones **Turno especial / Cambiar turno / Quitar turno** de la lista. El turno rige **solo durante las fechas de la comisión**; al terminar, el colaborador vuelve a su horario de siempre. Reportes, incidencias y ausencias lo usan igual que cualquier horario. Si la comisión **ya empezó**, el turno aplica **desde hoy** y los días pasados conservan el horario que tenían. Si cambias las fechas de la comisión, el turno se ajusta solo; si la cancelas o quitas el turno, el horario anterior se restaura. El turno especial **no aparece en Horarios** (se administra desde Comisiones). Si el horario actual del colaborador está desactivado, primero reactívalo o asígnale otro.
+
+![Turno especial en el formulario de la comisión](capturas/manual/real/admin-comisiones-turno.png)
+
+![Cambiar el turno especial de una comisión](capturas/manual/real/admin-comisiones-cambiar-turno.png)
 
 ### Cancelar
 **Cancelar** pide un **motivo de al menos 10 caracteres** y queda en la auditoría. El colaborador vuelve a registrar en su sucursal. **Los registros ya hechos en la comisión se conservan.**
