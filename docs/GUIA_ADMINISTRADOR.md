@@ -120,7 +120,7 @@ Al crear la comisión puedes marcar **«Usar un turno especial durante la comisi
 ### Limitaciones actuales
 - Los **reportes y el Excel** marcan las jornadas cuya **entrada** se registró en comisión (columna «En comisión» con el destino y «Días en comisión» en el resumen). Si una jornada empieza en la sucursal y termina ya en comisión, no se marca.
 - **No hay recorrido** del viaje, puntos de control ni registro sin conexión (segunda entrega, sin empezar).
-- No hay selector de punto en un mapa dibujado: el destino se busca por dirección, se pega un enlace largo de Google Maps o las coordenadas, o se toma la ubicación actual. Los enlaces cortos (maps.app.goo.gl) no se pueden leer: abre el enlace y copia el largo, o escribe la dirección. La búsqueda por dirección cubre México y usa datos de © OpenStreetMap contributors; si no encuentra tu dirección, prueba con calle, colonia y ciudad, o pega el enlace.
+- No hay selector de punto en un mapa dibujado: el destino se busca por dirección, se pega un enlace largo de Google Maps o las coordenadas, o se toma la ubicación actual. Los enlaces de Google Maps (también los cortos, tipo maps.app.goo.gl) y las coordenadas dan el punto **exacto**. La búsqueda por dirección cubre México y usa datos de © OpenStreetMap contributors; si no encuentra la dirección completa, la va simplificando (sin colonia ni código postal) y te avisa cuando el resultado es **aproximado** porque el mapa no tiene el número exacto. En ese caso, en Google Maps toca y mantén el punto, copia las coordenadas o comparte el enlace, y pégalo en la caja.
 
 ## 7. Seguridad y buenas prácticas
 - Usa contraseñas únicas (mínimo 10 caracteres) y no compartas tu cuenta de administrador.

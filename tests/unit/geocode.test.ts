@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { parseCoordinates, suggestDestinationName } from "@/lib/commissions/geo";
-import { handleGeocode, type GeocodeDeps } from "@/lib/geocode/handler";
+import { createThrottle, handleGeocode, type GeocodeDeps } from "@/lib/geocode/handler";
+import { buildQueryVariants } from "@/lib/geocode/variants";
 import { createRateLimiter } from "@/lib/security/rate-limit";
 
 describe("parseCoordinates", () => {
@@ -62,7 +63,7 @@ function session(opts: { sub?: string | null; roles?: { role: string }[]; rolesE
 function deps(over: Partial<GeocodeDeps> = {}): GeocodeDeps {
   return {
     userLimit: createRateLimiter({ limit: 20, windowMs: 60_000 }),
-    globalLimit: createRateLimiter({ limit: 100, windowMs: 1_000 }),
+    throttle: async () => {},
     cache: new Map(),
     ...over,
   };
@@ -114,17 +115,12 @@ describe("handleGeocode", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it("respeta los límites por usuario y global", async () => {
+  it("respeta el límite por usuario", async () => {
     const fetcher = vi.fn().mockResolvedValue(jsonResponse(nominatimOk));
     const userLimit = createRateLimiter({ limit: 1, windowMs: 60_000 });
     const d = deps({ fetcher, userLimit });
     expect((await handleGeocode(session(), { query: "uno dos" }, d)).status).toBe(200);
     expect((await handleGeocode(session(), { query: "tres cuatro" }, d)).status).toBe(429);
-
-    const busy = deps({ fetcher: vi.fn(), globalLimit: () => ({ allowed: false, remaining: 0, retryAfterMs: 500 }) });
-    const r = await handleGeocode(session(), { query: "cinco seis" }, busy);
-    expect(r.status).toBe(429);
-    expect(r.body.code).toBe("busy");
   });
 
   it("falla con mensaje claro si el servicio de mapas cae o responde basura", async () => {
@@ -133,6 +129,116 @@ describe("handleGeocode", () => {
     const http = await handleGeocode(session(), { query: "Zócalo2" }, deps({ fetcher: vi.fn().mockResolvedValue(jsonResponse({}, 500)) }));
     expect(http.status).toBe(502);
     const junk = await handleGeocode(session(), { query: "Zócalo3" }, deps({ fetcher: vi.fn().mockResolvedValue(jsonResponse({ a: 1 })) }));
-    expect(junk.body.code).toBe("bad_response");
+    expect(junk.status).toBe(502);
+    expect(junk.body.code).toBe("upstream_unavailable");
+  });
+});
+
+describe("buildQueryVariants", () => {
+  it("simplifica una dirección de Google Maps: sin código postal, colonia ni abreviaturas", () => {
+    const v = buildQueryVariants("Av. Insurgentes Sur 1602, Crédito Constructor, Benito Juárez, 03940 Ciudad de México, CDMX");
+    expect(v[0]).toEqual({ q: "Av. Insurgentes Sur 1602, Crédito Constructor, Benito Juárez, 03940 Ciudad de México, CDMX", level: "exact" });
+    const qs = v.map((x) => x.q);
+    expect(qs).toContain("Avenida Insurgentes Sur 1602, Ciudad de México, Ciudad de México");
+    expect(v.some((x) => x.level === "street" && !/1602/.test(x.q))).toBe(true);
+    expect(v.at(-1)!.level).toBe("zone");
+  });
+
+  it("quita «Col.», «C.P.» y el país, y expande estados abreviados", () => {
+    const v = buildQueryVariants("Manuel Rubio 203, Col. León 2, C.P. 37408, León, Gto., México");
+    expect(v.map((x) => x.q)).toContain("Manuel Rubio 203, León, Guanajuato");
+    expect(v.slice(1).every((x) => !/37408/.test(x.q))).toBe(true);
+    expect(v.slice(1).every((x) => !/México/.test(x.q))).toBe(true);
+  });
+
+  it("no repite variantes ni inventa niveles cuando la búsqueda ya es simple", () => {
+    const v = buildQueryVariants("Zócalo CDMX");
+    expect(new Set(v.map((x) => x.q.toLowerCase())).size).toBe(v.length);
+    expect(v.every((x) => x.level === "exact")).toBe(true);
+  });
+});
+
+describe("handleGeocode: dirección difícil", () => {
+  const road = [{ lat: "21.1", lon: "-101.6", display_name: "Calle Manuel Rubio, León, Guanajuato", addresstype: "road" }];
+  const house = [{ lat: "21.2", lon: "-101.7", display_name: "203, Calle Manuel Rubio, León", addresstype: "house" }];
+
+  it("si la dirección completa no existe, prueba variantes más simples y las marca como aproximadas", async () => {
+    const fetcher = vi.fn(async (url: URL) => {
+      const q = url.searchParams.get("q")!;
+      return jsonResponse(q.includes("203") ? [] : road);
+    });
+    const r = await handleGeocode(session(), { query: "Manuel Rubio 203, Col. León 2, 37408 León, Gto." }, deps({ fetcher: fetcher as never }));
+    expect(r.status).toBe(200);
+    expect(r.body.code).toBe("found");
+    expect(r.body.approximate).toBe(true);
+    expect(r.body.level).toBe("street");
+    expect(fetcher.mock.calls.length).toBeGreaterThan(1);
+  });
+
+  it("marca aproximado si pediste un número y el mapa solo tiene la calle", async () => {
+    const r = await handleGeocode(session(), { query: "Manuel Rubio 203, León" }, deps({ fetcher: vi.fn().mockResolvedValue(jsonResponse(road)) }));
+    expect(r.body.approximate).toBe(true);
+  });
+
+  it("no marca aproximado cuando el mapa tiene la casa", async () => {
+    const r = await handleGeocode(session(), { query: "Manuel Rubio 203, León" }, deps({ fetcher: vi.fn().mockResolvedValue(jsonResponse(house)) }));
+    expect(r.body.approximate).toBe(false);
+  });
+
+  it("distingue «no existe» (todas las variantes vacías) de un servicio caído", async () => {
+    const empty = await handleGeocode(session(), { query: "Calle Inventada 99, Colonia X, Ciudad Y, Estado Z" }, deps({ fetcher: vi.fn().mockResolvedValue(jsonResponse([])) }));
+    expect(empty.status).toBe(200);
+    expect(empty.body.code).toBe("not_found");
+    const down = await handleGeocode(session(), { query: "Calle Inventada 99, Colonia X, Ciudad Y, Estado Z" }, deps({ fetcher: vi.fn().mockRejectedValue(new Error("net")) }));
+    expect(down.status).toBe(502);
+  });
+
+  it("no guarda en caché una búsqueda que tuvo llamadas fallidas", async () => {
+    const cache = new Map();
+    const fetcher = vi.fn().mockRejectedValueOnce(new Error("net")).mockResolvedValue(jsonResponse(house));
+    await handleGeocode(session(), { query: "Manuel Rubio 203, Col. Centro, León, Gto." }, deps({ fetcher, cache }));
+    expect(cache.size).toBe(0);
+  });
+});
+
+describe("handleGeocode: enlaces cortos de Google Maps", () => {
+  const redirect = (location: string) => new Response(null, { status: 302, headers: { location } });
+
+  it("sigue la redirección y devuelve el punto exacto sin llamar a OpenStreetMap", async () => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(redirect("https://www.google.com/maps/place/Obra/@21.1,-101.6,17z/data=!3d21.123456!4d-101.654321"));
+    const r = await handleGeocode(session(), { query: "https://maps.app.goo.gl/AbC123" }, deps({ fetcher }));
+    expect(r.status).toBe(200);
+    expect(r.body.approximate).toBe(false);
+    expect(r.body.results).toEqual([{ label: "Ubicación del enlace de Google Maps", lat: "21.123456", lng: "-101.654321" }]);
+    expect(String((fetcher.mock.calls[0]![0] as URL).hostname)).toBe("maps.app.goo.gl");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it("no sigue redirecciones a sitios que no son de Google", async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(redirect("https://evil.example.com/steal"));
+    const r = await handleGeocode(session(), { query: "https://maps.app.goo.gl/AbC123" }, deps({ fetcher }));
+    expect(r.status).toBe(422);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it("falla con mensaje claro si el enlace no trae el punto", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response("", { status: 200 }));
+    const r = await handleGeocode(session(), { query: "https://maps.app.goo.gl/AbC123" }, deps({ fetcher }));
+    expect(r.status).toBe(422);
+    expect(r.body.code).toBe("unreadable_link");
+  });
+});
+
+describe("createThrottle", () => {
+  it("espacia las llamadas al menos el intervalo indicado", async () => {
+    let t = 0;
+    const waits: number[] = [];
+    const throttle = createThrottle(1000, () => t, async (ms) => { waits.push(ms); t += ms; });
+    await throttle();
+    await throttle();
+    await throttle();
+    expect(waits).toEqual([1000, 1000]);
   });
 });

@@ -63,12 +63,6 @@ function DestinationFields({ state, defaultTimezone }: { state: Pick<FormState, 
       setSearchMessage("Ubicación tomada del enlace o las coordenadas. Revísala en el mapa antes de guardar.");
       return;
     }
-    if (parsed.kind === "short_link") {
-      setSearchMessage(
-        "Ese es un enlace corto de Google Maps y no se puede leer. Ábrelo, copia el enlace largo de la barra del navegador, o escribe la dirección.",
-      );
-      return;
-    }
     setSearching(true);
     try {
       const res = await fetch("/api/geocode", {
@@ -76,16 +70,34 @@ function DestinationFields({ state, defaultTimezone }: { state: Pick<FormState, 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: text }),
       });
-      const data = (await res.json().catch(() => null)) as { ok?: boolean; message?: string; results?: Hit[] } | null;
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        message?: string;
+        results?: Hit[];
+        approximate?: boolean;
+        level?: "exact" | "street" | "zone";
+      } | null;
       if (!res.ok || !data?.ok) {
         setSearchMessage(data?.message ?? "No se pudo buscar la dirección. Intenta de nuevo o pega las coordenadas.");
       } else if (!data.results?.length) {
-        setSearchMessage("No encontramos esa dirección. Prueba con calle, colonia y ciudad, o pega el enlace de Google Maps.");
+        setSearchMessage(
+          "No encontramos esa dirección en el mapa. En Google Maps toca y mantén el punto, copia las coordenadas (o comparte el enlace) y pégalas aquí.",
+        );
       } else {
         setHits(data.results);
-        setSearchMessage(
-          data.results.length === 1 ? "Encontramos 1 resultado. Tócalo para usarlo." : "Elige el resultado correcto.",
-        );
+        if (data.level === "zone") {
+          setSearchMessage(
+            "No encontramos la calle: estos resultados son de la zona o ciudad. Elige uno y ajusta con las coordenadas o el enlace de Google Maps.",
+          );
+        } else if (data.approximate) {
+          setSearchMessage(
+            "Resultado aproximado: el mapa no tiene el número exacto, así que el punto es de la calle o la zona. Revísalo con «Ver en mapa» o pega las coordenadas de Google Maps.",
+          );
+        } else {
+          setSearchMessage(
+            data.results.length === 1 ? "Encontramos 1 resultado. Tócalo para usarlo." : "Elige el resultado correcto.",
+          );
+        }
       }
     } catch {
       setSearchMessage("Sin conexión. Revisa tu internet o pega las coordenadas.");
@@ -133,7 +145,7 @@ function DestinationFields({ state, defaultTimezone }: { state: Pick<FormState, 
       <div className="border-line bg-canvas space-y-2 rounded-xl border p-3">
         <Field
           label="Buscar el destino"
-          hint="Escribe la dirección o el lugar, o pega un enlace de Google Maps o las coordenadas."
+          hint="Escribe la dirección o el lugar, o pega un enlace de Google Maps (también los cortos) o las coordenadas. Con enlace o coordenadas el punto es exacto."
         >
           {(p) => (
             <Input

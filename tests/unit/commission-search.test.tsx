@@ -65,15 +65,35 @@ describe("Nueva comisión: buscar el destino", () => {
     expect(field("destinationName").value).toBe("Obra Norte");
   });
 
-  it("muestra el mensaje del servidor si la búsqueda falla y avisa de los enlaces cortos", async () => {
+  it("avisa cuando el resultado es aproximado", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ ok: true, approximate: true, level: "street", results: [{ label: "Calle X, León", lat: "21.1", lng: "-101.6" }] })),
+      ),
+    );
+    open();
+    fireEvent.change(searchBox(), { target: { value: "Calle X 203, León" } });
+    fireEvent.click(screen.getByRole("button", { name: "Buscar" }));
+    await screen.findByRole("button", { name: /Calle X/ });
+    expect(screen.getByText(/Resultado aproximado/)).toBeTruthy();
+  });
+
+  it("manda los enlaces cortos de Google Maps al servidor y muestra su mensaje si no se pueden leer", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: false, message: "No pudimos leer ese enlace." }), { status: 422 }));
+    vi.stubGlobal("fetch", fetchMock);
+    open();
+    fireEvent.change(searchBox(), { target: { value: "https://maps.app.goo.gl/AbC123" } });
+    fireEvent.click(screen.getByRole("button", { name: "Buscar" }));
+    await waitFor(() => expect(screen.getByText("No pudimos leer ese enlace.")).toBeTruthy());
+    expect(fetchMock).toHaveBeenCalledWith("/api/geocode", expect.anything());
+  });
+
+  it("muestra el mensaje del servidor si la búsqueda falla", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: false, message: "El buscador de mapas no respondió." }), { status: 502 })));
     open();
     fireEvent.change(searchBox(), { target: { value: "Calle sin respuesta" } });
     fireEvent.click(screen.getByRole("button", { name: "Buscar" }));
     await waitFor(() => expect(screen.getByText("El buscador de mapas no respondió.")).toBeTruthy());
-
-    fireEvent.change(searchBox(), { target: { value: "https://maps.app.goo.gl/AbC123" } });
-    fireEvent.click(screen.getByRole("button", { name: "Buscar" }));
-    expect(screen.getByText(/enlace corto/)).toBeTruthy();
   });
 });
