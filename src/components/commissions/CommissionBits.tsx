@@ -36,6 +36,11 @@ export function rangeText(start: string, end: string): string {
   return start === end ? formatDateKey(start) : `${formatDateKey(start)} al ${formatDateKey(end)}`;
 }
 
+/** Enlace que abre la app de mapas del celular (Google Maps) en el punto exacto del destino. */
+export function mapUrl(lat: number, lng: number): string {
+  return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+}
+
 /** Mensaje listo para compartir por WhatsApp (el enlace al mapa es solo de consulta). */
 export function shareMessage(c: {
   employeeName: string;
@@ -46,7 +51,7 @@ export function shareMessage(c: {
   lng: number;
   appUrl: string;
 }): string {
-  const map = `https://www.openstreetmap.org/?mlat=${c.lat}&mlon=${c.lng}#map=17/${c.lat}/${c.lng}`;
+  const map = mapUrl(c.lat, c.lng);
   return [
     `Comisión de ${c.employeeName}`,
     `Destino: ${c.destinationName}`,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commissionPhase, rangeText, shareMessage } from "@/components/commissions/CommissionBits";
+import { commissionPhase, mapUrl, rangeText, shareMessage } from "@/components/commissions/CommissionBits";
 import { parseMyAttendanceState, parseRegisterAttendanceResponse } from "@/lib/attendance";
 import { commissionErrorMessage } from "@/lib/commissions/errors";
 import { cancelCommissionSchema, createCommissionSchema } from "@/lib/validation/commissions";
@@ -89,8 +89,15 @@ describe("commissionPhase / rangeText / shareMessage", () => {
     expect(m).toContain("Ana Pérez");
     expect(m).toContain("Obra Tijuana");
     expect(m).toContain("14/12/2026 al 18/12/2026");
-    expect(m).toContain("openstreetmap.org/?mlat=32.5149&mlon=-117.0382");
+    expect(m).toContain("https://www.google.com/maps/search/?api=1&query=32.5149,-117.0382");
+    expect(m).not.toContain("openstreetmap");
     expect(m).toContain("https://checador.nesauratech.com/inicio");
+  });
+});
+
+describe("mapUrl", () => {
+  it("apunta al punto exacto en Google Maps", () => {
+    expect(mapUrl(21.1155, -101.7306)).toBe("https://www.google.com/maps/search/?api=1&query=21.1155,-101.7306");
   });
 });
 
