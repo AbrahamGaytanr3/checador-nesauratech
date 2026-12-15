@@ -11,7 +11,7 @@ export const avisoPrivacidad: LegalDoc = {
     },
     {
       t: "p",
-      text: "Abraham Moisés Gaitán Ramírez, persona física que opera comercialmente bajo el nombre NesAura Tech, con domicilio en Manuel Rubio 203, colonia León 2, CP 37408, León, Guanajuato, México (en adelante, “NesAura Tech”), es responsable del tratamiento de los datos personales que recaba directamente para administrar la relación comercial, crear y gestionar cuentas de acceso de sus clientes, atender solicitudes de soporte y cumplir las obligaciones que le correspondan como proveedor del servicio.",
+      text: "Abraham Moisés Gaytán Ramírez, persona física que opera comercialmente bajo el nombre NesAura Tech, con domicilio en Manuel Rubio 203, colonia León 2, CP 37408, León, Guanajuato, México (en adelante, “NesAura Tech”), es responsable del tratamiento de los datos personales que recaba directamente para administrar la relación comercial, crear y gestionar cuentas de acceso de sus clientes, atender solicitudes de soporte y cumplir las obligaciones que le correspondan como proveedor del servicio.",
     },
     {
       t: "p",
