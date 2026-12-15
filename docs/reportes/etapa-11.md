@@ -32,4 +32,4 @@ lint: ✅  typecheck: ✅  test: 291/291  test:db: todas las pruebas pasan (69 a
 ## Editar comisión en curso (15-dic-2026) — parte 1: fechas
 
 Pedido tras la prueba del dueño en dev. **Hecho en repo:** migración `20261215080000_commission_edit_dates.sql` (`fn_update_commission_dates`, columnas `edited_by`, `edited_at`, `edit_reason`), pruebas SQL `supabase/tests/15_commission_edit_tests.sql` (casos 50a–50g), botón «Editar fechas» en Comisiones para admin y supervisor con alcance, y guías actualizadas.
-**PENDIENTE:** el turno especial por comisión (decidido por el dueño, pero toca los horarios que usan reportes e incidencias: falta definir el diseño con él). Nada de esto está en producción.
+**PENDIENTE:** el turno especial por comisión (decidido por el dueño, pero toca los horarios que usan reportes e incidencias: falta definir el diseño con él). La migración está **aplicada en `checador-dev`** el 15-dic-2026 (`20261215075756 commission_edit_dates`; verificado: `anon` sin EXECUTE, `authenticated` con EXECUTE, 3 columnas nuevas) y **sin aplicar en producción**.
