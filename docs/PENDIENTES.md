@@ -1,6 +1,6 @@
 # Pendientes del proyecto — Checador de Entrada Digital
 
-Corte: 12 de diciembre de 2026. Etapas cerradas: 1, 2, 3, 4A, 4B, 5A, 5B, 6A, 6B, 7 y 8 (ausencias y festivos). La etapa 10 (lanzamiento) sigue en pausa; el avance de producción está en las secciones 12 y 13. La lista completa para salir a clientes está en `docs/CHECKLIST_LANZAMIENTO.md`.
+Corte: 15 de diciembre de 2026. Etapas cerradas: 1, 2, 3, 4A, 4B, 5A, 5B, 6A, 6B, 7, 8 (ausencias y festivos) y **11, primera entrega (comisiones, turno especial y pantallas QR vinculadas): en producción desde el 15-dic-2026** (migraciones aplicadas en `checador-prod` y rama unida a `main`; ver sección 14). La etapa 10 (lanzamiento) sigue sin poder declararse cerrada; el avance de producción está en las secciones 12 y 13. Abiertos hoy: Sentry (decisión del 15-dic: activarlo en el plan gratuito; falta el DSN del dueño, sección 16), capturas reales de los manuales que faltan, prueba en producción con una persona real, empresa piloto, Safari/iPhone, Pro con restauración probada y segunda entrega de comisiones (recorrido; sin empezar). La lista completa para salir a clientes está en `docs/CHECKLIST_LANZAMIENTO.md`.
 Se actualiza al cerrar cada etapa. Los detalles de cada punto están en `docs/reportes/etapa-NN.md`.
 
 ## 1. Acciones tuyas (configuración fuera del código)
