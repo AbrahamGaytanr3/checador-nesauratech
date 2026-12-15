@@ -1,6 +1,6 @@
 # Pendientes del proyecto — Checador de Entrada Digital
 
-Corte: 12 de diciembre de 2026. Etapas cerradas: 1, 2, 3, 4A, 4B, 5A, 5B, 6A, 6B, 7 y 8 (ausencias y festivos). La etapa 10 (lanzamiento) sigue en pausa; el avance de producción está en las secciones 12 y 13. La lista completa para salir a clientes está en `docs/CHECKLIST_LANZAMIENTO.md`.
+Corte: 15 de diciembre de 2026. Etapas cerradas: 1, 2, 3, 4A, 4B, 5A, 5B, 6A, 6B, 7, 8 (ausencias y festivos) y **11, primera entrega (comisiones, turno especial y pantallas QR vinculadas): en producción desde el 15-dic-2026** (migraciones aplicadas en `checador-prod` y rama unida a `main`; ver sección 14). La etapa 10 (lanzamiento) sigue sin poder declararse cerrada; el avance de producción está en las secciones 12 y 13. Abiertos hoy: Sentry (decisión del 15-dic: activarlo en el plan gratuito; falta el DSN del dueño, sección 16), capturas reales de los manuales que faltan, prueba en producción con una persona real, empresa piloto, Safari/iPhone, Pro con restauración probada y segunda entrega de comisiones (recorrido; sin empezar). La lista completa para salir a clientes está en `docs/CHECKLIST_LANZAMIENTO.md`.
 Se actualiza al cerrar cada etapa. Los detalles de cada punto están en `docs/reportes/etapa-NN.md`.
 
 ## 1. Acciones tuyas (configuración fuera del código)
@@ -132,7 +132,7 @@ Con esto quedan **cubiertos** los pendientes «pantallas de etapa 8 sin recorrer
 ## 13. Pendientes antes de clientes reales (resumen; detalle en `docs/CHECKLIST_LANZAMIENTO.md`)
 
 - Legal: el dueño entregó el paquete v2 el 12-dic-2026 (aviso, términos, contrato SaaS y anexo de datos), **todavía borradores sin publicar**; la revisión técnica y las contradicciones por resolver están en `docs/legal/REVISION_PAQUETE_LEGAL_v2.md`. Aviso de privacidad y términos (LFPDPPP, ubicación y comprobante médico), planes y precios. Soporte: canal y horario definidos el 12-dic-2026 (soporte.nesauratech@gmail.com, lunes a viernes de 8:00 a 18:00, excepto festivos); faltan tiempos de respuesta y mostrarlo en la app.
-- Infraestructura: Supabase Pro + restauración probada, CI con GitHub Actions, región de Vercel, Sentry (programado en la rama `sentry-errores`, **en pausa hasta tener mínimo 2 empresas reales**; ver sección 16).
+- Infraestructura: Supabase Pro + restauración probada, CI con GitHub Actions, región de Vercel, Sentry (listo en la rama `sentry-errores`; se activa en el plan gratuito cuando el dueño pase el DSN; ver sección 16).
 - Seguridad: protección de contraseñas filtradas en prod, límite de intentos global, decidir si `/registro` queda abierto, rotar llaves de Resend y Gmail, endurecer DMARC.
 - Validación: Safari/iPhone, varios dispositivos y empresas a la vez, prueba de carga HTTP, E2E con sesión real, plantillas de correo en español en prod, borrar datos de prueba.
 - Funcionalidad: pantalla para adjuntar PDF a una ausencia existente, limpieza de PDFs huérfanos, mensaje de rechazo con distancia.
@@ -179,12 +179,14 @@ Reporte: `docs/reportes/despliegue-lanzamiento.md`. Alta del piloto y soporte: `
 
 ## 16. Sentry — monitoreo de errores: EN PAUSA (12 dic 2026)
 
+**Actualización 15-dic-2026:** el dueño decidió activarlo solo si es gratuito (plan Developer de Sentry: 5,000 errores al mes y 1 usuario, según su página de precios). La rama `sentry-errores` ya está actualizada con `main` y el aviso de privacidad pasa a la versión 1.2 con Sentry como proveedor (servidores en EE. UU.; hay que elegir esa región al crear el proyecto). **PENDIENTE (dueño):** crear la cuenta y el proyecto Next.js en Sentry y pasar el DSN; después se pega en Vercel Production y se une la rama con aprobación. La decisión del 12-dic de esperar a 2 empresas reales queda reemplazada.
+
 **Decisión del dueño: no desplegar hasta tener mínimo 2 empresas reales.** El código está listo y probado en la rama `sentry-errores` (PR #1 en borrador, CI en verde, no unido a `main`). Es complementario al monitor externo de `/api/health`: ese avisa si el sitio o la base se caen; Sentry avisa de errores dentro de la app cuando el sitio sigue arriba.
 
 - **Qué incluye**: `@sentry/nextjs` 11.27.0, solo captura de errores (navegador, servidor, edge) y pantalla de error global; sin rastreo ni grabación de pantalla; apagado sin DSN. En Sentry v11 lo no indicado se recolecta todo, por eso `dataCollection` va apagado de forma explícita y cada evento pasa por un filtro (correos, tokens y coordenadas ocultos; URL sin consulta ni `#...`).
 - **Verificado**: lint, typecheck, 292 pruebas, build con y sin DSN, E2E de navegación e inicio, y un error real con datos personales enviado a un receptor local (llegó filtrado, sin cookies, encabezados, IP ni usuario).
 - **Al reactivarlo (PENDIENTE)**: crear cuenta y proyecto en Sentry (revisar límites del plan gratuito, no verificados), pegar `NEXT_PUBLIC_SENTRY_DSN` en Vercel Production (`SENTRY_AUTH_TOKEN`, `SENTRY_ORG` y `SENTRY_PROJECT` solo si se quieren mapas de código), aprobar el despliegue, comprobar un error real en Sentry, y tener a Sentry incluido en el aviso de privacidad (ya está en `docs/legal/BORRADOR_LEGAL_PARA_REVISION.md`). Al unir la rama puede haber conflictos menores en `docs/` porque este texto también se editó en `main`.
-- **Hallazgo aparte (ya existía, no lo causa Sentry)**: `npm audit --omit=dev` reporta 2 altas y 6 moderadas, todas por `exceljs` (aviso nuevo de `unzipper`, «Zip Slip»). La app solo **genera** Excel y no abre `.zip` de terceros, por lo que la exposición parece baja; hay que revisarlo y corregir `docs/REPORTE_SEGURIDAD.md` (hoy dice «0 altas»).
+- **Hallazgo aparte (revisado el 15-dic-2026: el override de `unzipper` rompe el build y se revirtió; queda justificado en `docs/REPORTE_SEGURIDAD.md` §4; ya existía, no lo causa Sentry)**: `npm audit --omit=dev` reporta 2 altas y 6 moderadas, todas por `exceljs` (aviso nuevo de `unzipper`, «Zip Slip»). La app solo **genera** Excel y no abre `.zip` de terceros, por lo que la exposición parece baja; `docs/REPORTE_SEGURIDAD.md` ya refleja las 2 altas y 6 moderadas.
 
 ## 17. Textos legales publicados (12 dic 2026)
 
