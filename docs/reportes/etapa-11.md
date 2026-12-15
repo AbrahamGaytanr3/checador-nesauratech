@@ -13,7 +13,7 @@ lint: ✅  typecheck: ✅  test: 291/291  test:db: todas las pruebas pasan (69 a
 
 ### PENDIENTE / simulado
 - **Producción**: la migración no está en `checador-prod` y la rama no se ha unido a `main` (necesitan aprobación del dueño).
-- **Reportes y Excel**: todavía no marcan los registros hechos en comisión ni muestran el destino (hay que re-crear `fn_attendance_report` y sus consumidores).
+- **Reportes y Excel (14-dic-2026)**: hecho en el repo y probado en PostgreSQL local (migración `20261214120000_commission_in_reports.sql`, pruebas SQL 49a–49f, `tests/unit/reports.test.ts`), pero **la migración NO está aplicada en `checador-dev` ni en `checador-prod`** (se aplicará con el dueño junto con la de comisiones) y la pantalla/Excel no se probaron con una sesión real. La marca sale de la **entrada** de la jornada: una jornada que empieza en la sucursal y termina en comisión no se marca. Los retardos de una jornada en comisión se calculan contra el horario del colaborador en la zona horaria de la comisión.
 - **Sin sesión real**: la pantalla `/comisiones`, el botón de WhatsApp y la tarjeta de Inicio no se recorrieron con un usuario real; solo se verificaron con compilación, pruebas unitarias y SQL (este entorno no inicia sesión contra Supabase).
 - **Segunda entrega** (sin empezar): recorrido, puntos de control, modo viaje, registro diferido sin conexión, WhatsApp Business API.
 - Una comisión que empieza «mañana» no cambia nada hoy; el cambio de zona horaria al cruzar de día se calcula con la fecha local de la zona de la comisión.

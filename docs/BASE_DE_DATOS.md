@@ -103,6 +103,8 @@ Devuelve además `off_schedule`: la entrada del día local quedó fuera de la ve
 
 
 > **Reporte de asistencia (8 dic 2026):** `fn_attendance_report` devuelve `off_schedule` y solo calcula retardo si la entrada cae en la ventana del horario `[inicio − 4 h, fin)`, igual que `fn_daily_attendance`. El Excel/CSV de asistencia diaria agrega la columna «Fuera de horario».
+>
+> **Comisiones en reportes (14 dic 2026):** `fn_attendance_report` devuelve además `commission_id` y `commission_destination` (tomados de la entrada de la jornada) y `fn_attendance_summary` devuelve `commission_days`. Migración `20261214120000_commission_in_reports.sql`, pruebas 49a–49f. El Excel/CSV agrega «En comisión» y «Días en comisión».
 
 ### Comisiones (migración `20261212110000_commissions.sql`, prueba 48)
 

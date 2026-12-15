@@ -66,7 +66,7 @@ En la lista de Personal, la columna **Cuenta** muestra: *Sin invitar*, *Invitado
 ![Ausencias](capturas/manual/ejemplo/admin-ausencias.png)
 
 ## 5. Reportes y auditoría
-- **Reportes:** elige el periodo (**máximo 92 días**), sucursal o persona y pulsa «Generar». Descarga **Excel** (tres hojas: asistencia diaria con la columna «Fuera de horario», resumen y ausencias y festivos) o **CSV**. Si el reporte supera el límite de filas, avisa que está incompleto: acota el periodo.
+- **Reportes:** elige el periodo (**máximo 92 días**), sucursal o persona y pulsa «Generar». Descarga **Excel** (tres hojas: asistencia diaria con las columnas «Fuera de horario» y «En comisión», resumen con los días en comisión, y ausencias y festivos) o **CSV**. Si el reporte supera el límite de filas, avisa que está incompleto: acota el periodo.
 
 ![Reportes](capturas/manual/ejemplo/admin-reportes.png)
 - **Auditoría** (solo administrador): quién cambió qué y cuándo. Los registros no se pueden editar ni borrar.
@@ -112,7 +112,7 @@ La lista muestra a cada colaborador, destino, fechas y estado: **Programada**, *
 - Sin señal: la app no guarda nada en silencio. Si no pudo registrar a tiempo, **agrega un registro manual** con motivo desde su ficha.
 
 ### Limitaciones actuales
-- Los **reportes y el Excel todavía no marcan** qué registros se hicieron en comisión (pendiente).
+- Los **reportes y el Excel** marcan las jornadas cuya **entrada** se registró en comisión (columna «En comisión» con el destino y «Días en comisión» en el resumen). Si una jornada empieza en la sucursal y termina ya en comisión, no se marca.
 - **No hay recorrido** del viaje, puntos de control ni registro sin conexión (segunda entrega, sin empezar).
 - No hay selector de punto en mapa: se escriben las coordenadas o se toma la ubicación actual.
 
