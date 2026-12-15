@@ -1013,6 +1013,8 @@ export type Database = {
           special_day: string | null
           special_label: string | null
           off_schedule: boolean
+          commission_id: string | null
+          commission_destination: string | null
         }[]
       }
       fn_attendance_summary: {
@@ -1034,6 +1036,7 @@ export type Database = {
           unjustified_days: number
           holiday_days: number
           worked_special_days: number
+          commission_days: number
         }[]
       }
       fn_daily_attendance: {

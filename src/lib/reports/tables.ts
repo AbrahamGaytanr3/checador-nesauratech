@@ -30,6 +30,9 @@ export type ShiftRow = {
   special_day: string | null;
   special_label: string | null;
   off_schedule: boolean;
+  /** Comisión vigente cuando se registró la entrada de la jornada (null = jornada normal). */
+  commission_id: string | null;
+  commission_destination: string | null;
 };
 
 export type SummaryRow = {
@@ -48,6 +51,8 @@ export type SummaryRow = {
   unjustified_days: number;
   holiday_days: number;
   worked_special_days: number;
+  /** Días de la jornada con entrada registrada en comisión. */
+  commission_days: number;
 };
 
 export type AbsenceRow = {
@@ -98,6 +103,12 @@ function specialDayText(kind: string | null, label: string | null): string {
   return `Trabajó en ${name}${label ? ` (${label})` : ""}`;
 }
 
+/** «Comisión: Obra Tijuana». Vacío si fue una jornada normal; si no se puede leer el destino, solo «Comisión». */
+export function commissionText(id: string | null, destination: string | null): string {
+  if (!id) return "";
+  return destination ? `Comisión: ${destination}` : "Comisión";
+}
+
 export function dailyTable(rows: ShiftRow[]): ReportTable {
   return {
     name: "Asistencia diaria",
@@ -118,6 +129,7 @@ export function dailyTable(rows: ShiftRow[]): ReportTable {
       { header: "Correcciones", width: 13, align: "right" },
       { header: "Día especial", width: 34 },
       { header: "Fuera de horario", width: 17 },
+      { header: "En comisión", width: 30 },
     ],
     rows: rows.map((r) => [
       formatDateKey(r.work_date),
@@ -136,6 +148,7 @@ export function dailyTable(rows: ShiftRow[]): ReportTable {
       String(r.corrections),
       specialDayText(r.special_day, r.special_label),
       r.off_schedule ? "Sí" : "",
+      commissionText(r.commission_id, r.commission_destination),
     ]),
   };
 }
@@ -159,6 +172,7 @@ export function summaryTable(rows: SummaryRow[]): ReportTable {
       { header: "Faltas injustificadas", width: 21, align: "right" },
       { header: "Festivos (días)", width: 16, align: "right" },
       { header: "Trabajó en día especial", width: 24, align: "right" },
+      { header: "Días en comisión", width: 18, align: "right" },
     ],
     rows: rows.map((r) => [
       r.full_name,
@@ -176,6 +190,7 @@ export function summaryTable(rows: SummaryRow[]): ReportTable {
       String(r.unjustified_days),
       String(r.holiday_days),
       String(r.worked_special_days),
+      String(r.commission_days),
     ]),
   };
 }
