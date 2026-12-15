@@ -70,7 +70,7 @@ describe("correcciones e incidencias", () => {
     expect(auditFiltersSchema.parse({ pagina: "3", entidad: ["incidents", "x"] })).toMatchObject({ pagina: 3, entidad: "incidents" });
   });
   it("mapea errores de la base de datos a mensajes en español", () => {
-    expect(opsErrorMessage({ code: "23P01", message: "conflicting key" })).toMatch(/se encima/);
+    expect(opsErrorMessage({ code: "23P01", message: "conflicting key" })).toMatch(/se cruza/);
     expect(opsErrorMessage({ code: "23514", message: "schedule_other_branch" })).toMatch(/otra sucursal/);
     expect(opsErrorMessage({ code: "22023", message: "reason_required" })).toMatch(/10 caracteres/);
     expect(opsErrorMessage({ code: "42501", message: "forbidden" })).toMatch(/permiso/);

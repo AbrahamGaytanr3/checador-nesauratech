@@ -4,7 +4,7 @@ type DbError = { code?: string | null; message?: string | null };
 export function opsErrorMessage(error: DbError): string {
   const msg = error.message ?? "";
   if (error.code === "23P01") {
-    return "Ese periodo se encima con otra asignación de horario del colaborador. Termina la vigencia anterior primero.";
+    return "Ese horario se cruza con otra asignación del colaborador (mismas fechas y algún mismo día de la semana). Termina la vigencia anterior o elige un horario con otros días.";
   }
   if (msg.includes("schedule_other_branch")) return "Ese horario pertenece a otra sucursal.";
   if (msg.includes("schedule_inactive")) return "Ese horario está desactivado.";
