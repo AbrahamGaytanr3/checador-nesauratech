@@ -118,6 +118,25 @@ describe("Table", () => {
   });
 });
 
+describe("Table (celular)", () => {
+  it("el contenedor es `relative` para que el texto sr-only no ensanche la página", () => {
+    const { container } = render(
+      <Table caption="Incidencias">
+        <thead>
+          <tr>
+            <Th>
+              <span className="sr-only">Acción</span>
+            </Th>
+          </tr>
+        </thead>
+      </Table>,
+    );
+    const wrapper = container.firstElementChild as HTMLElement;
+    expect(wrapper.className).toContain("relative");
+    expect(wrapper.className).toContain("overflow-x-auto");
+  });
+});
+
 describe("Dialog", () => {
   it("se abre con título accesible y cierra con el botón Cerrar", () => {
     const onClose = vi.fn();

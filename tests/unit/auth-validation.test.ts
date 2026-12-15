@@ -6,6 +6,8 @@ import {
   companySettingsSchema,
   fieldErrors,
   loginSchema,
+  onboardingSchema,
+  profileNameSchema,
   resetPasswordSchema,
   signupSchema,
 } from "@/lib/validation/auth";
@@ -122,5 +124,20 @@ describe("proxy: rutas protegidas y cookie de sesión", () => {
     expect(hasAuthCookie(["sb-abc-auth-token.0", "sb-abc-auth-token.1"])).toBe(true);
     expect(hasAuthCookie(["sb-abc-auth-token-code-verifier"])).toBe(false);
     expect(hasAuthCookie(["otra"])).toBe(false);
+  });
+});
+
+describe("nombre del administrador", () => {
+  const base = { companyName: "Distribuidora Ejemplo", branchName: "Matriz", timezone: "America/Mexico_City" };
+  it("el alta de empresa exige el nombre completo", () => {
+    expect(onboardingSchema.safeParse(base).success).toBe(false);
+    const ok = onboardingSchema.safeParse({ ...base, fullName: "  Abraham Gaytán  " });
+    expect(ok.success).toBe(true);
+    if (ok.success) expect(ok.data.fullName).toBe("Abraham Gaytán");
+  });
+  it("rechaza nombres demasiado cortos o largos", () => {
+    expect(profileNameSchema.safeParse({ fullName: "A" }).success).toBe(false);
+    expect(profileNameSchema.safeParse({ fullName: "x".repeat(161) }).success).toBe(false);
+    expect(profileNameSchema.safeParse({ fullName: "Ana Torres" }).success).toBe(true);
   });
 });

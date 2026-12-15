@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { ProfileNameForm } from "@/components/auth/ProfileNameForm";
 import { CompanySettingsForm } from "@/components/auth/CompanySettingsForm";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { RulesForm } from "@/components/team/RulesForm";
@@ -19,6 +20,7 @@ async function Settings() {
     .single();
   return (
     <>
+      <ProfileNameForm fullName={ctx.fullName ?? ""} />
       <CompanySettingsForm
         company={{
           name: ctx.company.name,

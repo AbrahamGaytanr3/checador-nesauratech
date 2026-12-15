@@ -5,8 +5,8 @@ const publicas: Array<[string, string | RegExp]> = [
   ["/login", "Iniciar sesión"],
   ["/registro", "Registro por invitación"],
   ["/recuperar", "Recuperar contraseña"],
-  ["/privacidad", "Aviso de privacidad"],
-  ["/terminos", "Términos del servicio"],
+  ["/privacidad", "Aviso de Privacidad Integral"],
+  ["/terminos", "Términos y Condiciones de Uso"],
   ["/offline", "Sin conexión"],
   ["/bienvenida", "Bienvenido al checador"],
 ];
@@ -45,6 +45,7 @@ const protegidas = [
   "/configuracion",
   "/incidencias",
   "/ausencias",
+  "/comisiones",
   "/festivos",
   "/permisos",
   "/reportes",
@@ -89,11 +90,17 @@ test("portada: una invitación que regresa a la raíz con la sesión se reenvía
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bienvenido al checador");
 });
 
-test("aviso de privacidad y términos están marcados como pendientes de revisión legal", async ({
+test("aviso de privacidad y términos están publicados, sin marcas de borrador", async ({
   page,
 }) => {
   await page.goto("/privacidad");
-  await expect(page.getByText("PENDIENTE de revisión legal")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: /Identidad y domicilio/ }),
+  ).toBeVisible();
+  await expect(page.getByText(/PENDIENTE/)).toHaveCount(0);
+  await page.goto("/terminos");
+  await expect(page.getByRole("heading", { level: 2, name: /Precio, suscripción/ })).toBeVisible();
+  await expect(page.getByText(/PENDIENTE/)).toHaveCount(0);
 });
 
 test("ninguna pantalla pública es más ancha que el celular", async ({ page, isMobile }) => {

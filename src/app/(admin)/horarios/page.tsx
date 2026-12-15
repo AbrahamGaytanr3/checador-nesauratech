@@ -18,6 +18,7 @@ async function ScheduleList() {
     supabase
       .from("schedules")
       .select("id, name, branch_id, start_time, end_time, break_minutes, tolerance_minutes, days_of_week, crosses_midnight, active")
+      .eq("is_special", false) // los turnos especiales de comisiones no se listan aquí
       .order("active", { ascending: false })
       .order("name"),
     supabase.from("branches").select("id, name"),

@@ -1,3 +1,5 @@
+> **Documento histórico (15-dic-2026):** este borrador quedó **sustituido por los textos publicados**, que son la fuente vigente: `src/lib/legal/aviso-privacidad.ts` y `src/lib/legal/terminos-servicio.ts` (páginas `/privacidad` y `/terminos`). Las marcas «[POR DEFINIR]» de abajo ya no aplican.
+
 ---
 title: "Checador de Entrada Digital — Borrador legal para revisión de abogado"
 subtitle: "NesAura Tech · Versión borrador 1 · 12 de diciembre de 2026"

@@ -2,11 +2,18 @@
 import { NextResponse, type NextRequest } from "next/server";
 type ApiResult = { status: number; body: unknown };
 
-export async function readJson(request: NextRequest): Promise<{ body?: unknown; error?: NextResponse }> {
+/** Rechaza peticiones de otro origen (defensa CSRF para rutas sin cuerpo JSON). */
+export function rejectForeignOrigin(request: NextRequest): NextResponse | null {
   const origin = request.headers.get("origin");
   if (origin && origin !== request.nextUrl.origin) {
-    return { error: NextResponse.json({ ok: false, code: "forbidden", message: "Origen no permitido." }, { status: 403 }) };
+    return NextResponse.json({ ok: false, code: "forbidden", message: "Origen no permitido." }, { status: 403 });
   }
+  return null;
+}
+
+export async function readJson(request: NextRequest): Promise<{ body?: unknown; error?: NextResponse }> {
+  const foreign = rejectForeignOrigin(request);
+  if (foreign) return { error: foreign };
   try {
     return { body: await request.json() };
   } catch {
