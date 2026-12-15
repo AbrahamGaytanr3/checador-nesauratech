@@ -64,3 +64,19 @@ export const cancelCommissionSchema = z.object({
     .min(10, { error: "Escribe un motivo de al menos 10 caracteres." })
     .max(500, { error: "Motivo: máximo 500 caracteres." }),
 });
+
+export const updateCommissionDatesSchema = z
+  .object({
+    commissionId: uuid,
+    startsOn: dateKey,
+    endsOn: dateKey,
+    reason: z
+      .string()
+      .trim()
+      .min(10, { error: "Escribe un motivo de al menos 10 caracteres." })
+      .max(500, { error: "Motivo: máximo 500 caracteres." }),
+  })
+  .refine(datesOk, {
+    path: ["endsOn"],
+    error: "La fecha final debe ser igual o posterior a la inicial (máximo 121 días).",
+  });

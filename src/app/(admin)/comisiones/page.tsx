@@ -11,6 +11,7 @@ import {
 } from "@/components/commissions/CommissionBits";
 import {
   CancelCommissionDialog,
+  EditCommissionDatesDialog,
   CreateCommissionDialog,
   ShareCommissionButton,
 } from "@/components/commissions/CommissionDialogs";
@@ -178,6 +179,15 @@ async function CommissionList({ sp }: { sp: SearchParams }) {
                             endsOn={c.ends_on}
                             lat={Number(c.dest_lat)}
                             lng={Number(c.dest_lng)}
+                          />
+                        )}
+                        {live && (
+                          <EditCommissionDatesDialog
+                            commissionId={c.id}
+                            summary={summary}
+                            startsOn={c.starts_on}
+                            endsOn={c.ends_on}
+                            started={c.phase === "in_progress"}
                           />
                         )}
                         {live && <CancelCommissionDialog commissionId={c.id} summary={summary} />}

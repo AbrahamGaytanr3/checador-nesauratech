@@ -259,6 +259,9 @@ export type Database = {
           dest_lat: number
           dest_lng: number
           destination_name: string
+          edit_reason: string | null
+          edited_at: string | null
+          edited_by: string | null
           employee_id: string
           ends_on: string
           id: string
@@ -279,6 +282,9 @@ export type Database = {
           dest_lat: number
           dest_lng: number
           destination_name: string
+          edit_reason?: string | null
+          edited_at?: string | null
+          edited_by?: string | null
           employee_id: string
           ends_on: string
           id?: string
@@ -298,6 +304,9 @@ export type Database = {
           dest_lat?: number
           dest_lng?: number
           destination_name?: string
+          edit_reason?: string | null
+          edited_at?: string | null
+          edited_by?: string | null
           employee_id?: string
           ends_on?: string
           id?: string
@@ -910,6 +919,10 @@ export type Database = {
       }
       fn_cancel_commission: {
         Args: { p_id: string; p_reason: string }
+        Returns: string
+      }
+      fn_update_commission_dates: {
+        Args: { p_ends_on: string; p_id: string; p_reason: string; p_starts_on: string }
         Returns: string
       }
       fn_correct_attendance: {

@@ -12,9 +12,15 @@ export function commissionErrorMessage(error: DbError): string {
   if (msg.includes("invalid_radius")) return "El radio debe estar entre 10 y 5000 metros.";
   if (msg.includes("invalid_timezone")) return "Zona horaria no válida.";
   if (msg.includes("invalid_dates")) {
-    return "Revisa las fechas (la final no puede ser anterior, el máximo es de 121 días y no puede estar ya terminada).";
+    return "Revisa las fechas (la final no puede ser anterior, el máximo es de 121 días y no pueden ser pasadas).";
   }
   if (msg.includes("reason_required")) return "Escribe un motivo de al menos 10 caracteres.";
+  if (msg.includes("no_changes")) return "Las fechas son las mismas: cámbialas para guardar.";
+  if (msg.includes("commission_cancelled")) return "Una comisión cancelada no se puede editar.";
+  if (msg.includes("commission_finished")) return "Una comisión terminada no se puede editar.";
+  if (msg.includes("dates_exclude_events")) {
+    return "Ya hay registros en esos días de la comisión. Las fechas nuevas deben incluirlos.";
+  }
   if (msg.includes("already_cancelled")) return "Esa comisión ya estaba cancelada.";
   if (msg.includes("forbidden") || error.code === "42501") return "No tienes permiso sobre este colaborador o comisión.";
   return "No pudimos guardar los cambios. Intenta de nuevo en un momento.";

@@ -1,11 +1,15 @@
 "use client";
 
-import { Ban, ExternalLink, LocateFixed, MessageCircle, Plus } from "lucide-react";
+import { Ban, CalendarDays, ExternalLink, LocateFixed, MessageCircle, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 import { TimezoneSelect } from "@/components/auth/TimezoneSelect";
 import { ActionDialog } from "@/components/ops/ActionDialog";
 import { Alert, Button, Field, Input, Select } from "@/components/ui";
-import { cancelCommissionAction, createCommissionAction } from "@/lib/commissions/actions";
+import {
+  cancelCommissionAction,
+  createCommissionAction,
+  updateCommissionDatesAction,
+} from "@/lib/commissions/actions";
 import type { FormState } from "@/lib/auth/actions";
 import { shareMessage } from "./CommissionBits";
 
@@ -191,6 +195,50 @@ export function CancelCommissionDialog({ commissionId, summary }: { commissionId
 }
 
 /** Abre WhatsApp con el mensaje armado. Solo comparte texto: no envía nada por sí solo. */
+export function EditCommissionDatesDialog({
+  commissionId,
+  summary,
+  startsOn,
+  endsOn,
+  started,
+}: {
+  commissionId: string;
+  summary: string;
+  startsOn: string;
+  endsOn: string;
+  /** Si ya empezó, el inicio no se puede mover al pasado (el servidor lo valida). */
+  started: boolean;
+}) {
+  return (
+    <ActionDialog
+      triggerLabel="Editar fechas"
+      triggerVariant="outline"
+      triggerIcon={<CalendarDays aria-hidden="true" className="size-4" />}
+      title="Editar fechas de la comisión"
+      description={`${summary}. Puedes extender o acortar los días. Los días que ya tienen registros no se pueden quitar.`}
+      action={updateCommissionDatesAction}
+      hidden={{ commissionId }}
+      submitLabel="Guardar fechas"
+    >
+      {(state) => (
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Del" error={state.errors?.startsOn} hint={started ? "Ya empezó: el inicio no puede ser anterior a hoy." : undefined}>
+              {(p) => <Input type="date" name="startsOn" required defaultValue={state.values?.startsOn ?? startsOn} {...p} />}
+            </Field>
+            <Field label="Al (incluido)" error={state.errors?.endsOn}>
+              {(p) => <Input type="date" name="endsOn" required defaultValue={state.values?.endsOn ?? endsOn} {...p} />}
+            </Field>
+          </div>
+          <Field label="Motivo" hint="Mínimo 10 caracteres. Queda en la auditoría." error={state.errors?.reason}>
+            {(p) => <textarea name="reason" required minLength={10} maxLength={500} rows={3} defaultValue={state.values?.reason} className={textareaClass} {...p} />}
+          </Field>
+        </>
+      )}
+    </ActionDialog>
+  );
+}
+
 export function ShareCommissionButton(props: {
   employeeName: string;
   destinationName: string;

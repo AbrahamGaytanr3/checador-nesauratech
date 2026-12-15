@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { commissionPhase, mapUrl, rangeText, shareMessage } from "@/components/commissions/CommissionBits";
 import { parseMyAttendanceState, parseRegisterAttendanceResponse } from "@/lib/attendance";
 import { commissionErrorMessage } from "@/lib/commissions/errors";
-import { cancelCommissionSchema, createCommissionSchema } from "@/lib/validation/commissions";
+import {
+  cancelCommissionSchema,
+  createCommissionSchema,
+  updateCommissionDatesSchema,
+} from "@/lib/validation/commissions";
 
 const id = "11111111-1111-4111-8111-111111111111";
 const ok = {
@@ -141,5 +145,29 @@ describe("respuestas del servidor con comisión", () => {
     expect(parseRegisterAttendanceResponse({ ...accepted, commission_id: id }).success).toBe(true);
     expect(parseRegisterAttendanceResponse({ ...accepted, commission_id: null }).success).toBe(true);
     expect(parseRegisterAttendanceResponse(accepted).success).toBe(true);
+  });
+});
+
+describe("updateCommissionDatesSchema", () => {
+  const edit = { commissionId: id, startsOn: "2026-12-14", endsOn: "2026-12-20", reason: "El cliente pidió más días" };
+  it("acepta fechas válidas con motivo", () => {
+    expect(updateCommissionDatesSchema.safeParse(edit).success).toBe(true);
+  });
+  it("exige motivo de al menos 10 caracteres", () => {
+    expect(updateCommissionDatesSchema.safeParse({ ...edit, reason: "corto" }).success).toBe(false);
+  });
+  it("rechaza fecha final anterior o más de 121 días", () => {
+    expect(updateCommissionDatesSchema.safeParse({ ...edit, endsOn: "2026-12-13" }).success).toBe(false);
+    expect(updateCommissionDatesSchema.safeParse({ ...edit, endsOn: "2027-06-01" }).success).toBe(false);
+  });
+});
+
+describe("mensajes de edición de comisión", () => {
+  it("traduce los códigos del servidor", () => {
+    expect(commissionErrorMessage({ message: "dates_exclude_events" })).toContain("registros");
+    expect(commissionErrorMessage({ message: "commission_cancelled" })).toContain("cancelada");
+    expect(commissionErrorMessage({ message: "commission_finished" })).toContain("terminada");
+    expect(commissionErrorMessage({ message: "no_changes" })).toContain("mismas");
+    expect(commissionErrorMessage({ message: "commission_overlap" })).toContain("traslapa");
   });
 });

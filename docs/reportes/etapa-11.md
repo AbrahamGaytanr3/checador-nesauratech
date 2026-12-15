@@ -28,3 +28,8 @@ lint: ✅  typecheck: ✅  test: 291/291  test:db: todas las pruebas pasan (69 a
 2. Como ese colaborador, abre Inicio: debe verse la tarjeta de la comisión; registra la entrada estando dentro del radio y comprueba que desde su sucursal se rechaza con el mensaje del servidor.
 3. En «Comisiones» debe aparecer «Llegada registrada»; prueba «Compartir por WhatsApp» y luego «Cancelar» con motivo.
 4. El colaborador vuelve a registrar en su sucursal y la tarjeta desaparece.
+
+## Editar comisión en curso (15-dic-2026) — parte 1: fechas
+
+Pedido tras la prueba del dueño en dev. **Hecho en repo:** migración `20261215080000_commission_edit_dates.sql` (`fn_update_commission_dates`, columnas `edited_by`, `edited_at`, `edit_reason`), pruebas SQL `supabase/tests/15_commission_edit_tests.sql` (casos 50a–50g), botón «Editar fechas» en Comisiones para admin y supervisor con alcance, y guías actualizadas.
+**PENDIENTE:** el turno especial por comisión (decidido por el dueño, pero toca los horarios que usan reportes e incidencias: falta definir el diseño con él). Nada de esto está en producción.

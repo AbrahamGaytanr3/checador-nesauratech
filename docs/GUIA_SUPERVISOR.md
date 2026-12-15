@@ -70,6 +70,9 @@ La lista muestra a cada colaborador, destino, fechas y estado: **Programada**, *
 ### Compartir por WhatsApp
 **Compartir por WhatsApp** abre WhatsApp con un mensaje listo: colaborador, destino, fechas, enlace al mapa y la dirección de la app. **Solo comparte texto; no envía nada solo y el enlace no da acceso** (hay que iniciar sesión).
 
+### Editar fechas
+**Editar fechas** (en comisiones vigentes o programadas) permite **extender o acortar** los días. Pide un **motivo de al menos 10 caracteres**, que queda en la auditoría junto con quién y cuándo lo cambió. Reglas: los días que **ya tienen registros** no se pueden quitar; no se puede mover el inicio al pasado ni dejar la comisión terminada; y no puede traslaparse con otra comisión vigente del mismo colaborador. Una comisión cancelada o terminada ya no se edita.
+
 ### Cancelar
 **Cancelar** pide un **motivo de al menos 10 caracteres** y queda en la auditoría. El colaborador vuelve a registrar en su sucursal. **Los registros ya hechos en la comisión se conservan.**
 

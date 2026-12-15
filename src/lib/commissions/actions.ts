@@ -6,7 +6,11 @@ import type { FormState } from "@/lib/auth/actions";
 import { getSessionContext } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { fieldErrors, formToObject } from "@/lib/validation/auth";
-import { cancelCommissionSchema, createCommissionSchema } from "@/lib/validation/commissions";
+import {
+  cancelCommissionSchema,
+  createCommissionSchema,
+  updateCommissionDatesSchema,
+} from "@/lib/validation/commissions";
 import { commissionErrorMessage } from "./errors";
 
 /** Permisos solo para dar un mensaje claro; la protección real son RLS y las funciones fn_*. */
@@ -59,4 +63,23 @@ export async function cancelCommissionAction(_prev: FormState, formData: FormDat
   if (error) return { status: "error", message: commissionErrorMessage(error), values: raw };
   refresh();
   return { status: "success", message: "Comisión cancelada. Los registros ya hechos se conservan." };
+}
+
+export async function updateCommissionDatesAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = formToObject(formData);
+  const parsed = updateCommissionDatesSchema.safeParse(raw);
+  if (!parsed.success) return { status: "error", errors: fieldErrors(parsed.error), values: raw };
+  const guard = await requireManagerContext();
+  if (!guard.ok) return guard.denied;
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("fn_update_commission_dates", {
+    p_id: parsed.data.commissionId,
+    p_starts_on: parsed.data.startsOn,
+    p_ends_on: parsed.data.endsOn,
+    p_reason: parsed.data.reason,
+  });
+  if (error) return { status: "error", message: commissionErrorMessage(error), values: raw };
+  refresh();
+  return { status: "success", message: "Fechas actualizadas. Los registros ya hechos se conservan." };
 }
