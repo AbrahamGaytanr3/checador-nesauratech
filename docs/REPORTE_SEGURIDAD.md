@@ -10,7 +10,7 @@ Todo lo marcado ✅ se ejecutó; lo marcado ⚠️ **no se pudo verificar en est
 | 1. Matriz de acceso | ✅ 0 accesos cruzados | `supabase/tests/08_access_matrix_tests.sql` (caso 37a–d) |
 | 2. Revisión de secretos | ✅ ninguno en repo, historial ni bundle | `npm run security:secrets` |
 | 3. Encabezados de seguridad | ✅ | `next.config.ts`; `tests/e2e/seguridad.spec.ts` |
-| 4. `npm audit --omit=dev` | ✅ 0 altas/críticas; 6 moderadas justificadas (15-dic-2026) | ver §4 |
+| 4. `npm audit --omit=dev` | ⚠️ 1 alta (`unzipper`) y 6 moderadas, todas justificadas por no usarse (15-dic-2026) | ver §4 |
 | 5. Entradas malformadas | ✅ 400/401/403, nunca 5xx ni detalles | `tests/e2e/seguridad.spec.ts` (30 casos × 3 perfiles) |
 | 6. Carga del registro | ✅ a nivel base de datos; ⚠️ HTTP pendiente | `npm run test:load-db`; ver §6 |
 | 7. Compatibilidad | ⚠️ solo emulación; dispositivos reales pendientes | ver §7 |
@@ -57,7 +57,7 @@ Riesgo aceptado: `script-src` incluye `'unsafe-inline'` porque Next.js hidrata c
 
 ## 4. Dependencias
 
-`npm audit --omit=dev` (revisado el 15-dic-2026): 0 críticas, 0 altas, **6 moderadas**, todas arrastradas por `exceljs` 4.4.0 (la última versión publicada). **Corregida:** `unzipper` ≤ 0.12.4 (alta, «Zip Slip», GHSA-2756-j7rr-9464): se fuerza `unzipper@^0.12.5` con `overrides` en `package.json`; `exceljs` solo usa `unzipper` para **leer** archivos `.xlsx`, y la app solo **genera** libros, pero así queda sin la falla. Verificado: lint, tipos, 365 pruebas, y un libro escrito y vuelto a leer con `exceljs`. **Moderadas que se aceptan:** `uuid < 11.1.1` (GHSA-w5hq-g745-h8pq: solo falla al pasar un búfer `buf` a v3/v5/v6; `exceljs` solo llama `uuid.v4()` sin búfer) y la cadena `glob`/`archiver`/`archiver-utils`/`zip-stream`/`rimraf` (GHSA-c6wh-w8c3-cv3g: un patrón `ignore` absoluto se omite si la ruta contiene llaves; la app no pasa patrones ni rutas de usuario a `glob`, solo escribe un libro en memoria). La corrección que propone `npm audit fix --force` degrada `exceljs` a la 1.7.0, por lo que no se aplica. Revisar al salir una versión nueva de `exceljs`; no se verificó con una exportación real en producción.
+`npm audit --omit=dev` (revisado el 15-dic-2026): 0 críticas, **2 altas** (`exceljs` y `unzipper`, un solo hallazgo en cadena) y **6 moderadas**, todas arrastradas por `exceljs` 4.4.0 (la última versión publicada). **Alta, aceptada y justificada:** `unzipper` ≤ 0.12.4, «Zip Slip» (GHSA-2756-j7rr-9464, escritura de archivos al **abrir** un `.zip` malicioso). `exceljs` solo usa `unzipper` para **leer** archivos `.xlsx`; la app solo **genera** libros en memoria (`src/lib/reports/workbook.ts`) y nunca abre un `.zip` ni un `.xlsx` de terceros, por lo que esa ruta de código no se ejecuta. **Se intentó corregirla** forzando `unzipper@^0.12.5` con `overrides`, pero esa versión pide `@aws-sdk/client-s3` y **rompe el build de Next.js** (la CI lo detectó: «Module not found»); se revirtió y no llegó a `main`. Alternativas por evaluar (no aplicadas): declarar `exceljs` en `serverExternalPackages` de `next.config.ts` o esperar una versión nueva de `exceljs`. **Moderadas aceptadas:** `uuid < 11.1.1` (GHSA-w5hq-g745-h8pq: solo falla al pasar un búfer `buf` a v3/v5/v6; `exceljs` solo llama `uuid.v4()` sin búfer) y la cadena `glob`/`archiver`/`archiver-utils`/`zip-stream`/`rimraf` (GHSA-c6wh-w8c3-cv3g: un patrón `ignore` absoluto se omite si la ruta contiene llaves; la app no pasa patrones ni rutas de usuario a `glob`). La corrección que propone `npm audit fix --force` degrada `exceljs` a la 1.7.0, por lo que no se aplica.
 
 ## 5. Entradas malformadas
 
@@ -104,6 +104,6 @@ La exportación usa un esquema estricto (valor inválido o parámetro desconocid
 | 3 | `script-src 'unsafe-inline'` | Baja | Aceptado (ver §3) |
 | 4 | Funciones `SECURITY DEFINER` ejecutables por `authenticated` (16 avisos) | Informativa | Intencional: son la API (`fn_*`) y las usan las políticas (`app_*`); validan rol y empresa dentro. Cubierto por casos 11–13, 19–24, 30, 36–37 |
 | 5 | Avisos de rendimiento: `auth_rls_initplan` (4), políticas permisivas múltiples (6), FKs sin índice (20, INFO) | Baja | Abierto: sin impacto con el volumen de PYMES; revisar antes de crecer |
-| 6 | 6 moderadas vía `exceljs` (`uuid`, `glob` y su cadena); la alta de `unzipper` quedó corregida con `overrides` | Baja | Justificadas (§4) |
+| 6 | `unzipper` (alta) y 6 moderadas vía `exceljs`, sin ruta de código usada por la app | Baja | Justificadas (§4); override probado y revertido |
 | 7 | Sin pruebas con sesión real contra Supabase (necesitan cuentas de prueba) | Media | Abierto (PENDIENTES §2) |
 | 8 | Nombres de sucursales visibles para toda la empresa | Informativa | Por diseño, confirmar |
