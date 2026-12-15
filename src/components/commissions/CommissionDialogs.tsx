@@ -15,7 +15,7 @@ import {
 import { SHIFT_DEFAULTS } from "@/lib/validation/commissions";
 import { DAY_LABELS } from "@/lib/validation/ops";
 import type { FormState } from "@/lib/auth/actions";
-import { parseCoordinates, suggestDestinationName } from "@/lib/commissions/geo";
+import { longitudeLooksMissingMinus, parseCoordinates, suggestDestinationName } from "@/lib/commissions/geo";
 import { shareMessage } from "./CommissionBits";
 
 type Hit = { label: string; lat: string; lng: string };
@@ -28,6 +28,7 @@ function DestinationFields({ state, defaultTimezone }: { state: Pick<FormState, 
   const latRef = useRef<HTMLInputElement>(null);
   const lngRef = useRef<HTMLInputElement>(null);
   const [coords, setCoords] = useState({ lat: state.values?.destLat ?? "", lng: state.values?.destLng ?? "" });
+  const [timezone, setTimezone] = useState(state.values?.timezone ?? defaultTimezone);
   const [locating, setLocating] = useState(false);
   const [geoMessage, setGeoMessage] = useState<string | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -227,6 +228,11 @@ function DestinationFields({ state, defaultTimezone }: { state: Pick<FormState, 
       <Field label="Radio (metros)" hint="Entre 10 y 5000 m. Estar dentro de este radio permite registrar." error={state.errors?.radiusM}>
         {(p) => <Input name="radiusM" type="number" min={10} max={5000} step={1} required defaultValue={state.values?.radiusM ?? "150"} {...p} />}
       </Field>
+      {longitudeLooksMissingMinus(timezone, coords.lng) && (
+        <Alert tone="warning">
+          La longitud es positiva. En México y América suele ser negativa (por ejemplo, -101.73). ¿Faltó el signo menos? Revisa el punto con «Ver en mapa» antes de guardar.
+        </Alert>
+      )}
       {geoMessage && <Alert tone="info">{geoMessage}</Alert>}
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" size="sm" onClick={useCurrentLocation} loading={locating} icon={<LocateFixed aria-hidden="true" className="size-4" />}>
@@ -245,7 +251,7 @@ function DestinationFields({ state, defaultTimezone }: { state: Pick<FormState, 
         )}
       </div>
       <Field label="Zona horaria del destino" hint="Define la hora que verá el colaborador y la de sus registros." error={state.errors?.timezone}>
-        {(p) => <TimezoneSelect name="timezone" required defaultValue={state.values?.timezone ?? defaultTimezone} {...p} />}
+        {(p) => <TimezoneSelect name="timezone" required defaultValue={state.values?.timezone ?? defaultTimezone} onChange={(e) => setTimezone(e.target.value)} {...p} />}
       </Field>
     </>
   );

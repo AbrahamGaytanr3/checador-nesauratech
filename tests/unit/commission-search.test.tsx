@@ -97,3 +97,20 @@ describe("Nueva comisión: buscar el destino", () => {
     await waitFor(() => expect(screen.getByText("El buscador de mapas no respondió.")).toBeTruthy());
   });
 });
+
+describe("Nueva comisión: aviso de longitud positiva", () => {
+  it("avisa si la longitud es positiva en una zona de América y lo quita al corregirla", () => {
+    open();
+    expect(screen.queryByText(/¿Faltó el signo menos\?/)).toBeNull();
+    fireEvent.change(field("destLng"), { target: { value: "101.7306384" } });
+    expect(screen.getByText(/¿Faltó el signo menos\?/)).toBeTruthy();
+    fireEvent.change(field("destLng"), { target: { value: "-101.7306384" } });
+    expect(screen.queryByText(/¿Faltó el signo menos\?/)).toBeNull();
+  });
+
+  it("no avisa con la longitud vacía y el aviso no bloquea el campo", () => {
+    open();
+    fireEvent.change(field("destLng"), { target: { value: "" } });
+    expect(screen.queryByText(/¿Faltó el signo menos\?/)).toBeNull();
+  });
+});

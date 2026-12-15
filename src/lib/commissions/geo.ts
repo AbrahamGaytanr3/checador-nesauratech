@@ -55,3 +55,14 @@ export function suggestDestinationName(label: string): string {
   const first = label.split(",")[0]?.trim() ?? "";
   return first.slice(0, 80);
 }
+
+/**
+ * Aviso (no bloqueante) cuando la longitud es positiva en una zona horaria de América:
+ * casi siempre es un signo menos que faltó y el punto caería en Asia.
+ * La validez del registro sigue decidiéndola el servidor.
+ */
+export function longitudeLooksMissingMinus(timezone: string, lng: string): boolean {
+  if (!timezone.startsWith("America/")) return false;
+  const value = Number(lng.trim().replace(",", "."));
+  return lng.trim() !== "" && Number.isFinite(value) && value > 0;
+}

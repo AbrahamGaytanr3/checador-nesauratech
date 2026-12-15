@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { commissionPhase, mapUrl, rangeText, shareMessage } from "@/components/commissions/CommissionBits";
 import { parseMyAttendanceState, parseRegisterAttendanceResponse } from "@/lib/attendance";
 import { commissionErrorMessage } from "@/lib/commissions/errors";
+import { longitudeLooksMissingMinus } from "@/lib/commissions/geo";
 import {
   cancelCommissionSchema,
   createCommissionSchema,
@@ -206,5 +207,16 @@ describe("turno especial de la comisión", () => {
       expect(msg).not.toMatch(/No pudimos guardar/);
       expect(msg).not.toContain(code);
     }
+  });
+});
+
+describe("longitudeLooksMissingMinus", () => {
+  it("avisa solo con longitud positiva en zonas de América", () => {
+    expect(longitudeLooksMissingMinus("America/Mexico_City", "101.73")).toBe(true);
+    expect(longitudeLooksMissingMinus("America/Tijuana", "101,73")).toBe(true);
+    expect(longitudeLooksMissingMinus("America/Mexico_City", "-101.73")).toBe(false);
+    expect(longitudeLooksMissingMinus("America/Mexico_City", "")).toBe(false);
+    expect(longitudeLooksMissingMinus("America/Mexico_City", "abc")).toBe(false);
+    expect(longitudeLooksMissingMinus("Asia/Tokyo", "139.69")).toBe(false);
   });
 });
