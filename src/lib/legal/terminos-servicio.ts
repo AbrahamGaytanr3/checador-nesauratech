@@ -15,7 +15,7 @@ export const terminosServicio: LegalDoc = {
     },
     {
       t: "p",
-      text: "El servicio Checador de Entrada Digital es ofrecido por Abraham Moisés Gaitán Ramírez, persona física que opera comercialmente bajo el nombre NesAura Tech, con domicilio en Manuel Rubio 203, colonia León 2, León, Guanajuato, México, sitio https://nesauratech.com y correo de contacto: nesauratech@gmail.com.",
+      text: "El servicio Checador de Entrada Digital es ofrecido por Abraham Moisés Gaytán Ramírez, persona física que opera comercialmente bajo el nombre NesAura Tech, con domicilio en Manuel Rubio 203, colonia León 2, León, Guanajuato, México, sitio https://nesauratech.com y correo de contacto: nesauratech@gmail.com.",
     },
     {
       t: "h2",
