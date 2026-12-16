@@ -3,7 +3,7 @@ import type { LegalDoc } from "./types";
 // Generado a partir del documento legal entregado por el dueño (12-dic-2026).
 export const avisoPrivacidad: LegalDoc = {
   title: "Aviso de Privacidad Integral",
-  intro: ["NESAURA TECH", "Checador de Entrada Digital", "Versión 1.1 · 15 de diciembre de 2026"],
+  intro: ["NESAURA TECH", "Checador de Entrada Digital", "Versión 1.2 · 15 de diciembre de 2026"],
   blocks: [
     {
       t: "h2",
@@ -96,7 +96,7 @@ export const avisoPrivacidad: LegalDoc = {
     },
     {
       t: "p",
-      text: "Para operar el servicio se utilizan proveedores tecnológicos que pueden procesar datos por cuenta de NesAura Tech o del Cliente, según el flujo: Supabase (base de datos, autenticación y almacenamiento de archivos; proyecto de producción identificado en región us-east-1, Estados Unidos), Vercel (alojamiento y despliegue de la aplicación), Resend (envío de invitaciones y recuperación de contraseña), Cloudflare (DNS y servicios asociados al dominio), Netlify (alojamiento del sitio informativo nesauratech.com), Google (correo electrónico del canal de soporte) y OpenStreetMap, mediante su servicio de búsqueda Nominatim (búsqueda de direcciones al configurar el destino de una comisión: se le envía únicamente el texto de la dirección o lugar que escribe el administrador o supervisor, sin datos de colaboradores ni del dispositivo de la persona usuaria).",
+      text: "Para operar el servicio se utilizan proveedores tecnológicos que pueden procesar datos por cuenta de NesAura Tech o del Cliente, según el flujo: Supabase (base de datos, autenticación y almacenamiento de archivos; proyecto de producción identificado en región us-east-1, Estados Unidos), Vercel (alojamiento y despliegue de la aplicación), Resend (envío de invitaciones y recuperación de contraseña), Cloudflare (DNS y servicios asociados al dominio), Netlify (alojamiento del sitio informativo nesauratech.com), Google (correo electrónico del canal de soporte) y OpenStreetMap, mediante su servicio de búsqueda Nominatim (búsqueda de direcciones al configurar el destino de una comisión: se le envía únicamente el texto de la dirección o lugar que escribe el administrador o supervisor, sin datos de colaboradores ni del dispositivo de la persona usuaria) y Sentry (Functional Software, Inc.; registro de errores técnicos de la aplicación, con servidores en Estados Unidos: antes del envío se ocultan correos, tokens y coordenadas, y no se envían cookies, encabezados, dirección IP ni datos de la persona usuaria).",
     },
     {
       t: "p",
