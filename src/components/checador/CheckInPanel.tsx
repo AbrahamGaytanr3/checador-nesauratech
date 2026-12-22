@@ -13,7 +13,7 @@ import { submitAttendance, type SubmitOutcome } from "@/lib/attendance/submit";
 import { QrScanner, type StartScanner } from "./QrScanner";
 import { GEO_MESSAGES, useGeolocation } from "./useGeolocation";
 
-const METHOD_LABEL = { gps: "GPS", qr: "QR", gps_qr: "GPS + QR", manual: "Manual" } as const;
+const METHOD_LABEL = { gps: "GPS", qr: "QR", gps_qr: "GPS + QR", manual: "Manual", remote: "Teletrabajo" } as const;
 
 const actionIcon: Record<AttendanceEventType, typeof LogIn> = {
   check_in: LogIn,

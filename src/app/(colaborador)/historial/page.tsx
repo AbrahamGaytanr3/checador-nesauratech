@@ -29,7 +29,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Mi historial" };
 
 type SearchParams = Record<string, string | string[] | undefined>;
-const METHOD = { gps: "GPS", qr: "QR", gps_qr: "GPS + QR", manual: "Manual" } as const;
+const METHOD = { gps: "GPS", qr: "QR", gps_qr: "GPS + QR", manual: "Manual", remote: "Teletrabajo" } as const;
 
 async function HistoryList({ searchParams }: { searchParams: SearchParams }) {
   const ctx = await requireCollaboratorArea();
