@@ -1,4 +1,4 @@
-import { Search, UserPlus, Users } from "lucide-react";
+import { Search, Upload, UserPlus, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -98,10 +98,16 @@ async function Staff({ searchParams }: { searchParams: SearchParams }) {
         description={`${total} ${total === 1 ? "colaborador" : "colaboradores"} con estos filtros.`}
         actions={
           ctx.isAdmin && (
-            <ButtonLink href="/personal/nuevo">
-              <UserPlus aria-hidden="true" className="size-5" />
-              Agregar colaborador
-            </ButtonLink>
+            <>
+              <ButtonLink href="/personal/importar" variant="outline">
+                <Upload aria-hidden="true" className="size-5" />
+                Importar lista
+              </ButtonLink>
+              <ButtonLink href="/personal/nuevo">
+                <UserPlus aria-hidden="true" className="size-5" />
+                Agregar colaborador
+              </ButtonLink>
+            </>
           )
         }
       />
