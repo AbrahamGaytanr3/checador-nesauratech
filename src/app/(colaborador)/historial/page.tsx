@@ -2,6 +2,7 @@ import { CalendarDays, History } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { RequestCorrectionDialog } from "@/components/jornada/CorrectionDialogs";
 import { CollaboratorHeader } from "@/components/layout/CollaboratorHeader";
 import {
   Alert,
@@ -25,10 +26,24 @@ import {
 import { parseMyAttendanceState } from "@/lib/attendance/schemas";
 import { requireCollaboratorArea } from "@/lib/auth/guards";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { CORRECTION_KIND_LABELS, CORRECTION_WINDOW_DAYS, type CorrectionKind } from "@/lib/validation/jornada";
 
 export const metadata: Metadata = { title: "Mi historial" };
 
 type SearchParams = Record<string, string | string[] | undefined>;
+const REQUEST_STATUS = {
+  pending: { label: "Pendiente", tone: "warning" },
+  approved: { label: "Aprobada", tone: "success" },
+  rejected: { label: "Rechazada", tone: "danger" },
+} as const;
+
+/** Resta días a una fecha "AAAA-MM-DD" (calendario, sin zona horaria). */
+function minusDays(dateKey: string, days: number): string {
+  const d = new Date(`${dateKey}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - days);
+  return d.toISOString().slice(0, 10);
+}
+
 const METHOD = { gps: "GPS", qr: "QR", gps_qr: "GPS + QR", manual: "Manual", remote: "Teletrabajo" } as const;
 
 async function HistoryList({ searchParams }: { searchParams: SearchParams }) {
@@ -59,6 +74,16 @@ async function HistoryList({ searchParams }: { searchParams: SearchParams }) {
   if (error) throw new Error(`No se pudo cargar tu historial: ${error.message}`);
   const events = data ?? [];
   const pages = Math.max(1, Math.ceil((count ?? 0) / HISTORY_PAGE_SIZE));
+
+  // Mis solicitudes de corrección (RLS: solo veo las mías).
+  const { data: requestRows } = await supabase
+    .from("attendance_correction_requests")
+    .select("id, work_date, kind, reason, status, decision_note, created_at")
+    .eq("employee_id", employeeId)
+    .order("created_at", { ascending: false })
+    .limit(10);
+  const requests = requestRows ?? [];
+  const oldestAllowed = minusDays(today, CORRECTION_WINDOW_DAYS);
 
   const days = new Map<string, typeof events>();
   for (const ev of events) {
@@ -97,6 +122,29 @@ async function HistoryList({ searchParams }: { searchParams: SearchParams }) {
 
       {range.error && <Alert tone="warning">{range.error}</Alert>}
 
+      {requests.length > 0 && (
+        <Card>
+          <h2 className="mb-3 font-semibold">Mis solicitudes de corrección</h2>
+          <ul className="flex flex-col gap-3">
+            {requests.map((r) => {
+              const st = REQUEST_STATUS[r.status as keyof typeof REQUEST_STATUS] ?? REQUEST_STATUS.pending;
+              return (
+                <li key={r.id} className="text-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <span>
+                      {CORRECTION_KIND_LABELS[r.kind as CorrectionKind] ?? r.kind} · {r.work_date.split("-").reverse().join("/")}
+                    </span>
+                    <Badge tone={st.tone}>{st.label}</Badge>
+                  </div>
+                  <p className="text-ink-muted mt-0.5 text-xs">Tu motivo: {r.reason}</p>
+                  {r.decision_note && <p className="text-ink-muted mt-0.5 text-xs">Respuesta: {r.decision_note}</p>}
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      )}
+
       {events.length === 0 ? (
         <EmptyState
           icon={<History aria-hidden="true" className="size-6" />}
@@ -106,9 +154,20 @@ async function HistoryList({ searchParams }: { searchParams: SearchParams }) {
       ) : (
         [...days.entries()].map(([key, dayEvents]) => (
           <Card key={key}>
-            <h2 className="mb-3 font-semibold first-letter:uppercase">
-              {formatDateLong(dayEvents[0]!.server_timestamp, dayEvents[0]!.timezone)}
-            </h2>
+            <div className="mb-3 flex items-start justify-between gap-2">
+              <h2 className="font-semibold first-letter:uppercase">
+                {formatDateLong(dayEvents[0]!.server_timestamp, dayEvents[0]!.timezone)}
+              </h2>
+              {key >= oldestAllowed && key <= today && (
+                <RequestCorrectionDialog
+                  workDate={key}
+                  dayLabel={formatDateLong(dayEvents[0]!.server_timestamp, dayEvents[0]!.timezone)}
+                  events={dayEvents
+                    .filter((e) => e.status === "accepted")
+                    .map((e) => ({ id: e.id, label: `${eventTypeLabel[e.event_type]} · ${formatTime(e.server_timestamp, e.timezone)}` }))}
+                />
+              )}
+            </div>
             <ol className="flex flex-col gap-3">
               {[...dayEvents].reverse().map((ev) => {
                 const voided = ev.status === "voided";

@@ -29,7 +29,8 @@ export function jornadaErrorMessage(error: DbError): string {
     return "Escribe un motivo de al menos 10 caracteres.";
   }
   if (msg.includes("request_not_found")) return "La solicitud ya no existe o no está a tu alcance.";
-  if (msg.includes("request_not_pending")) return "Esta solicitud ya fue resuelta.";
+  if (msg.includes("request_not_pending") || msg.includes("already_decided")) return "Esta solicitud ya fue resuelta.";
+  if (msg.includes("no_active_employee")) return "Tu cuenta no está vinculada a un colaborador activo.";
   if (msg.includes("employee_not_found")) return "No encontramos al colaborador o no está a tu alcance.";
   if (hint) return hint;
   return "No pudimos completar la acción. Intenta de nuevo en un momento.";
