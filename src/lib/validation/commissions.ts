@@ -56,6 +56,42 @@ export const createCommissionSchema = z
   });
 export type CreateCommissionInput = z.infer<typeof createCommissionSchema>;
 
+/** Varios colaboradores para la misma comisión (hasta 100). Los ids llegan como "id1,id2,...". */
+export const MAX_COMMISSION_BATCH = 100;
+export const createCommissionBatchSchema = z
+  .object({
+    employeeIds: z
+      .string()
+      .transform((v) => [...new Set(v.split(",").map((x) => x.trim()).filter(Boolean))])
+      .pipe(
+        z
+          .array(uuid)
+          .min(1, { error: "Elige al menos un colaborador." })
+          .max(MAX_COMMISSION_BATCH, { error: `Elige como máximo ${MAX_COMMISSION_BATCH} colaboradores.` }),
+      ),
+    destinationName: createCommissionSchema.shape.destinationName,
+    destLat: createCommissionSchema.shape.destLat,
+    destLng: createCommissionSchema.shape.destLng,
+    radiusM: createCommissionSchema.shape.radiusM,
+    timezone: createCommissionSchema.shape.timezone,
+    startsOn: dateKey,
+    endsOn: dateKey,
+    notes: createCommissionSchema.shape.notes,
+  })
+  .refine(datesOk, {
+    path: ["endsOn"],
+    error: "La fecha final debe ser igual o posterior a la inicial (máximo 121 días).",
+  });
+
+export const cancelCommissionGroupSchema = z.object({
+  groupId: uuid,
+  reason: z
+    .string()
+    .trim()
+    .min(10, { error: "Escribe un motivo de al menos 10 caracteres." })
+    .max(500, { error: "Motivo: máximo 500 caracteres." }),
+});
+
 export const cancelCommissionSchema = z.object({
   commissionId: uuid,
   reason: z

@@ -7,16 +7,18 @@ import { ActionDialog } from "@/components/ops/ActionDialog";
 import { Alert, Button, Field, Input, Select } from "@/components/ui";
 import {
   cancelCommissionAction,
+  cancelCommissionGroupAction,
   clearCommissionShiftAction,
   createCommissionAction,
   setCommissionShiftAction,
   updateCommissionDatesAction,
 } from "@/lib/commissions/actions";
-import { SHIFT_DEFAULTS } from "@/lib/validation/commissions";
+import { MAX_COMMISSION_BATCH, SHIFT_DEFAULTS } from "@/lib/validation/commissions";
 import { DAY_LABELS } from "@/lib/validation/ops";
 import type { FormState } from "@/lib/auth/actions";
 import { longitudeLooksMissingMinus, parseCoordinates, suggestDestinationName } from "@/lib/commissions/geo";
 import { shareMessage } from "./CommissionBits";
+import { EmployeePicker, type PickerEmployee } from "./EmployeePicker";
 
 type Hit = { label: string; lat: string; lng: string };
 
@@ -374,7 +376,7 @@ export function CreateCommissionDialog({
   today,
   defaultTimezone,
 }: {
-  employees: { id: string; label: string }[];
+  employees: PickerEmployee[];
   today: string;
   defaultTimezone: string;
 }) {
@@ -384,27 +386,19 @@ export function CreateCommissionDialog({
       triggerVariant="primary"
       triggerIcon={<Plus aria-hidden="true" className="size-4" />}
       title="Nueva comisión"
-      description="Mientras dure, el colaborador registra solo en el destino (con GPS) y no en su sucursal."
+      description="Elige a uno o varios colaboradores. Mientras dure, cada uno registra solo en el destino (con GPS) y no en su sucursal."
       action={createCommissionAction}
       hidden={{}}
       submitLabel="Crear comisión"
     >
       {(state) => (
         <>
-          <Field label="Colaborador" error={state.errors?.employeeId}>
-            {(p) => (
-              <Select name="employeeId" required defaultValue={state.values?.employeeId ?? ""} {...p}>
-                <option value="" disabled>
-                  Elige un colaborador
-                </option>
-                {employees.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.label}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
+          <EmployeePicker
+            employees={employees}
+            defaultSelected={(state.values?.employeeIds ?? "").split(",").filter(Boolean)}
+            error={state.errors?.employeeIds}
+            max={MAX_COMMISSION_BATCH}
+          />
           <DestinationFields state={state} defaultTimezone={defaultTimezone} />
           <div className="grid grid-cols-2 gap-3">
             <Field label="Del" error={state.errors?.startsOn}>
@@ -435,6 +429,28 @@ export function CancelCommissionDialog({ commissionId, summary }: { commissionId
       action={cancelCommissionAction}
       hidden={{ commissionId }}
       submitLabel="Cancelar comisión"
+      submitVariant="danger"
+    >
+      {(state) => (
+        <Field label="Motivo" hint="Mínimo 10 caracteres. Queda en la auditoría." error={state.errors?.reason}>
+          {(p) => <textarea name="reason" required minLength={10} maxLength={500} rows={3} defaultValue={state.values?.reason} className={textareaClass} {...p} />}
+        </Field>
+      )}
+    </ActionDialog>
+  );
+}
+
+export function CancelCommissionGroupDialog({ groupId, count, summary }: { groupId: string; count: number; summary: string }) {
+  return (
+    <ActionDialog
+      triggerLabel={`Cancelar las ${count} del grupo`}
+      triggerVariant="ghost"
+      triggerIcon={<Ban aria-hidden="true" className="size-4" />}
+      title="Cancelar todo el grupo"
+      description={`${summary}. Se cancelan las ${count} comisiones vigentes de este grupo; los colaboradores vuelven a registrar en su sucursal y los registros ya hechos se conservan.`}
+      action={cancelCommissionGroupAction}
+      hidden={{ groupId }}
+      submitLabel="Cancelar el grupo"
       submitVariant="danger"
     >
       {(state) => (
