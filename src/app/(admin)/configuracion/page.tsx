@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ProfileNameForm } from "@/components/auth/ProfileNameForm";
+import { CompanyLegalForm } from "@/components/auth/CompanyLegalForm";
 import { CompanySettingsForm } from "@/components/auth/CompanySettingsForm";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { RulesForm } from "@/components/team/RulesForm";
@@ -15,7 +16,7 @@ async function Settings() {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from("companies")
-    .select("registration_method, qr_ttl_seconds, gps_max_accuracy_m, gps_tolerance_m")
+    .select("registration_method, qr_ttl_seconds, gps_max_accuracy_m, gps_tolerance_m, tax_id, employer_registration")
     .eq("id", ctx.company.id)
     .single();
   return (
@@ -28,6 +29,14 @@ async function Settings() {
           timezone: ctx.company.timezone,
         }}
       />
+      {data && (
+        <CompanyLegalForm
+          company={{
+            taxId: data.tax_id ?? "",
+            employerRegistration: data.employer_registration ?? "",
+          }}
+        />
+      )}
       {data ? (
         <RulesForm
           rules={{

@@ -38,12 +38,14 @@ async function EmployeeDetail({ id, aviso }: { id: string; aviso?: string }) {
   const [employeeRes, branchesRes, statusRes] = await Promise.all([
     supabase
       .from("employees")
-      .select("id, employee_code, full_name, email, branch_id, status, user_id")
+      .select("id, employee_code, full_name, email, branch_id, status, user_id, job_title, work_mode, remote_days")
       .eq("id", id)
       .maybeSingle(),
     supabase.from("branches").select("id, name, status, timezone").order("name"),
     supabase.rpc("fn_team_account_status"),
   ]);
+  // La CURP solo se lee con la función (columna sin permiso de lectura directa); solo el administrador.
+  const curp = ctx.isAdmin ? ((await supabase.rpc("fn_employee_curp", { p_employee_id: id })).data ?? "") : "";
   const employee = employeeRes.data;
   // RLS: fuera de tu empresa o alcance, no existe para ti.
   if (!employee) notFound();
@@ -90,6 +92,10 @@ async function EmployeeDetail({ id, aviso }: { id: string; aviso?: string }) {
               fullName: employee.full_name,
               email: employee.email ?? "",
               branchId: employee.branch_id,
+              curp,
+              jobTitle: employee.job_title ?? "",
+              workMode: employee.work_mode as "onsite" | "hybrid" | "remote",
+              remoteDays: employee.remote_days ?? [],
             }}
           />
         ) : (

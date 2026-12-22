@@ -9,7 +9,7 @@ declare
     "branches":           ["select","insert","update"],
     "profiles":           ["select"],
     "user_roles":         ["select","insert","update","delete"],
-    "employees":          ["select","insert","update"],
+    "employees":          ["insert","update"],
     "schedules":          ["select","insert","update","delete"],
     "employee_schedules": ["select","insert","update","delete"],
     "geofences":          ["select","insert","update","delete"],
@@ -22,7 +22,9 @@ declare
     "absences":           ["select"],
     "branch_holidays":    ["select"],
     "commissions":        ["select"],
-    "qr_displays":        ["select"]
+    "qr_displays":        ["select"],
+    "attendance_correction_requests": ["select"],
+    "employee_import_batches":        ["select"]
   }';
   v_op text;
   v_has boolean;
@@ -52,6 +54,13 @@ begin
   if not has_column_privilege('authenticated', 'public.profiles', 'full_name', 'update')
      or has_column_privilege('authenticated', 'public.profiles', 'company_id', 'update') then
     v_errors := v_errors || ' permisos por columna de profiles incorrectos;';
+  end if;
+  -- employees: SELECT solo por columna y SIN la CURP (se lee con fn_employee_curp, solo admin).
+  if has_table_privilege('authenticated', 'public.employees', 'select')
+     or has_column_privilege('authenticated', 'public.employees', 'curp', 'select')
+     or not has_column_privilege('authenticated', 'public.employees', 'full_name', 'select')
+     or not has_column_privilege('authenticated', 'public.employees', 'job_title', 'select') then
+    v_errors := v_errors || ' permisos por columna de employees incorrectos (la CURP no debe ser legible);';
   end if;
   assert v_errors = '', 'Permisos de tabla incorrectos:' || v_errors;
   raise notice 'OK 18 matriz de permisos de tabla (authenticated/anon) correcta';

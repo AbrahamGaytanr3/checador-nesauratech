@@ -1,4 +1,4 @@
-import { Download, FileSpreadsheet, FileText } from "lucide-react";
+import { Braces, Download, FileSpreadsheet, FileText, FileType } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -42,6 +42,12 @@ async function Reports({ sp }: { sp: SearchParams }) {
 
   const exportParams = new URLSearchParams();
   for (const [k, v] of Object.entries({ ...filters, reporte, periodo })) if (v) exportParams.set(k, String(v));
+  const jornadaParams = new URLSearchParams();
+  for (const [k, v] of Object.entries({ periodo, desde: filters.desde, hasta: filters.hasta, sucursal: filters.sucursal, colaborador: filters.colaborador })) {
+    if (v) jornadaParams.set(k, String(v));
+  }
+  const jornadaHref = (formato: "json" | "csv" | "xlsx" | "pdf", estricto = false) =>
+    `/api/reportes/jornada?${jornadaParams.toString()}&formato=${formato}${estricto ? "&estricto=1" : ""}`;
   const href = (formato: "xlsx" | "csv") => `/api/reportes/export?${exportParams.toString()}&formato=${formato}`;
 
   return (
@@ -117,6 +123,40 @@ async function Reports({ sp }: { sp: SearchParams }) {
         </div>
       </form>
 
+      <section aria-labelledby="jornada-title" className="border-line mb-6 rounded-2xl border bg-white p-4">
+        <h2 id="jornada-title" className="text-ink text-base font-semibold">
+          Registro de jornada (para la autoridad laboral)
+        </h2>
+        <p className="text-ink-muted mt-1 text-sm">
+          Entrada, descansos y salida con la hora exacta del servidor, modalidad, origen y correcciones, con los filtros de arriba (sin el tipo de
+          incidencia). Los cuatro formatos salen del mismo documento y llevan una huella de integridad; cada descarga queda registrada.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <a href={jornadaHref("pdf")} download className={buttonClasses("outline", "md")}>
+            <FileType aria-hidden="true" className="size-5" />
+            PDF
+          </a>
+          <a href={jornadaHref("xlsx")} download className={buttonClasses("outline", "md")}>
+            <FileSpreadsheet aria-hidden="true" className="size-5" />
+            Excel
+          </a>
+          <a href={jornadaHref("csv")} download className={buttonClasses("outline", "md")}>
+            <FileText aria-hidden="true" className="size-5" />
+            CSV
+          </a>
+          <a href={jornadaHref("json")} download className={buttonClasses("outline", "md")}>
+            <Braces aria-hidden="true" className="size-5" />
+            JSON
+          </a>
+        </div>
+        <p className="text-ink-muted mt-3 text-sm">
+          ¿Lo vas a entregar a la autoridad?{" "}
+          <a href={jornadaHref("pdf", true)} download className="text-primary font-medium hover:underline">
+            Descargar PDF verificando datos completos
+          </a>{" "}
+          (si falta CURP, puesto, razón social, RFC o registro patronal, el sistema te dirá qué falta en lugar de entregar un archivo incompleto).
+        </p>
+      </section>
       {built.error !== undefined ? (
         <Alert tone="danger">{built.error}</Alert>
       ) : (

@@ -113,3 +113,19 @@ export function formToObject(formData: FormData): Record<string, string> {
   }
   return out;
 }
+
+/** Datos legales para el registro de jornada. RFC de persona moral (12) o física (13); la base los guarda tal cual. */
+const RFC_RE = /^[A-ZÑ&]{3,4}\d{6}[A-Z\d]{3}$/;
+export const companyLegalSchema = z.object({
+  taxId: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .transform((v) => (v === "" ? null : v))
+    .refine((v) => v === null || RFC_RE.test(v), { error: "El RFC no tiene un formato válido (12 o 13 caracteres)." }),
+  employerRegistration: z
+    .string()
+    .trim()
+    .transform((v) => (v === "" ? null : v))
+    .refine((v) => v === null || (v.length >= 5 && v.length <= 40), { error: "El registro patronal debe tener entre 5 y 40 caracteres." }),
+});

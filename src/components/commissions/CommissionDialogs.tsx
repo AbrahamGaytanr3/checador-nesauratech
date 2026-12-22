@@ -4,7 +4,7 @@ import { Ban, CalendarDays, Clock, ExternalLink, LocateFixed, MapPin, MessageCir
 import { useRef, useState } from "react";
 import { TimezoneSelect } from "@/components/auth/TimezoneSelect";
 import { ActionDialog } from "@/components/ops/ActionDialog";
-import { Alert, Button, Field, Input, Select } from "@/components/ui";
+import { Alert, Button, Field, Input } from "@/components/ui";
 import {
   cancelCommissionAction,
   cancelCommissionGroupAction,
