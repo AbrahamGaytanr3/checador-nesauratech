@@ -21,7 +21,7 @@ function record(day: number, over: Partial<ExportDoc["trabajadores"][number]["re
     modalidad: "onsite",
     metodo: "gps",
     origen: "online",
-    incidencias: ["late_check_in"],
+    incidencias: ["late", "otro_codigo"],
     correcciones: 0,
     ...over,
   };
@@ -62,6 +62,11 @@ describe("CSV", () => {
     expect(csv).toContain("AVISO: Falta el RFC");
     expect(csv).toContain("Código,Nombre,CURP");
     expect(flattenExport(doc(3)).rows).toHaveLength(6);
+  });
+  it("traduce los códigos de incidencia y conserva los desconocidos", () => {
+    const csv = exportToCsv(doc(1));
+    expect(csv).toContain('"Retardo, otro_codigo"');
+    expect(csv).not.toContain("late,");
   });
   it("neutraliza fórmulas en celdas", () => {
     const d = doc(1);

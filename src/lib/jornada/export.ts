@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { toCsv, type ReportTable } from "@/lib/reports/tables";
+import { INCIDENT_TYPE_LABELS, type IncidentType } from "@/lib/validation/ops";
 
 /**
  * Documento que devuelve fn_jornada_export (formato registro-jornada/1.0).
@@ -83,6 +84,11 @@ const STATE_LABELS: Record<string, string> = {
   open: "Abierta",
 };
 
+/** Códigos de incidencia de la base → texto legible (los desconocidos se muestran tal cual). */
+export function incidentText(codes: string[]): string {
+  return codes.map((c) => INCIDENT_TYPE_LABELS[c as IncidentType] ?? c).join(", ");
+}
+
 /** "2026-12-21T08:02:11" → "08:02". */
 export function hhmm(local: string | null): string {
   return local ? local.slice(11, 16) : "";
@@ -148,7 +154,7 @@ export function flattenExport(doc: ExportDoc): ReportTable {
         MODALITY_LABELS[r.modalidad ?? ""] ?? r.modalidad ?? "",
         r.metodo ?? "",
         ORIGIN_LABELS[r.origen ?? ""] ?? r.origen ?? "",
-        r.incidencias.join(", "),
+        incidentText(r.incidencias),
         num(r.correcciones),
       ]);
     }

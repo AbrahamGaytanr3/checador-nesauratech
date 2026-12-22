@@ -1,4 +1,4 @@
-import { dateText, hhmm, minutesText, MODALITY_LABELS, ORIGIN_LABELS, preambleLines, type ExportDoc } from "./export";
+import { dateText, hhmm, incidentText, minutesText, MODALITY_LABELS, ORIGIN_LABELS, preambleLines, type ExportDoc } from "./export";
 
 /**
  * Generador de PDF mínimo y sin dependencias: texto en Helvetica (estándar, sin incrustar fuentes),
@@ -154,7 +154,7 @@ export function buildJornadaPdf(doc: ExportDoc): Uint8Array {
         y -= LINE + 2;
         header();
       }
-      const rest = [r.incidencias.join(", "), r.correcciones ? `${r.correcciones} corrección(es)` : ""].filter(Boolean).join(" · ");
+      const rest = [incidentText(r.incidencias), r.correcciones ? `${r.correcciones} corrección(es)` : ""].filter(Boolean).join(" · ");
       const cells = [
         dateText(r.fecha),
         r.centro_trabajo ?? "",

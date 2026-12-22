@@ -62,6 +62,11 @@ async function Checador() {
         .order("starts_on", { ascending: true })
         .limit(1);
   const upcoming = upcomingRows?.[0] ?? null;
+
+  // Modalidad según la ficha propia (RLS: solo lee la suya). Es informativo: el servidor decide cómo se registra.
+  const { data: me } = await supabase.from("employees").select("work_mode, remote_days").eq("id", s.employee_id).maybeSingle();
+  const isoWeekday = ((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7) + 1; // 1 = lunes … 7 = domingo
+  const remoteToday = !!me && (me.work_mode === "remote" || (me.work_mode === "hybrid" && me.remote_days.includes(isoWeekday)));
   const last = s.last_event;
   const lastIsToday = last && localDateKey(last.server_timestamp, s.timezone) === localDateKey(s.server_now, s.timezone);
 
@@ -82,6 +87,12 @@ async function Checador() {
           <Alert tone="info" title={`Comisión: ${s.commission.destination_name}`}>
             Del {rangeText(s.commission.starts_on, s.commission.ends_on)}. Registra tu asistencia estando en el destino
             (a menos de {s.commission.radius_m} m). {s.commission.arrived ? "Tu llegada ya quedó registrada." : "Aún no registras tu llegada."}
+          </Alert>
+        )}
+
+        {remoteToday && !s.commission && (
+          <Alert tone="info" title="Hoy: teletrabajo">
+            Según tu ficha hoy trabajas a distancia. Registra tu entrada, descansos y salida como siempre; tu jornada quedará marcada como teletrabajo.
           </Alert>
         )}
 
