@@ -1,6 +1,6 @@
 # Registro de jornada: paso a producción
 
-Rama `jornada-dev` → `main`. Base: `checador-prod`. Estado al 26-dic-2026: **listo y ensayado en local; sin aplicar en producción**.
+Rama `jornada-dev` → `main`. Base: `checador-prod`. Estado: **aplicado y publicado el 26-dic-2026** (migraciones 001–010, PR #7). Verificado: 79 funciones, columnas y políticas idénticas al ensayo local, datos previos intactos. En la base, 009 y 010 se aplicaron editando la definición vigente de las funciones largas; el resultado es el mismo que el de estos archivos. **Pendiente:** aplicar 009, 010 y `schedule_assignments_by_day` en `checador-dev`.
 
 ## Orden (no cambiarlo)
 
