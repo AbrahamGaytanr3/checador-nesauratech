@@ -101,7 +101,7 @@ export function EmployeeForm({
         <fieldset className="border-line flex flex-col gap-4 rounded-xl border p-4">
           <legend className="px-1 text-sm font-semibold">Identificación laboral</legend>
           <p className="text-ink-muted text-sm">
-            Se usan en el registro de jornada para la autoridad. Los supervisores no ven la CURP.
+            Se usan en el registro de jornada para la autoridad. El supervisor de esta persona puede verlos, pero no cambiarlos.
           </p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="CURP" error={state.errors?.curp}>

@@ -56,6 +56,15 @@ select t6.v('company'), t6.v('f1'), t6.v('b'), 'check_in',
        (dd + time '08:05') at time zone 'America/Mexico_City', 'America/Mexico_City', 'gps'
   from (values (current_date - 2), (current_date - 1)) v(dd);
 
+-- Esta prueba supone que D-2 y D-1 son laborables. Si caen en festivo oficial (p. ej. al correrla el 26-dic)
+-- el sistema, correctamente, no marca falta. Se quitan los festivos solo mientras corre y se restauran al final
+-- (los festivos se prueban en 09).
+select set_config('t6.fn_festivos', pg_get_functiondef('public.fn_official_holidays(integer)'::regprocedure), false) \g /dev/null
+create or replace function public.fn_official_holidays(p_year integer)
+returns table (holiday_date date, name text)
+language sql immutable set search_path = public as $$
+  select null::date, null::text where false; $$;
+
 -- 32: detecta faltas una sola vez, solo con turno terminado y día laboral
 do $$
 declare n integer;
@@ -102,3 +111,9 @@ do $$ begin
   raise notice 'OK 33 fn_detect_missing_check_ins solo para el servidor';
 end $$;
 reset role;
+
+reset role;
+do $$ begin execute current_setting('t6.fn_festivos'); end $$;
+do $$ begin
+  assert (select count(*) from public.fn_official_holidays(2026)) > 0, 'No se restauraron los festivos oficiales';
+end $$;

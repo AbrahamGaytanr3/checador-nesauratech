@@ -45,3 +45,7 @@ $$;
 grant usage on schema storage to anon, authenticated, service_role;
 grant select, insert, update, delete on storage.objects to authenticated, service_role;
 grant select on storage.buckets to authenticated, service_role;
+
+-- Igual que en Supabase: los roles de la API pueden usar el esquema de extensiones (pgcrypto: digest).
+create schema if not exists extensions;
+grant usage on schema extensions to anon, authenticated, service_role;

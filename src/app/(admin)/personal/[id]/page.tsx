@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { InviteForm, RoleForm } from "@/components/team/AccessCard";
 import { EmployeeOpsSections } from "./EmployeeOpsSections";
 import { EmployeeForm } from "@/components/team/EmployeeForm";
+import { EmployeeReadOnlyCard } from "@/components/team/EmployeeReadOnlyCard";
 import { StatusToggle } from "@/components/team/StatusToggle";
 import { Alert, Badge, Card, CardDescription, CardTitle, Spinner } from "@/components/ui";
 import { requireManager } from "@/lib/auth/guards";
@@ -44,11 +45,15 @@ async function EmployeeDetail({ id, aviso }: { id: string; aviso?: string }) {
     supabase.from("branches").select("id, name, status, timezone").order("name"),
     supabase.rpc("fn_team_account_status"),
   ]);
-  // La CURP solo se lee con la función (columna sin permiso de lectura directa); solo el administrador.
-  const curp = ctx.isAdmin ? ((await supabase.rpc("fn_employee_curp", { p_employee_id: id })).data ?? "") : "";
   const employee = employeeRes.data;
   // RLS: fuera de tu empresa o alcance, no existe para ti.
   if (!employee) notFound();
+  // La CURP solo se lee con la función (columna sin permiso de lectura directa). El servidor decide quién la ve:
+  // administrador, quien supervisa a esta persona y la propia persona.
+  const curpRes = await supabase.rpc("fn_employee_curp", { p_employee_id: id });
+  // Con error no se muestra el formulario con la CURP vacía: al guardar se borraría la que ya existe.
+  if (curpRes.error) throw new Error("No se pudo leer la CURP del colaborador.");
+  const curp = curpRes.data ?? "";
 
   const account: AccountStatus =
     ((statusRes.data ?? []).find((s) => s.employee_id === id)?.account_status as AccountStatus | undefined) ??
@@ -99,17 +104,19 @@ async function EmployeeDetail({ id, aviso }: { id: string; aviso?: string }) {
             }}
           />
         ) : (
-          <Card>
-            <dl className="grid grid-cols-2 gap-2 text-sm">
-              <dt className="text-ink-muted">Correo</dt>
-              <dd className="break-all">{employee.email ?? "—"}</dd>
-              <dt className="text-ink-muted">Sucursal</dt>
-              <dd>{branchName}</dd>
-              <dt className="text-ink-muted">Rol</dt>
-              <dd>{roleRow ? ROLE_LABELS[roleRow.role] : "—"}</dd>
-            </dl>
-            <p className="text-ink-muted mt-4 text-sm">Solo un administrador puede editar al personal.</p>
-          </Card>
+          <EmployeeReadOnlyCard
+            employeeCode={employee.employee_code}
+            fullName={employee.full_name}
+            email={employee.email}
+            branchName={branchName}
+            role={roleRow ? ROLE_LABELS[roleRow.role] : null}
+            active={active}
+            account={ACCOUNT_STATUS_LABELS[account]}
+            curp={curp}
+            jobTitle={employee.job_title}
+            workMode={employee.work_mode}
+            remoteDays={employee.remote_days ?? []}
+          />
         )}
 
         {ctx.isAdmin && (

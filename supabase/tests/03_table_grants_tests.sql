@@ -55,12 +55,12 @@ begin
      or has_column_privilege('authenticated', 'public.profiles', 'company_id', 'update') then
     v_errors := v_errors || ' permisos por columna de profiles incorrectos;';
   end if;
-  -- employees: SELECT solo por columna y SIN la CURP (se lee con fn_employee_curp, solo admin).
+  -- employees: SELECT solo por columna y SIN la CURP (se lee con fn_employee_curp: admin, su supervisor o la propia persona).
   if has_table_privilege('authenticated', 'public.employees', 'select')
      or has_column_privilege('authenticated', 'public.employees', 'curp', 'select')
      or not has_column_privilege('authenticated', 'public.employees', 'full_name', 'select')
      or not has_column_privilege('authenticated', 'public.employees', 'job_title', 'select') then
-    v_errors := v_errors || ' permisos por columna de employees incorrectos (la CURP no debe ser legible);';
+    v_errors := v_errors || ' permisos por columna de employees incorrectos (la CURP no debe ser legible directo);';
   end if;
   assert v_errors = '', 'Permisos de tabla incorrectos:' || v_errors;
   raise notice 'OK 18 matriz de permisos de tabla (authenticated/anon) correcta';

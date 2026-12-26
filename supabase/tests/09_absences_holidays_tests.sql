@@ -193,6 +193,12 @@ reset role;
 create temp table t9_sched as select 1;
 insert into public.schedules (company_id, name, start_time, end_time, days_of_week)
 values (t9.v('a'), 'Todos los días 00:01', '00:01', '00:02', '{1,2,3,4,5,6,7}');
+-- Ayer y antier deben ser laborables: se quitan los festivos oficiales solo durante el caso 42 (se restauran abajo).
+select set_config('t9.fn_festivos', pg_get_functiondef('public.fn_official_holidays(integer)'::regprocedure), false) \g /dev/null
+create or replace function public.fn_official_holidays(p_year integer)
+returns table (holiday_date date, name text)
+language sql immutable set search_path = public as $$
+  select null::date, null::text where false; $$;
 update public.employee_schedules set effective_to = current_date - 3
  where employee_id in (t9.v('e1'), t9.v('e2'));
 insert into public.employee_schedules (company_id, employee_id, schedule_id, effective_from)
@@ -245,6 +251,11 @@ end $$;
 reset role;
 
 -- ---- 43: reportes calculados a mano ----
+do $$ begin execute current_setting('t9.fn_festivos'); end $$;
+do $$ begin
+  assert (select count(*) from public.fn_official_holidays(2026)) > 0, 'No se restauraron los festivos oficiales';
+end $$;
+
 -- Semana lunes–domingo sin festivos oficiales, en el pasado reciente
 select set_config('t9.d0', (
   select m::text from (
