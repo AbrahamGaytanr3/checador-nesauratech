@@ -66,8 +66,11 @@ export type ExportWorker = ExportDoc["trabajadores"][number];
 export const MODALITY_LABELS: Record<string, string> = {
   onsite: "Presencial",
   remote: "Teletrabajo",
-  commission: "Comisión",
   hybrid: "Híbrido",
+  // Valores que devuelve fn_jornada_report.
+  presencial: "Presencial",
+  teletrabajo: "Teletrabajo",
+  comision: "Comisión",
 };
 export const ORIGIN_LABELS: Record<string, string> = {
   online: "En línea",

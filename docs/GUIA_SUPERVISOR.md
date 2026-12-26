@@ -35,6 +35,8 @@ El **alcance** de un supervisor es toda la empresa o solo una sucursal; se defin
 
 
 
+**Solicitudes** reúne las correcciones que pide tu personal: apruébalas o recházalas con motivo. **Registro alterno** captura un movimiento que no se pudo hacer por falta de red, de energía o falla del equipo. No puedes corregir ni aprobar **tu propia** asistencia: pídeselo a un administrador u otro supervisor.
+
 ## 3. Reportes
 - **Reportes:** elige el periodo (**máximo 92 días**), sucursal o persona y pulsa «Generar». Descarga **Excel** (tres hojas: asistencia diaria con las columnas «Fuera de horario» y «En comisión», resumen con los días en comisión, y ausencias y festivos) o **CSV**. Si el reporte supera el límite de filas, avisa que está incompleto: acota el periodo.
 

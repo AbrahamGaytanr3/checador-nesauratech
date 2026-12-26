@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { VerifiedDownload } from "@/components/jornada/VerifiedDownload";
 import { Alert, buttonClasses, Button, EmptyState, Input, Label, Select, Spinner, Table, Td, Th } from "@/components/ui";
 import { requireManager } from "@/lib/auth/guards";
 import { buildReport } from "@/lib/reports/build";
@@ -151,11 +152,10 @@ async function Reports({ sp }: { sp: SearchParams }) {
         </div>
         <p className="text-ink-muted mt-3 text-sm">
           ¿Lo vas a entregar a la autoridad?{" "}
-          <a href={jornadaHref("pdf", true)} download className="text-primary font-medium hover:underline">
-            Descargar PDF verificando datos completos
-          </a>{" "}
-          (si falta CURP, puesto, razón social, RFC o registro patronal, el sistema te dirá qué falta en lugar de entregar un archivo incompleto).
+          Usa la descarga verificada: si falta CURP, puesto, razón social, RFC o registro patronal, te dirá qué falta en lugar de entregar un
+          archivo incompleto.
         </p>
+        <VerifiedDownload href={jornadaHref("pdf", true)} />
       </section>
       {built.error !== undefined ? (
         <Alert tone="danger">{built.error}</Alert>

@@ -14,7 +14,7 @@ const LINE = 10.5;
 
 type Col = { title: string; width: number; right?: boolean };
 const COLS: Col[] = [
-  { title: "Fecha", width: 52 },
+  { title: "Fecha", width: 48 },
   { title: "Centro de trabajo", width: 104 },
   { title: "Entrada", width: 38 },
   { title: "Descanso", width: 64 },
@@ -22,8 +22,8 @@ const COLS: Col[] = [
   { title: "Trabajado", width: 50, right: true },
   { title: "Ordinario", width: 50, right: true },
   { title: "Extra", width: 40, right: true },
-  { title: "Retardo", width: 42, right: true },
-  { title: "Modalidad", width: 62 },
+  { title: "Retardo", width: 46, right: true },
+  { title: " Modalidad", width: 62 },
   { title: "Origen", width: 96 },
   { title: "Incidencias / correcciones", width: 150 },
 ];
@@ -165,7 +165,7 @@ export function buildJornadaPdf(doc: ExportDoc): Uint8Array {
         minutesText(r.min_ordinarios),
         minutesText(r.min_extra),
         r.min_retardo ? `${r.min_retardo} min` : "",
-        MODALITY_LABELS[r.modalidad ?? ""] ?? r.modalidad ?? "",
+        ` ${MODALITY_LABELS[r.modalidad ?? ""] ?? r.modalidad ?? ""}`,
         ORIGIN_LABELS[r.origen ?? ""] ?? r.origen ?? "",
         rest,
       ];

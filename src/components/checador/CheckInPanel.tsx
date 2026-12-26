@@ -49,7 +49,8 @@ type Phase =
   | { name: "geo_error"; eventType: AttendanceEventType; status: "denied" | "unavailable" | "timeout" };
 
 export type CheckInPanelProps = {
-  method: RegistrationMethod;
+  /** "remote": día de teletrabajo, sin ubicación ni QR. */
+  method: RegistrationMethod | "remote";
   allowedActions: AttendanceEventType[];
   /** Para pruebas: permite inyectar fetch y geolocalización. */
   deps?: {

@@ -63,10 +63,7 @@ async function Checador() {
         .limit(1);
   const upcoming = upcomingRows?.[0] ?? null;
 
-  // Modalidad según la ficha propia (RLS: solo lee la suya). Es informativo: el servidor decide cómo se registra.
-  const { data: me } = await supabase.from("employees").select("work_mode, remote_days").eq("id", s.employee_id).maybeSingle();
-  const isoWeekday = ((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7) + 1; // 1 = lunes … 7 = domingo
-  const remoteToday = !!me && (me.work_mode === "remote" || (me.work_mode === "hybrid" && me.remote_days.includes(isoWeekday)));
+  const remoteToday = s.remote_today;
   const last = s.last_event;
   const lastIsToday = last && localDateKey(last.server_timestamp, s.timezone) === localDateKey(s.server_now, s.timezone);
 
@@ -92,7 +89,7 @@ async function Checador() {
 
         {remoteToday && !s.commission && (
           <Alert tone="info" title="Hoy: teletrabajo">
-            Según tu ficha hoy trabajas a distancia. Registra tu entrada, descansos y salida como siempre; tu jornada quedará marcada como teletrabajo.
+            Según tu ficha hoy trabajas a distancia. Registra tu entrada, descansos y salida como siempre: hoy no se pide tu ubicación ni código QR, y tu jornada quedará marcada como teletrabajo.
           </Alert>
         )}
 
@@ -116,7 +113,7 @@ async function Checador() {
             Estado: {ui.label}
           </Badge>
           <CheckInPanel
-            method={s.method}
+            method={remoteToday ? "remote" : s.method}
             allowedActions={s.allowed_actions}
           />
         </Card>
@@ -125,7 +122,7 @@ async function Checador() {
           <dl className="grid grid-cols-1 gap-3 text-sm">
             <div className="flex items-center justify-between gap-2">
               <dt className="text-ink-muted">Método de registro</dt>
-              <dd className="font-medium">{METHOD_LABELS[s.method]}</dd>
+              <dd className="font-medium">{remoteToday ? "Teletrabajo (sin ubicación ni QR)" : METHOD_LABELS[s.method]}</dd>
             </div>
             <div className="flex items-center justify-between gap-2">
               <dt className="text-ink-muted">Último movimiento</dt>

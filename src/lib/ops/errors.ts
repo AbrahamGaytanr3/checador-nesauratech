@@ -1,3 +1,5 @@
+import { SELF_ACTION_MESSAGE } from "@/lib/jornada/errors";
+
 type DbError = { code?: string | null; message?: string | null };
 
 /** Errores de horarios, asignaciones, correcciones e incidencias → mensajes en español. */
@@ -13,6 +15,8 @@ export function opsErrorMessage(error: DbError): string {
   if (msg.includes("already_voided")) return "Ese registro ya estaba anulado.";
   if (msg.includes("already_closed")) return "Esa incidencia ya estaba cerrada.";
   if (msg.includes("invalid_manual_event")) return "La fecha y hora no pueden estar en el futuro.";
+  // Antes que "forbidden": el código lo contiene.
+  if (msg.includes("self_action_forbidden")) return SELF_ACTION_MESSAGE;
   if (msg.includes("forbidden") || error.code === "42501") {
     return "No tienes permiso sobre este colaborador o registro.";
   }

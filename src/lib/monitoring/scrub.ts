@@ -15,12 +15,18 @@ const COORDINATES = /-?\d{1,3}\.\d{4,}\s*,\s*-?\d{1,3}\.\d{4,}/g;
 // Tokens sueltos en parámetros: access_token=..., refresh_token=..., token_hash=..., code=...
 const TOKEN_PARAM = /\b(access_token|refresh_token|token_hash|token|code)=([^&\s"']+)/gi;
 
-/** Quita correos, tokens y coordenadas de un texto libre (mensajes de error). */
+// CURP (18 caracteres) y RFC (12 o 13): identificadores oficiales de personas y empresas.
+const CURP = /\b[A-Z]{4}\d{6}[A-Z]{6}[A-Z\d]\d\b/gi;
+const RFC = /\b[A-ZÑ&]{3,4}\d{6}[A-Z\d]{3}\b/gi;
+
+/** Quita correos, tokens, CURP, RFC y coordenadas de un texto libre (mensajes de error). */
 export function redactText(text: string): string {
   return text
     .replace(JWT, "[token]")
     .replace(TOKEN_PARAM, "$1=[token]")
     .replace(EMAIL, "[correo]")
+    .replace(CURP, "[curp]")
+    .replace(RFC, "[rfc]")
     .replace(COORDINATES, "[coordenadas]");
 }
 

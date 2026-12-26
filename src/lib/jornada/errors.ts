@@ -1,5 +1,8 @@
 type DbError = { code?: string | null; message?: string | null; hint?: string | null };
 
+export const SELF_ACTION_MESSAGE =
+  "No puedes corregir ni aprobar tu propia asistencia. Pídeselo a un administrador u otro supervisor.";
+
 /**
  * Errores de las funciones de registro de jornada (fn_*) → mensajes en español.
  * Cuando la función manda una pista (`hint`), es el mensaje más claro y se muestra tal cual.
@@ -9,6 +12,9 @@ export function jornadaErrorMessage(error: DbError): string {
   const hint = error.hint?.trim();
 
   if (msg.includes("not_authenticated")) return "Tu sesión expiró. Inicia sesión de nuevo.";
+  // Antes que "forbidden": el código lo contiene.
+  if (msg.includes("self_action_forbidden")) return SELF_ACTION_MESSAGE;
+  if (msg.includes("too_many_pending")) return hint || "Tienes demasiadas solicitudes sin resolver. Espera la respuesta de tu supervisor.";
   if (msg.includes("forbidden") || error.code === "42501") return "No tienes permiso para hacer esto.";
   if (msg.includes("outside_correction_window")) {
     return hint || "Solo puedes pedir correcciones de los últimos 15 días.";

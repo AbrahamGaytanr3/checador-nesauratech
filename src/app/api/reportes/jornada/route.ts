@@ -12,6 +12,16 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 const fail = (status: number, code: string, message: string, details?: string[]) =>
   NextResponse.json({ ok: false, code, message, details }, { status, headers: { "Cache-Control": "no-store" } });
 
+/** `details` trae un arreglo JSON de avisos; cualquier otra cosa se omite (no se filtran errores internos). */
+function parseDetails(details: string | null | undefined): string[] | undefined {
+  try {
+    const parsed = z.array(z.string()).safeParse(JSON.parse(details ?? ""));
+    return parsed.success ? parsed.data : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 const optional = <T extends z.ZodType>(schema: T) => z.preprocess((v) => (v === "" ? undefined : v), schema.optional());
 const dateKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -71,7 +81,7 @@ export async function GET(request: NextRequest) {
         error.message,
         jornadaErrorMessage({ code: error.message, message: error.message, hint: error.hint }),
         // La función lista lo que falta (una advertencia por línea) en `details`.
-        error.details ? error.details.replace(/^\[|\]$/g, "").split('","').map((x) => x.replace(/^"|"$/g, "")) : undefined,
+        parseDetails(error.details),
       );
     }
     const doc = exportDocSchema.safeParse(data);
