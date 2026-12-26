@@ -196,3 +196,7 @@ El dueño entregó el paquete legal v2 (aviso de privacidad, términos y contrat
 - Los manuales siguen en la rama de la etapa 11; al unirla, enlazar «Tus datos» al aviso publicado.
 
 - [x] OpenStreetMap (búsqueda de direcciones de comisiones) agregado a la lista de proveedores del Aviso de privacidad (sección 7); versión 1.1 del 15-dic-2026. Sale a producción al unir la etapa 11.
+
+## 18. Registro de jornada (26 dic 2026)
+
+Terminado en la rama `jornada-dev`; falta aplicarlo en producción. Pasos, hallazgos de seguridad y pendientes: `docs/MIGRACION_JORNADA_PRODUCCION.md`.

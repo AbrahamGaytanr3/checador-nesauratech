@@ -21,7 +21,7 @@ beforeAll(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 function open() {
-  render(<CreateCommissionDialog employees={[{ id: "e1", label: "Ana" }]} today="2026-12-15" defaultTimezone="America/Mexico_City" />);
+  render(<CreateCommissionDialog employees={[{ id: "e1", name: "Ana", code: "E1", branch: "Matriz" }]} today="2026-12-15" defaultTimezone="America/Mexico_City" />);
   fireEvent.click(screen.getByRole("button", { name: "Nueva comisión" }));
 }
 const field = (name: string) => document.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;

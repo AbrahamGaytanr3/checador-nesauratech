@@ -466,4 +466,4 @@ end $$;
 reset role;
 
 drop schema test_helpers cascade;
-\echo '=== TODAS LAS PRUEBAS DE BASE DE DATOS PASARON ==='
+\echo '=== OK archivo 01 (asistencia y RLS) ==='

@@ -80,7 +80,7 @@ export async function EmployeeOpsSections(props: Props) {
       <Card className="flex flex-col gap-4">
         <div>
           <CardTitle>Horario asignado</CardTitle>
-          <CardDescription>Las vigencias no se pueden encimar; la base de datos lo valida.</CardDescription>
+          <CardDescription>Puede tener varios horarios a la vez si sus días de la semana no se cruzan (por ejemplo, L–V y S–D). La base de datos valida los cruces.</CardDescription>
         </div>
         {assignments.length === 0 ? (
           <p className="text-ink-muted text-sm">Sin horario asignado: no se calculan retardos ni faltas.</p>

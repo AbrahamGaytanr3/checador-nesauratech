@@ -41,5 +41,7 @@ set -e
 echo "$OUT" | grep -E 'OK|SKIP|ERROR|PASARON|FATAL|CONTEXT' || true
 if [[ $STATUS -ne 0 ]]; then
   echo "=== FALLÓ $(basename "$t"): revisa el ERROR de arriba ==="
+else
+  echo "=== TODAS LAS PRUEBAS DE BASE DE DATOS PASARON ==="
 fi
 exit $STATUS

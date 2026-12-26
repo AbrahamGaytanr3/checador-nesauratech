@@ -28,6 +28,9 @@ grant execute on function auth.uid() to anon, authenticated, service_role;
 -- Se replica aquí para que las pruebas locales fallen igual que la nube si falta un GRANT.
 alter default privileges in schema public grant references, trigger, truncate on tables to anon, authenticated, service_role;
 
+-- Supabase sí concede EXECUTE explícito a anon/authenticated en cada función nueva: «revoke ... from public» no basta.
+alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+
 -- Mínimo de Supabase Storage (buckets, objects y foldername) para probar las políticas de storage.objects.
 create schema if not exists storage;
 create table if not exists storage.buckets (
@@ -45,3 +48,7 @@ $$;
 grant usage on schema storage to anon, authenticated, service_role;
 grant select, insert, update, delete on storage.objects to authenticated, service_role;
 grant select on storage.buckets to authenticated, service_role;
+
+-- Igual que en Supabase: los roles de la API pueden usar el esquema de extensiones (pgcrypto: digest).
+create schema if not exists extensions;
+grant usage on schema extensions to anon, authenticated, service_role;

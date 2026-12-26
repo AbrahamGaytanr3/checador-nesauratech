@@ -7,6 +7,7 @@ import { getPublicEnv } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createRateLimiter, RATE_LIMITS, retryMessage } from "@/lib/security/rate-limit";
 import {
+  companyLegalSchema,
   companySettingsSchema,
   fieldErrors,
   formToObject,
@@ -266,4 +267,34 @@ export async function logoutAction(): Promise<void> {
   const supabase = await createSupabaseServerClient();
   await supabase.auth.signOut();
   redirect("/login");
+}
+
+export async function updateCompanyLegalAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = formToObject(formData);
+  const parsed = companyLegalSchema.safeParse(raw);
+  if (!parsed.success) return { status: "error", errors: fieldErrors(parsed.error), values: raw };
+
+  const ctx = await getSessionContext();
+  if (!ctx?.company) redirect("/login");
+  if (!ctx.isAdmin) return { status: "error", message: "Solo un administrador puede cambiar estos datos." };
+
+  const supabase = await createSupabaseServerClient();
+  // RLS (companies_update): solo admin de esa empresa.
+  const { data, error } = await supabase
+    .from("companies")
+    .update({
+      tax_id: parsed.data.taxId,
+      employer_registration: parsed.data.employerRegistration,
+    })
+    .eq("id", ctx.company.id)
+    .select("id");
+  if (error) {
+    if (error.code === "23514") {
+      return { status: "error", errors: { employerRegistration: "El registro patronal debe tener entre 5 y 40 caracteres." }, values: raw };
+    }
+    return { status: "error", message: "No se pudieron guardar los datos legales. Intenta de nuevo.", values: raw };
+  }
+  if (!data?.length) return { status: "error", message: "No se pudieron guardar los datos legales.", values: raw };
+  refresh();
+  return { status: "success", message: "Datos legales guardados.", values: raw };
 }

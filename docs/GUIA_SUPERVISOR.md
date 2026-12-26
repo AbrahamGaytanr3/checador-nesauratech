@@ -6,6 +6,8 @@ Sitio: https://checador.nesauratech.com
 
 El administrador de tu empresa te da de alta y te asigna tu **alcance** (toda la empresa o una sucursal). Tu primer acceso es por invitación, igual que el del colaborador. Todo lo que no aparece en este manual (Configuración, Auditoría, agregar personal, dar roles) es del administrador.
 
+En **Personal** puedes abrir la ficha de los colaboradores de tu alcance y ver sus datos completos, incluida la **CURP**, el puesto y la modalidad. Es **solo lectura**: para corregir un dato, pídeselo a un administrador. La CURP también aparece en el registro de jornada que descargas; es un dato personal, compártelo solo cuando haga falta.
+
 ## 1. Roles: quién puede qué
 | | Colaborador | Supervisor | Administrador |
 |---|---|---|---|
@@ -32,6 +34,8 @@ El **alcance** de un supervisor es toda la empresa o solo una sucursal; se defin
 - **Ausencias:** aprueba o rechaza las solicitudes (vacaciones, permisos con o sin goce, incapacidades) o **regístralas directamente** (también falta injustificada), con PDF opcional para incapacidad. Un día con ausencia aprobada o festivo **no genera falta**. No puedes resolver tu propia solicitud.
 
 
+
+**Solicitudes** reúne las correcciones que pide tu personal: apruébalas o recházalas con motivo. **Registro alterno** captura un movimiento que no se pudo hacer por falta de red, de energía o falla del equipo. No puedes corregir ni aprobar **tu propia** asistencia: pídeselo a un administrador u otro supervisor.
 
 ## 3. Reportes
 - **Reportes:** elige el periodo (**máximo 92 días**), sucursal o persona y pulsa «Generar». Descarga **Excel** (tres hojas: asistencia diaria con las columnas «Fuera de horario» y «En comisión», resumen con los días en comisión, y ausencias y festivos) o **CSV**. Si el reporte supera el límite de filas, avisa que está incompleto: acota el periodo.

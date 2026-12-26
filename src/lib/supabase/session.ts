@@ -19,6 +19,8 @@ export const PROTECTED_PREFIXES = [
   "/permisos",
   "/auditoria",
   "/reportes",
+  "/solicitudes",
+  "/registro-alterno",
   "/qr",
   "/inicio",
   "/historial",

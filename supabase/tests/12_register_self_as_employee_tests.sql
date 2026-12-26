@@ -49,7 +49,7 @@ begin
   end;
 
   v := public.fn_register_self_as_employee('ADM-1', t12.v('s2'));
-  select * into e from public.employees where id = v;
+  select user_id, branch_id, status, email into e from public.employees where id = v;
   assert e.user_id = 'a1200000-0000-0000-0000-000000000001' and e.branch_id = t12.v('s2')
      and e.status = 'active' and e.email = 'admin@a12.mx', 'Registro mal creado';
   assert public.app_is_admin(t12.v('a')), 'El admin perdió su rol';

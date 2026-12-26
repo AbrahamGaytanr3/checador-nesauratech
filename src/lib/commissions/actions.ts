@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { refresh } from "next/cache";
 import type { FormState } from "@/lib/auth/actions";
 import { getSessionContext } from "@/lib/auth/session";
@@ -10,10 +11,12 @@ import {
   cancelCommissionSchema,
   clearCommissionShiftSchema,
   commissionShiftSchema,
-  createCommissionSchema,
+  createCommissionBatchSchema,
+  cancelCommissionGroupSchema,
   shiftFieldsSchema,
   updateCommissionDatesSchema,
 } from "@/lib/validation/commissions";
+import { jornadaErrorMessage } from "@/lib/jornada/errors";
 import { commissionErrorMessage } from "./errors";
 
 /** Permisos solo para dar un mensaje claro; la protección real son RLS y las funciones fn_*. */
@@ -32,9 +35,26 @@ function shiftRaw(formData: FormData): { raw: Record<string, string>; days: Form
   return { raw: { ...formToObject(formData), days: days.join(",") }, days };
 }
 
+/** Respuesta de fn_create_commission_batch (se valida: no se confía a ciegas en el JSON). */
+const batchResponseSchema = z.object({
+  group_id: z.string(),
+  creadas: z.array(z.object({ employee_id: z.string(), commission_id: z.string() })),
+  fallidas: z.array(
+    z.object({ employee_id: z.string(), code: z.string().nullable().optional(), hint: z.string().nullable().optional() }),
+  ),
+});
+
+/**
+ * Crea la comisión para uno o varios colaboradores. Cada uno conserva su comisión individual
+ * (mismo destino y fechas) y comparten un grupo para operarlas juntas.
+ */
 export async function createCommissionAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const { raw, days } = shiftRaw(formData);
-  const parsed = createCommissionSchema.safeParse(raw);
+  // Los colaboradores elegidos llegan como varias casillas con el mismo nombre.
+  const employeeIds = formData.getAll("employeeIds").filter((v): v is string => typeof v === "string");
+  raw.employeeIds = employeeIds.join(",");
+
+  const parsed = createCommissionBatchSchema.safeParse(raw);
   const useShift = raw.useShift === "on";
   const shift = useShift ? shiftFieldsSchema.safeParse({ ...raw, days }) : null;
   if (!parsed.success || (shift && !shift.success)) {
@@ -52,8 +72,8 @@ export async function createCommissionAction(_prev: FormState, formData: FormDat
 
   const supabase = await createSupabaseServerClient();
   const d = parsed.data;
-  const { data: commissionId, error } = await supabase.rpc("fn_create_commission", {
-    p_employee_id: d.employeeId,
+  const { data, error } = await supabase.rpc("fn_create_commission_batch", {
+    p_employee_ids: d.employeeIds,
     p_destination_name: d.destinationName,
     p_dest_lat: d.destLat,
     p_dest_lng: d.destLng,
@@ -63,30 +83,70 @@ export async function createCommissionAction(_prev: FormState, formData: FormDat
     p_ends_on: d.endsOn,
     ...(d.notes ? { p_notes: d.notes } : {}),
   });
-  if (error) return { status: "error", message: commissionErrorMessage(error), values: raw };
+  if (error) return { status: "error", message: jornadaErrorMessage(error), values: raw };
 
+  const result = batchResponseSchema.safeParse(data);
+  if (!result.success) {
+    refresh();
+    return { status: "error", message: "Las comisiones se procesaron pero el servidor respondió con un formato inesperado. Revisa la lista.", values: raw };
+  }
+  const { creadas, fallidas, group_id: groupId } = result.data;
+
+  // Nombres de los que fallaron, para decir quién y por qué.
+  let failedText = "";
+  if (fallidas.length > 0) {
+    const { data: people } = await supabase
+      .from("employees")
+      .select("id, full_name")
+      .in("id", fallidas.map((f) => f.employee_id));
+    const nameOf = new Map((people ?? []).map((p) => [p.id, p.full_name]));
+    failedText =
+      " No se pudo crear para: " +
+      fallidas
+        .map((f) => `${nameOf.get(f.employee_id) ?? "colaborador"} (${commissionErrorMessage({ message: f.code })})`)
+        .join("; ");
+  }
+
+  let shiftText = "";
   if (shift?.success) {
-    const { error: shiftError } = await supabase.rpc("fn_set_commission_shift", {
-      p_id: commissionId as string,
+    const { error: shiftError } = await supabase.rpc("fn_set_commission_group_shift", {
+      p_group_id: groupId,
       p_start_time: shift.data.startTime,
       p_end_time: shift.data.endTime,
       p_break_minutes: shift.data.breakMinutes,
       p_tolerance_minutes: shift.data.toleranceMinutes,
       p_days: shift.data.days,
     });
-    if (shiftError) {
-      // La comisión ya existe: se avisa claro (no se reintenta crearla) y se indica cómo completar el turno.
-      refresh();
-      return {
-        status: "success",
-        message: `Comisión creada, pero el turno especial NO se aplicó: ${commissionErrorMessage(shiftError)} Ábrela en la lista y usa «Turno especial» para intentarlo de nuevo.`,
-      };
-    }
-    refresh();
-    return { status: "success", message: "Comisión creada con turno especial. Desde su fecha de inicio el colaborador registra en el destino." };
+    shiftText = shiftError
+      ? ` El turno especial NO se aplicó: ${commissionErrorMessage(shiftError)} Ábrelas en la lista y usa «Turno especial» para intentarlo de nuevo.`
+      : " Con turno especial.";
   }
+
   refresh();
-  return { status: "success", message: "Comisión creada. Desde su fecha de inicio el colaborador registra en el destino." };
+  const n = creadas.length;
+  return {
+    status: "success",
+    message: `${n === 1 ? "Comisión creada" : `${n} comisiones creadas`}. Desde su fecha de inicio ${n === 1 ? "el colaborador registra" : "los colaboradores registran"} en el destino.${shiftText}${failedText}`,
+  };
+}
+
+/** Cancela las comisiones vigentes de un grupo de una sola vez. */
+export async function cancelCommissionGroupAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = formToObject(formData);
+  const parsed = cancelCommissionGroupSchema.safeParse(raw);
+  if (!parsed.success) return { status: "error", errors: fieldErrors(parsed.error), values: raw };
+  const guard = await requireManagerContext();
+  if (!guard.ok) return guard.denied;
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("fn_cancel_commission_group", {
+    p_group_id: parsed.data.groupId,
+    p_reason: parsed.data.reason,
+  });
+  if (error) return { status: "error", message: jornadaErrorMessage(error), values: raw };
+  refresh();
+  const n = typeof data === "number" ? data : 0;
+  return { status: "success", message: `${n === 1 ? "Se canceló 1 comisión" : `Se cancelaron ${n} comisiones`} del grupo. Los registros ya hechos se conservan.` };
 }
 
 export async function cancelCommissionAction(_prev: FormState, formData: FormData): Promise<FormState> {

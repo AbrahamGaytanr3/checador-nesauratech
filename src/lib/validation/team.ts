@@ -64,6 +64,22 @@ export const geofenceSchema = z.object({
     .max(5000, { error: "El radio debe estar entre 10 y 5000 m." }),
 });
 
+export const WORK_MODES = ["onsite", "hybrid", "remote"] as const;
+export const WORK_MODE_LABELS: Record<(typeof WORK_MODES)[number], string> = {
+  onsite: "Presencial",
+  hybrid: "Híbrido",
+  remote: "Teletrabajo",
+};
+/** 1 = lunes … 7 = domingo (igual que la base de datos). */
+export const WEEKDAY_LABELS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"] as const;
+
+const CURP_RE =
+  /^[A-Z][AEIOUX][A-Z]{2}\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[HMX](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[A-Z\d]\d$/;
+
+export const remoteDaysSchema = z
+  .array(z.coerce.number().int().min(1).max(7))
+  .transform((days) => [...new Set(days)].sort((a, b) => a - b));
+
 export const employeeSchema = z.object({
   employeeCode: requiredText(1, 40, "el número de empleado"),
   fullName: requiredText(2, 160, "el nombre"),
@@ -72,6 +88,21 @@ export const employeeSchema = z.object({
     z.email({ error: "Escribe un correo válido." }).nullable(),
   ),
   branchId: uuid("Elige una sucursal."),
+  // Datos de identificación laboral (reporte de jornada). La base de datos vuelve a validarlos.
+  curp: z.preprocess(
+    (v) => (typeof v === "string" ? (v.trim() === "" ? null : v.trim().toUpperCase()) : emptyToNull(v)),
+    z.string().regex(CURP_RE, { error: "La CURP no tiene un formato válido (18 caracteres)." }).nullable(),
+  ),
+  jobTitle: z.preprocess(
+    emptyToNull,
+    z
+      .string()
+      .trim()
+      .min(2, { error: "El puesto debe tener al menos 2 caracteres." })
+      .max(120, { error: "Puesto: máximo 120 caracteres." })
+      .nullable(),
+  ),
+  workMode: z.preprocess((v) => (v === undefined || v === "" ? "onsite" : v), z.enum(WORK_MODES, { error: "Elige la modalidad." })),
 });
 
 const roleFields = {

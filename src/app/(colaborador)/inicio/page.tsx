@@ -62,6 +62,8 @@ async function Checador() {
         .order("starts_on", { ascending: true })
         .limit(1);
   const upcoming = upcomingRows?.[0] ?? null;
+
+  const remoteToday = s.remote_today;
   const last = s.last_event;
   const lastIsToday = last && localDateKey(last.server_timestamp, s.timezone) === localDateKey(s.server_now, s.timezone);
 
@@ -85,6 +87,12 @@ async function Checador() {
           </Alert>
         )}
 
+        {remoteToday && !s.commission && (
+          <Alert tone="info" title="Hoy: teletrabajo">
+            Según tu ficha hoy trabajas a distancia. Registra tu entrada, descansos y salida como siempre: hoy no se pide tu ubicación ni código QR, y tu jornada quedará marcada como teletrabajo.
+          </Alert>
+        )}
+
         {upcoming && (
           <Alert tone="info" title={`Próxima comisión: ${upcoming.destination_name}`}>
             Del {rangeText(upcoming.starts_on, upcoming.ends_on)}. Desde el primer día registrarás tu asistencia
@@ -105,7 +113,7 @@ async function Checador() {
             Estado: {ui.label}
           </Badge>
           <CheckInPanel
-            method={s.method}
+            method={remoteToday ? "remote" : s.method}
             allowedActions={s.allowed_actions}
           />
         </Card>
@@ -114,7 +122,7 @@ async function Checador() {
           <dl className="grid grid-cols-1 gap-3 text-sm">
             <div className="flex items-center justify-between gap-2">
               <dt className="text-ink-muted">Método de registro</dt>
-              <dd className="font-medium">{METHOD_LABELS[s.method]}</dd>
+              <dd className="font-medium">{remoteToday ? "Teletrabajo (sin ubicación ni QR)" : METHOD_LABELS[s.method]}</dd>
             </div>
             <div className="flex items-center justify-between gap-2">
               <dt className="text-ink-muted">Último movimiento</dt>

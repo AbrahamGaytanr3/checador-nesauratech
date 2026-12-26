@@ -97,7 +97,8 @@ Si no tienes señal al llegar, la app no guarda nada en silencio: muestra un err
 | El código QR venció o no es de tu sucursal | Pide al supervisor que muestre el código vigente |
 | Sin conexión | Conéctate a internet y reintenta; no se guarda nada en silencio |
 | «Este movimiento ya fue registrado» o «No es posible realizar este movimiento con el estado actual» | Revisa tu estado en Inicio: el botón disponible es el que sigue en tu jornada |
-| Olvidaste registrar o te equivocaste | Avisa a tu supervisor: solo ellos pueden corregirlo, con motivo y registro de auditoría. Nunca se borra nada |
+| Olvidaste registrar o te equivocaste | En **Historial**, pulsa «Solicitar corrección» en ese día (hasta 15 días después) y explica el motivo. Tu supervisor la aprueba o rechaza y ves la respuesta ahí mismo. Nunca se borra nada |
+| Hoy trabajas desde casa | Si tu ficha marca teletrabajo, Inicio lo avisa y no te pide ubicación ni QR |
 
 ## 7. Historial, ausencias y perfil
 - **Historial:** tus movimientos de cada día. Un registro **anulado** aparece marcado como tal.

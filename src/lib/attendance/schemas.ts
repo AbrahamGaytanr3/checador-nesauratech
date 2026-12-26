@@ -55,7 +55,7 @@ const registerAcceptedSchema = z.object({
   server_timestamp: timestampSchema,
   timezone: z.string().min(1),
   local_time: z.string().optional(),
-  method: z.enum(["gps", "qr", "gps_qr", "manual"]).optional(),
+  method: z.enum(["gps", "qr", "gps_qr", "manual", "remote"]).optional(),
   /** Comisión en la que se hizo el registro (null/ausente si fue en la sucursal). */
   commission_id: z.uuid().nullish(),
   message: z.string().min(1),
@@ -98,6 +98,8 @@ export const myAttendanceStateSchema = z.discriminatedUnion("ok", [
     branch_name: z.string(),
     timezone: z.string().min(1),
     method: registrationMethodSchema,
+    /** Hoy es día de teletrabajo: el servidor no exige ubicación ni QR. Ausente en bases sin la migración 010. */
+    remote_today: z.boolean().default(false),
     state: attendanceStateSchema,
     allowed_actions: z.array(attendanceEventTypeSchema),
     last_event: z

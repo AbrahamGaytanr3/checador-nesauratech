@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Tone } from "@/components/ui";
+import type { Database } from "@/lib/supabase/database.types";
 
 /** Fila de fn_daily_attendance validada en el límite (CLAUDE.md §2: Zod en respuestas RPC). */
 export const dailyRowSchema = z.object({
@@ -45,11 +46,12 @@ export const DAY_STATE_UI: Record<DayState, { label: string; tone: Tone }> = {
   finished: { label: "Jornada terminada", tone: "info" },
 };
 
-export const ATTENDANCE_METHOD_LABELS: Record<NonNullable<DailyRow["check_in_method"]>, string> = {
+export const ATTENDANCE_METHOD_LABELS: Record<Database["public"]["Enums"]["attendance_method"], string> = {
   gps: "GPS",
   qr: "QR",
   gps_qr: "GPS + QR",
   manual: "Manual",
+  remote: "Teletrabajo",
 };
 
 export type DailySummary = {

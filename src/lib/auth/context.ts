@@ -144,7 +144,8 @@ export function destinationFor(ctx: SessionContext | null): string {
 
 /** Solo permite rutas internas (evita redirecciones abiertas a otros dominios). */
 export function safeNextPath(next: string | null | undefined, fallback: string): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) {
+  // El navegador ignora tabuladores y saltos de línea dentro de una URL: "/\t/sitio.com" acabaría en otro dominio.
+  if (!next || !next.startsWith("/") || /[\u0000-\u001f\u007f\\]/.test(next) || next.startsWith("//")) {
     return fallback;
   }
   if (next.startsWith("/auth/") || next === "/login") return fallback;

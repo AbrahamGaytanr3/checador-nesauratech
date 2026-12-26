@@ -11,6 +11,7 @@ import {
 } from "@/components/commissions/CommissionBits";
 import {
   CancelCommissionDialog,
+  CancelCommissionGroupDialog,
   ClearCommissionShiftDialog,
   EditCommissionDatesDialog,
   EditCommissionShiftDialog,
@@ -51,7 +52,7 @@ async function CommissionList({ sp }: { sp: SearchParams }) {
     supabase
       .from("commissions")
       .select(
-        "id, employee_id, destination_name, dest_lat, dest_lng, radius_m, timezone, starts_on, ends_on, status, notes, cancel_reason, shift",
+        "id, employee_id, group_id, destination_name, dest_lat, dest_lng, radius_m, timezone, starts_on, ends_on, status, notes, cancel_reason, shift",
       )
       .order("starts_on", { ascending: false })
       .limit(LIMIT),
@@ -95,7 +96,15 @@ async function CommissionList({ sp }: { sp: SearchParams }) {
 
   const activeEmployees = (employees ?? [])
     .filter((e) => e.status === "active")
-    .map((e) => ({ id: e.id, label: `${e.full_name} (${e.employee_code}) · ${branchName.get(e.branch_id) ?? ""}` }));
+    .map((e) => ({ id: e.id, name: e.full_name, code: e.employee_code, branch: branchName.get(e.branch_id) ?? "" }));
+
+  // Cuántas comisiones vigentes tiene cada grupo (para ofrecer "cancelar el grupo" y mostrar la etiqueta).
+  const liveInGroup = new Map<string, number>();
+  for (const r of rows) {
+    if (r.group_id && (r.phase === "scheduled" || r.phase === "in_progress")) {
+      liveInGroup.set(r.group_id, (liveInGroup.get(r.group_id) ?? 0) + 1);
+    }
+  }
 
   return (
     <>
@@ -186,6 +195,9 @@ async function CommissionList({ sp }: { sp: SearchParams }) {
                           Turno especial: {shiftValues.startTime}–{shiftValues.endTime} · {daysLabel(shiftValues.days)}
                         </p>
                       )}
+                      {c.group_id && (liveInGroup.get(c.group_id) ?? 0) > 1 && (
+                        <p className="text-ink-muted text-xs">Comisión en grupo: {liveInGroup.get(c.group_id)} colaboradores vigentes</p>
+                      )}
                       {c.notes && <p className="text-ink-muted text-xs">{c.notes}</p>}
                       {c.cancel_reason && <p className="text-ink-muted text-xs">Cancelada: {c.cancel_reason}</p>}
                     </Td>
@@ -224,6 +236,13 @@ async function CommissionList({ sp }: { sp: SearchParams }) {
                         {live && <EditCommissionShiftDialog commissionId={c.id} summary={summary} current={shiftValues} />}
                         {live && shiftValues && <ClearCommissionShiftDialog commissionId={c.id} summary={summary} />}
                         {live && <CancelCommissionDialog commissionId={c.id} summary={summary} />}
+                        {live && c.group_id && (liveInGroup.get(c.group_id) ?? 0) > 1 && (
+                          <CancelCommissionGroupDialog
+                            groupId={c.group_id}
+                            count={liveInGroup.get(c.group_id) ?? 0}
+                            summary={`${c.destination_name} del ${rangeText(c.starts_on, c.ends_on)}`}
+                          />
+                        )}
                       </div>
                     </Td>
                   </tr>

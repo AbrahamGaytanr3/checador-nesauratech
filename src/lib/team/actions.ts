@@ -15,6 +15,7 @@ import {
   geofenceSchema,
   invitationRequestSchema,
   registrationRulesSchema,
+  remoteDaysSchema,
   roleSchema,
 } from "@/lib/validation/team";
 import { handleInvitation } from "./invitations";
@@ -143,6 +144,14 @@ export async function saveEmployeeAction(_prev: FormState, formData: FormData): 
   const supabase = await createSupabaseServerClient();
   const d = parsed.data;
   const id = readId(formData);
+  const days = remoteDaysSchema.safeParse(formData.getAll("remoteDays"));
+  if (!days.success) return { status: "error", errors: { remoteDays: "Días de teletrabajo inválidos." }, values: raw };
+  // Presencial no lleva días remotos; teletrabajo total tampoco necesita lista.
+  const remoteDays = d.workMode === "hybrid" ? days.data : [];
+  if (d.workMode === "hybrid" && remoteDays.length === 0) {
+    return { status: "error", errors: { remoteDays: "Elige al menos un día de teletrabajo para el esquema híbrido." }, values: raw };
+  }
+  const identity = { curp: d.curp, job_title: d.jobTitle, work_mode: d.workMode, remote_days: remoteDays };
 
   if (id) {
     const { data: current } = await supabase
@@ -166,6 +175,7 @@ export async function saveEmployeeAction(_prev: FormState, formData: FormData): 
         full_name: d.fullName,
         email: d.email,
         branch_id: d.branchId,
+        ...identity,
       })
       .eq("id", id);
     if (error) return { status: "error", ...employeeDbError(error), values: raw };
@@ -181,6 +191,7 @@ export async function saveEmployeeAction(_prev: FormState, formData: FormData): 
       full_name: d.fullName,
       email: d.email,
       branch_id: d.branchId,
+      ...identity,
     })
     .select("id")
     .single();
@@ -204,6 +215,9 @@ function employeeDbError(error: { code?: string; message?: string }): Pick<FormS
   }
   if (error.code === "23505" && error.message?.includes("email")) {
     return { errors: { email: "Ese correo ya está registrado." } };
+  }
+  if (error.code === "23514" && error.message?.includes("curp")) {
+    return { errors: { curp: "La CURP no es válida: revisa que esté completa y correcta." } };
   }
   return { message: dbErrorMessage(error) };
 }

@@ -28,7 +28,7 @@ const days = () => [...document.querySelectorAll<HTMLInputElement>('input[name="
 
 describe("Turno especial en la interfaz", () => {
   it("Nueva comisión: los campos del turno solo aparecen al marcar la casilla (Lun–Vie por defecto)", () => {
-    render(<CreateCommissionDialog employees={[{ id: "e1", label: "Ana" }]} today="2026-12-15" defaultTimezone="America/Mexico_City" />);
+    render(<CreateCommissionDialog employees={[{ id: "e1", name: "Ana", code: "E1", branch: "Matriz" }]} today="2026-12-15" defaultTimezone="America/Mexico_City" />);
     fireEvent.click(screen.getByRole("button", { name: "Nueva comisión" }));
     expect(field("startTime")).toBeNull();
     fireEvent.click(screen.getByLabelText(/Usar un turno especial/));

@@ -220,3 +220,37 @@ describe("longitudeLooksMissingMinus", () => {
     expect(longitudeLooksMissingMinus("Asia/Tokyo", "139.69")).toBe(false);
   });
 });
+
+import { createCommissionBatchSchema } from "@/lib/validation/commissions";
+
+describe("createCommissionBatchSchema", () => {
+  const base = {
+    destinationName: "Planta Norte",
+    destLat: "21.12",
+    destLng: "-101.68",
+    radiusM: "150",
+    timezone: "America/Mexico_City",
+    startsOn: "2026-12-23",
+    endsOn: "2026-12-24",
+  };
+  const id1 = "5b9c3a52-6b1c-4c0e-9a55-0d3a0b2d9e11";
+  const id2 = "8e2b6a10-1f7c-4a29-8f55-6c1d7e0f3a22";
+
+  it("acepta varios colaboradores y quita repetidos", () => {
+    const r = createCommissionBatchSchema.safeParse({ ...base, employeeIds: `${id1},${id2},${id1}` });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.employeeIds).toEqual([id1, id2]);
+  });
+  it("exige al menos uno y ids válidos", () => {
+    expect(createCommissionBatchSchema.safeParse({ ...base, employeeIds: "" }).success).toBe(false);
+    expect(createCommissionBatchSchema.safeParse({ ...base, employeeIds: "no-es-uuid" }).success).toBe(false);
+  });
+  it("rechaza más de 100", () => {
+    const many = Array.from({ length: 101 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`).join(",");
+    expect(createCommissionBatchSchema.safeParse({ ...base, employeeIds: many }).success).toBe(false);
+  });
+  it("valida fechas como la comisión individual", () => {
+    const r = createCommissionBatchSchema.safeParse({ ...base, employeeIds: id1, endsOn: "2026-12-01" });
+    expect(r.success).toBe(false);
+  });
+});
