@@ -10,11 +10,11 @@ create function t21.v(k text) returns uuid language sql as $$
   select current_setting('t21.' || k)::uuid; $$;
 
 insert into auth.users (id, email) values
- ('a1800000-0000-0000-0000-000000000001','admin@a21.mx');
+ ('a2100000-0000-0000-0000-000000000001','admin@a21.mx');
 
-select set_config('request.jwt.claim.sub', 'a1800000-0000-0000-0000-000000000001', false);
+select set_config('request.jwt.claim.sub', 'a2100000-0000-0000-0000-000000000001', false);
 set role authenticated;
-select set_config('t21.a', public.fn_create_company('Empresa A18', 'S1', 'America/Mexico_City')::text, false);
+select set_config('t21.a', public.fn_create_company('Empresa A21', 'S1', 'America/Mexico_City')::text, false);
 reset role;
 select set_config('t21.s1', (select id::text from public.branches where company_id = t21.v('a')), false);
 
