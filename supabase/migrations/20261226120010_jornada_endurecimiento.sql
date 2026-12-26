@@ -8,6 +8,7 @@
 --  4. Tope de 20 solicitudes de corrección pendientes por colaborador.
 --  5. fn_jornada_report: el registro alterno sale como «alterno»; antes se confundía con una corrección manual.
 --  6. fn_my_attendance_state: indica si hoy es día de teletrabajo, para no pedir ubicación ni QR en casa.
+--  7. Funciones internas de horarios por día: sin ejecución directa para anon ni authenticated.
 -- Mismas firmas y permisos; no borra ni altera registros existentes.
 
 alter table public.companies drop constraint companies_offline_max_hours_check;
@@ -808,3 +809,7 @@ begin
     'server_now', now()
   );
 end $$;
+
+revoke all on function public.fn_schedule_assignment_conflict(uuid, uuid, date, date, uuid) from public, anon, authenticated;
+revoke all on function public.tg_employee_schedule_no_overlap() from public, anon, authenticated;
+revoke all on function public.tg_schedule_days_no_overlap() from public, anon, authenticated;

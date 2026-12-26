@@ -4,7 +4,7 @@ Rama `jornada-dev` → `main`. Base: `checador-prod`. Estado al 26-dic-2026: **l
 
 ## Orden (no cambiarlo)
 
-1. **Inventario:** `scripts/prod/01_inventario.sql`; guardar el resultado. Confirmar con `list_migrations` que la última aplicada es `qr_displays`. Si ya aparece alguna `jornada_*`, detenerse.
+1. **Inventario:** `scripts/prod/01_inventario.sql`; guardar el resultado. Confirmar con `list_migrations` que la última aplicada es `schedule_assignments_by_day` (estaba en la base desde el 15-dic sin estar en `main`; ya se integró a esta rama). Si ya aparece alguna `jornada_*`, detenerse.
 2. **Respaldo:** `scripts/prod/02_respaldo.sql` (copia dentro de la base, en un esquema privado) y exportar las tablas a archivo. Si alguno falla, **no se migra**.
 3. **Migrar**, una por una y en orden: `20261222120001` a `20261222120009` y `20261226120010`. Si una falla, detenerse: cada una es transaccional.
 4. **Verificar:** `scripts/prod/03_verificacion.sql` (todo OK), repetir el inventario (mismos conteos y huella) y revisar los avisos de seguridad de Supabase.

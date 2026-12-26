@@ -28,6 +28,9 @@ grant execute on function auth.uid() to anon, authenticated, service_role;
 -- Se replica aquí para que las pruebas locales fallen igual que la nube si falta un GRANT.
 alter default privileges in schema public grant references, trigger, truncate on tables to anon, authenticated, service_role;
 
+-- Supabase sí concede EXECUTE explícito a anon/authenticated en cada función nueva: «revoke ... from public» no basta.
+alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+
 -- Mínimo de Supabase Storage (buckets, objects y foldername) para probar las políticas de storage.objects.
 create schema if not exists storage;
 create table if not exists storage.buckets (

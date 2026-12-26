@@ -9,7 +9,7 @@ select control, case when ok then 'OK' else 'FALLA' end as resultado from (value
     and has_column_privilege('authenticated', 'public.employees', 'job_title', 'select')),
   ('anon solo ejecuta las 2 funciones de la pantalla QR y el validador de CURP',
     (select array_agg(p.proname::text order by p.proname::text) from pg_proc p
-      where p.pronamespace = 'public'::regnamespace and p.prorettype <> 'trigger'::regtype and has_function_privilege('anon', p.oid, 'execute')
+      where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute')
         and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e'))
       <@ array['app_is_valid_curp','fn_display_issue_qr','fn_pair_qr_display']),
   ('Funciones SECURITY DEFINER con search_path fijo',
